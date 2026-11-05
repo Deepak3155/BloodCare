@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"inverse-primary":"#b2c7ee","surface-container":"#e5eeff","surface-container-highest":"#d3e4fe","background":"#f8f9ff","tertiary-fixed":"#ffdad8","surface-container-high":"#dce9ff","on-error":"#ffffff","surface-bright":"#f8f9ff","surface-dim":"#cbdbf5","on-secondary":"#ffffff","on-tertiary-fixed-variant":"#8b1921","tertiary-fixed-dim":"#ffb3b0","secondary-fixed-dim":"#6bd8cb","surface-tint":"#4a5f81","primary-fixed-dim":"#b2c7ee","inverse-on-surface":"#eaf1ff","on-primary":"#ffffff","secondary":"#006a61","on-secondary-fixed":"#00201d","surface-container-lowest":"#ffffff","primary-container":"#142b4a","on-tertiary-fixed":"#410006","tertiary-container":"#5d000c","error":"#ba1a1a","surface-container-low":"#eff4ff","primary-fixed":"#d5e3ff","surface":"#f8f9ff","outline-variant":"#c4c6ce","on-secondary-container":"#006f66","on-background":"#0b1c30","tertiary":"#360004","inverse-surface":"#213145","on-tertiary-container":"#f06464","outline":"#74777e","surface-variant":"#d3e4fe","primary":"#001632","on-error-container":"#93000a","error-container":"#ffdad6","on-secondary-fixed-variant":"#005049","on-primary-container":"#7d93b7","on-tertiary":"#ffffff","on-surface-variant":"#44474e","on-surface":"#0b1c30","secondary-fixed":"#89f5e7","on-primary-fixed-variant":"#324768","on-primary-fixed":"#021c3a","secondary-container":"#86f2e4"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin":"2rem","gutter-sm":"1rem","space-md":"1rem","gutter":"1.5rem","space-sm":"0.5rem","space-xl":"2rem","space-lg":"1.5rem","space-xs":"0.25rem","gutter-lg":"2rem","margin-mobile":"1rem"},"fontFamily":{"label-sm":["Inter"],"body-sm":["Inter"],"headline-md":["Inter"],"body-lg":["Inter"],"metric-num":["Inter"],"label-lg":["Inter"],"headline-lg":["Inter"],"body-md":["Inter"],"display-lg-mobile":["Inter"],"display-lg":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"]},"fontSize":{"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"metric-num":["32px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"display-lg-mobile":["30px",{"lineHeight":"38px","letterSpacing":"-0.015em","fontWeight":"700"}],"display-lg":["40px",{"lineHeight":"48px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.005em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><aside class="fixed left-0 top-0 h-screen w-72 bg-surface-container-lowest shadow-[0_1px_8px_rgba(20,43,74,0.06)] z-50 flex flex-col justify-between overflow-y-auto"><div class="flex flex-col"><div class="px-space-lg pt-space-lg pb-space-md flex flex-col gap-space-xs"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-tertiary-container text-[22px]">bloodtype</span></div><span class="font-headline-sm text-headline-sm font-bold tracking-tight text-primary">BloodCare</span></div><div class="flex items-center mt-space-xs"><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-primary-fixed-variant font-label-sm text-label-sm uppercase tracking-wider">SUPER ADMIN CONSOLE</span></div></div><div class="px-space-md py-space-xs"><span class="px-space-sm font-label-sm text-label-sm text-outline uppercase tracking-wider">Navigation</span></div><nav class="flex flex-col gap-0.5 px-space-md pb-space-lg" data-active-classes="bg-primary-container text-on-primary font-bold rounded-lg shadow-sm"><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2 transition-colors bg-primary-container text-on-primary font-bold rounded-lg shadow-sm" data-path="overview-dashboard" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Overview Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="user-management" href="#"><span class="material-symbols-outlined text-[20px]">manage_accounts</span><span>User Management</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="donor-management" href="#"><span class="material-symbols-outlined text-[20px]">volunteer_activism</span><span>Donor Management</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="hospital-management" href="#"><span class="material-symbols-outlined text-[20px]">local_hospital</span><span>Hospital Management</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="blood-bank-management" href="#"><span class="material-symbols-outlined text-[20px]">domain</span><span>Blood Bank Management</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="staff-management" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span>Staff Management</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="appointments" href="#"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span>Appointments</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="screening-management" href="#"><span class="material-symbols-outlined text-[20px]">fact_check</span><span>Screening Management</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="blood-collection" href="#"><span class="material-symbols-outlined text-[20px]">vaccines</span><span>Blood Collection</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="laboratory-management" href="#"><span class="material-symbols-outlined text-[20px]">biotech</span><span>Laboratory Management</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="component-management" href="#"><span class="material-symbols-outlined text-[20px]">reorder</span><span>Component Management</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="blood-inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Blood Inventory</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="blood-requests" href="#"><span class="material-symbols-outlined text-[20px]">swap_horiz</span><span>Blood Requests</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="emergency-requests" href="#"><span class="material-symbols-outlined text-[20px]">emergency</span><span>Emergency Requests</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="reservations-and-issues" href="#"><span class="material-symbols-outlined text-[20px]">assignment_turned_in</span><span>Reservations & Issues</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="reports-and-analytics" href="#"><span class="material-symbols-outlined text-[20px]">analytics</span><span>Reports & Analytics</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="audit-logs" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Audit Logs</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>System Settings</span></a></nav></div><div class="p-space-md mt-auto"><div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-space-xs"><div class="flex items-center justify-between text-outline"><span class="font-label-sm text-label-sm">SECURE NODE</span><span class="w-2 h-2 rounded-full bg-secondary"></span></div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="logout" href="#"><span class="material-symbols-outlined text-[20px]">logout</span><span>Logout</span></a></div></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(20,43,74,0.04)] z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span><input class="w-full h-10 pl-10 pr-4 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary transition-all" placeholder="Search donors, hospitals, units, audit logs (Cmd + K)" type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-low"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-label-sm text-label-sm text-on-secondary-container">Simulated Master Node - Production Mirror</span></div><div class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface-container-low font-label-md text-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">calendar_today</span><span>Nov 18, 2026</span></div><div class="relative flex items-center justify-center p-2 rounded-lg hover:bg-surface-container transition-colors cursor-pointer"><span class="material-symbols-outlined text-on-surface-variant text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-tertiary-container font-label-sm text-label-sm text-on-tertiary flex items-center justify-center leading-none">7</span></div><div class="h-6 w-px bg-surface-container-high hidden sm:block"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Dr. A. Sen</span><span class="font-label-sm text-label-sm text-outline leading-tight">Super Admin</span></div></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-lg py-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- TOP NOTICE & BANNER -->
+<div class="flex flex-col md:flex-row items-center justify-between gap-space-sm bg-surface-container-high text-on-surface px-space-md py-space-sm rounded-lg shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<p class="font-label-sm text-label-sm tracking-wide uppercase truncate">
+        Synthetic Master Telemetry • Multi-Facility Production Mirror — Academic Healthcare Informatics Prototype (MERN Architecture: Node.js/Express/MongoDB)
+      </p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">NODE #ADM-BLR-01 ACTIVE</span>
+</div>
+</div>
+<!-- HEADER HERO / WELCOME BAR -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg">
+<div class="flex flex-col gap-space-xs max-w-3xl">
+<div class="flex items-center gap-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-primary-fixed-variant font-label-sm text-label-sm uppercase font-bold tracking-wider">Apex Authority</span>
+<span class="font-body-sm text-body-sm text-outline">Cluster Sync: 99.98% Latency 14ms</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Welcome back, Super Admin</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        State Blood Transfusion Registry & Health Informatics Console • Last automated reconciliation: Today at 08:30 AM IST • Region: Karnataka Apex Grid (Zone 4)
+      </p>
+</div>
+<!-- Quick Action CTAs -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-lg text-label-lg transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Provision Facility</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-tertiary-container text-on-tertiary hover:opacity-95 font-label-lg text-label-lg transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">broadcast_on_personal</span>
+<span>Regional Broadcast (STAT)</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-lg text-label-lg transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export Telemetry</span>
+</button>
+</div>
+</div>
+<!-- PLATFORM OVERVIEW (8 KPI METRIC CARDS: 4x2 Grid) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Metric 1: Total Donors -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Total Donors</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+</div>
+</div>
+<div class="my-space-xs">
+<span class="font-metric-num text-metric-num text-primary">14,820</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-secondary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +8.4% MoM
+        </span>
+<span class="text-outline">12,410 Act. / 2,410 Dorm.</span>
+</div>
+</div>
+<!-- Metric 2: Registered Hospitals -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Hospitals Enrolled</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">local_hospital</span>
+</div>
+</div>
+<div class="my-space-xs">
+<span class="font-metric-num text-metric-num text-primary">142</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-secondary font-bold">99.2% Uptime</span>
+<span class="text-outline">98 Tier-1 • 44 Spec.</span>
+</div>
+</div>
+<!-- Metric 3: Active Blood Banks -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Active Blood Banks</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">domain</span>
+</div>
+</div>
+<div class="my-space-xs">
+<span class="font-metric-num text-metric-num text-primary">38</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-secondary font-bold">Sensors Calibrated</span>
+<span class="text-outline">34 Hubs • 4 Cryo-Vaults</span>
+</div>
+</div>
+<!-- Metric 4: Total Blood Units -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Cold-Vault Units</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-tertiary-container">
+<span class="material-symbols-outlined text-[18px]">vaccines</span>
+</div>
+</div>
+<div class="my-space-xs">
+<span class="font-metric-num text-metric-num text-primary">1,842</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant font-bold">Safe Reserve Threshold</span>
+<span class="text-outline">PRBC/FFP/Plt/Cryo</span>
+</div>
+</div>
+<!-- Metric 5: Pending Verifications -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Pending Verifications</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">Needs Review</span>
+</div>
+<div class="my-space-xs">
+<span class="font-metric-num text-metric-num text-on-surface">14</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-outline">8 Staff • 4 Hospitals</span>
+<span class="text-outline">2 Centers</span>
+</div>
+</div>
+<!-- Metric 6: Active Blood Requests -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Active Requests</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+</div>
+</div>
+<div class="my-space-xs">
+<span class="font-metric-num text-metric-num text-primary">49</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant font-bold">38 Routine Queue</span>
+<span class="text-secondary font-bold">11 Dispatched</span>
+</div>
+</div>
+<!-- Metric 7: STAT Requests (Urgent Coral Highlight) -->
+<div class="bg-tertiary-fixed p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm uppercase text-on-tertiary-fixed-variant tracking-wider font-bold">STAT Emergencies</span>
+<span class="flex h-2.5 w-2.5 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-error"></span>
+</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-metric-num text-metric-num text-tertiary-container">4</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant font-bold">Level-1 Priority</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-on-tertiary-fixed-variant">
+<span>ICU / OT Trauma Active</span>
+<span class="font-bold underline cursor-pointer hover:opacity-80">View Traces</span>
+</div>
+</div>
+<!-- Metric 8: Low Inventory Alerts -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Deficit Alerts</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+</div>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-metric-num text-metric-num text-error">6</span>
+<span class="font-label-sm text-label-sm text-error font-bold">Critical ABO</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span class="text-error font-bold">O- & B- Deficits</span>
+<span>3 District Hubs</span>
+</div>
+</div>
+</div>
+<!-- ANALYTICS & VISUAL DATA SECTION -->
+<div class="flex flex-col gap-space-md">
+<!-- Presets & Controls Bar -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-label-sm text-label-sm uppercase text-outline mr-2 tracking-wider">Time Filter:</span>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors">Last 7 Days</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm">Last 30 Days</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors">Q4 2026</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors">Year-to-Date</button>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-body-sm text-body-sm text-outline">Realtime Sensor Feeds: <span class="text-secondary font-bold">Synced</span></span>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Export Analytics</span>
+</button>
+</div>
+</div>
+<!-- Charts Row 1: Line/Area Trends & Donut ABO Breakdown -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Chart A: Dual Line/Area Trend (7 cols) -->
+<div class="lg:col-span-7 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md gap-space-xs">
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Donor Influx vs. Successful Donations</h2>
+<p class="font-body-sm text-body-sm text-outline">Monthly trajectory for apex blood collection centers (Jun – Nov 2026)</p>
+</div>
+<div class="flex items-center gap-4 text-label-sm font-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+<span class="text-on-surface">New Donors</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<span class="text-on-surface">Donations</span>
+</div>
+</div>
+</div>
+<!-- SVG Dual Line Visualization -->
+<div class="w-full h-56 relative my-space-xs">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 700 240">
+<!-- Grid Lines -->
+<line stroke="#E5EEFF" stroke-width="1" x1="40" x2="680" y1="20" y2="20"></line>
+<line stroke="#E5EEFF" stroke-width="1" x1="40" x2="680" y1="80" y2="80"></line>
+<line stroke="#E5EEFF" stroke-width="1" x1="40" x2="680" y1="140" y2="140"></line>
+<line stroke="#E5EEFF" stroke-width="1" x1="40" x2="680" y1="200" y2="200"></line>
+<!-- Y Axis labels -->
+<text class="text-[10px] fill-outline font-label-sm" x="10" y="24">1.6k</text>
+<text class="text-[10px] fill-outline font-label-sm" x="10" y="84">1.2k</text>
+<text class="text-[10px] fill-outline font-label-sm" x="10" y="144">800</text>
+<text class="text-[10px] fill-outline font-label-sm" x="10" y="204">400</text>
+<!-- Gradient definitions -->
+<defs>
+<lineargradient id="primaryAreaGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#142B4A" stop-opacity="0.18"></stop>
+<stop offset="100%" stop-color="#142B4A" stop-opacity="0"></stop>
+</lineargradient>
+<lineargradient id="secondaryAreaGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#006A61" stop-opacity="0.22"></stop>
+<stop offset="100%" stop-color="#006A61" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<!-- Secondary Path (Donations: 820 -> 940 -> 1100 -> 1180 -> 1320 -> 1420) -->
+<polygon fill="url(#secondaryAreaGrad)" points="50,200 50,150 170,132 290,105 410,95 530,70 650,54 650,200"></polygon>
+<polyline fill="none" points="50,150 170,132 290,105 410,95 530,70 650,54" stroke="#006A61" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></polyline>
+<!-- Primary Path (Donors: 1100 -> 1180 -> 1250 -> 1360 -> 1490 -> 1580) -->
+<polygon fill="url(#primaryAreaGrad)" points="50,200 50,115 170,105 290,92 410,75 530,52 650,38 650,200"></polygon>
+<polyline fill="none" points="50,115 170,105 290,92 410,75 530,52 650,38" stroke="#142B4A" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></polyline>
+<!-- Highlight Peak Dot -->
+<circle cx="650" cy="54" fill="#006A61" r="5"></circle>
+<circle cx="650" cy="38" fill="#142B4A" r="5"></circle>
+<!-- Month Markers -->
+<text class="text-[11px] fill-on-surface-variant font-label-md" x="45" y="222">Jun</text>
+<text class="text-[11px] fill-on-surface-variant font-label-md" x="165" y="222">Jul</text>
+<text class="text-[11px] fill-on-surface-variant font-label-md" x="285" y="222">Aug</text>
+<text class="text-[11px] fill-on-surface-variant font-label-md" x="405" y="222">Sep</text>
+<text class="text-[11px] fill-on-surface-variant font-label-md" x="525" y="222">Oct</text>
+<text class="text-[11px] fill-on-surface-variant font-label-md font-bold" x="645" y="222">Nov '26</text>
+</svg>
+</div>
+<div class="flex items-center justify-between pt-space-xs text-body-sm font-body-sm text-outline">
+<span>Average fulfillment turnaround: <strong class="text-on-surface">32 mins</strong></span>
+<span class="text-secondary font-bold">All-time record peak: 1,420 units in Nov</span>
+</div>
+</div>
+<!-- Chart B: Donut / Blood Group Distribution (5 cols) -->
+<div class="lg:col-span-5 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Phenotype Distribution</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">8 Phenotypes</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Total active bank stockpile ratio</p>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-space-md my-space-sm">
+<!-- Donut SVG -->
+<div class="relative w-40 h-40 shrink-0">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#E5EEFF" stroke-width="12"></circle>
+<!-- O+ 36% (stroke-dasharray 86 153) -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#142B4A" stroke-dasharray="86 153" stroke-dashoffset="0" stroke-width="12"></circle>
+<!-- A+ 28% (67 172) -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#006A61" stroke-dasharray="67 172" stroke-dashoffset="-86" stroke-width="12"></circle>
+<!-- B+ 20% (48 191) -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#7D93B7" stroke-dasharray="48 191" stroke-dashoffset="-153" stroke-width="12"></circle>
+<!-- AB+ 6% (14 225) -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#89F5E7" stroke-dasharray="14 225" stroke-dashoffset="-201" stroke-width="12"></circle>
+<!-- O- 4% Deficit (10 229) Coral -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#BA1A1A" stroke-dasharray="10 229" stroke-dashoffset="-215" stroke-width="14"></circle>
+<!-- Other negs ~6% -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#D3E4FE" stroke-dasharray="14 225" stroke-dashoffset="-225" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+<span class="font-label-sm text-label-sm text-outline">TOTAL</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">1,842</span>
+<span class="font-label-sm text-label-sm text-secondary">Units</span>
+</div>
+</div>
+<!-- Phenotype Badges Grid -->
+<div class="grid grid-cols-2 gap-2 w-full text-label-sm font-label-sm">
+<div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+<span class="font-bold text-primary">O+</span>
+<span class="text-on-surface font-semibold">36% (663)</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+<span class="font-bold text-secondary">A+</span>
+<span class="text-on-surface font-semibold">28% (516)</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+<span class="font-bold text-primary-container">B+</span>
+<span class="text-on-surface font-semibold">20% (368)</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+<span class="font-bold text-on-surface">AB+</span>
+<span class="text-on-surface font-semibold">6% (110)</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded-lg bg-tertiary-fixed">
+<span class="font-bold text-error">O- (Deficit)</span>
+<span class="text-error font-bold">4% (18)</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+<span class="font-bold text-on-surface-variant">A-</span>
+<span class="text-on-surface font-semibold">3% (55)</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded-lg bg-tertiary-fixed">
+<span class="font-bold text-error">B- (Deficit)</span>
+<span class="text-error font-bold">2% (12)</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+<span class="font-bold text-on-surface-variant">AB-</span>
+<span class="text-on-surface font-semibold">1% (8)</span>
+</div>
+</div>
+</div>
+<div class="p-2 rounded-lg bg-surface-container-low flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Rh-Negative Inventory Balance:</span>
+<span class="text-error font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">report</span> Shortage Alert Active
+          </span>
+</div>
+</div>
+</div>
+<!-- Charts Row 2: Stacked Components & Request Funnel / Requisition activity -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Chart C: Component Processing Distribution (6 cols) -->
+<div class="lg:col-span-6 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Component Processing Volume</h2>
+<span class="font-label-sm text-label-sm text-secondary font-bold">ISBT-128 Compliant</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Active cellular separation & preservation fractions</p>
+</div>
+<!-- Stacked Bar Visual -->
+<div class="flex flex-col gap-space-md my-space-sm">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-semibold flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary"></span> Packed Red Blood Cells (PRBC)
+              </span>
+<span class="font-bold text-primary">890 units • 48.3%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 48.3%;"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-semibold flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-secondary"></span> Platelet Concentrates (Random/Apheresis)
+              </span>
+<span class="font-bold text-secondary">410 pools • 22.2%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 22.2%;"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-semibold flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-on-primary-container"></span> Fresh Frozen Plasma (FFP)
+              </span>
+<span class="font-bold text-on-primary-container">380 units • 20.6%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-on-primary-container rounded-full" style="width: 20.6%;"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-semibold flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-inverse-primary"></span> Cryoprecipitate AHF
+              </span>
+<span class="font-bold text-primary-container">162 units • 8.9%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-inverse-primary rounded-full" style="width: 8.9%;"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-outline pt-space-xs">
+<span>Continuous apheresis yield: <strong class="text-on-surface">Optimal</strong></span>
+<span>Centrifuge Cycle Logs: 100% Passed</span>
+</div>
+</div>
+<!-- Chart D: Requisition Funnel & Hospital Activity (6 cols) -->
+<div class="lg:col-span-6 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Requisition Status & Hospital Activity</h2>
+<span class="font-label-sm text-label-sm text-outline">Past 30 Days</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Clinical workflow progression through triage pipeline</p>
+</div>
+<!-- Funnel Progress Metrics -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-space-sm text-center">
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-secondary font-bold">74%</span>
+<span class="font-label-sm text-label-sm text-outline">Dispatched</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-primary font-bold">14%</span>
+<span class="font-label-sm text-label-sm text-outline">Crossmatching</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">8%</span>
+<span class="font-label-sm text-label-sm text-outline">Triage Review</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-error font-bold">4%</span>
+<span class="font-label-sm text-label-sm text-outline">Cancelled</span>
+</div>
+</div>
+<!-- Top Hospital Consumers List -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Top Requisitioning Trauma Centers:</span>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-space-sm">
+<span class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm font-bold">1</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Victoria Hospital (Apex Emergency Center)</p>
+<p class="font-label-sm text-label-sm text-outline">Zone 4 • 148 Requisitions • 98.6% Fulfilled</p>
+</div>
+</div>
+<span class="font-label-md text-label-md text-secondary font-bold">High Priority</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-space-sm">
+<span class="w-6 h-6 rounded-full bg-primary-container flex items-center justify-center text-on-primary font-label-sm text-label-sm font-bold">2</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Manipal Trauma & Surgical Center</p>
+<p class="font-label-sm text-label-sm text-outline">Zone 2 • 112 Requisitions • 100% Fulfilled</p>
+</div>
+</div>
+<span class="font-label-md text-label-md text-secondary font-bold">Level-1 Trauma</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-space-sm">
+<span class="w-6 h-6 rounded-full bg-surface-tint flex items-center justify-center text-on-primary font-label-sm text-label-sm font-bold">3</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">St. John's Medical College & Hospital</p>
+<p class="font-label-sm text-label-sm text-outline">Zone 1 • 89 Requisitions • 97.4% Fulfilled</p>
+</div>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant font-semibold">Tier-1 General</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- USER MANAGEMENT (Comprehensive Data Table) -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<!-- Header with controls & role filters -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Platform Identity & Access Directory</h2>
+<p class="font-body-sm text-body-sm text-outline">Statewide RBAC database with encrypted credential indexing</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="h-9 pl-9 pr-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary w-64" placeholder="Search by name, ID or email..." type="text"/>
+</div>
+<button class="flex items-center gap-1 h-9 px-space-md rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Add System User</span>
+</button>
+</div>
+</div>
+<!-- Role Filter Pills -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 text-label-sm font-label-sm">
+<button class="px-3 py-1 rounded-full bg-primary-container text-on-primary font-bold shrink-0">All (18,490)</button>
+<button class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container shrink-0">Donors (14,820)</button>
+<button class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container shrink-0">Hospitals (142)</button>
+<button class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container shrink-0">Staff & Techs (418)</button>
+<button class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container shrink-0">Blood Bank Admins (38)</button>
+<button class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container shrink-0">Super Admins (6)</button>
+</div>
+<!-- Data Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container-low font-label-sm text-label-sm text-outline uppercase tracking-wider">
+<th class="p-space-sm rounded-l-lg">User ID</th>
+<th class="p-space-sm">Name & Credential</th>
+<th class="p-space-sm">Email</th>
+<th class="p-space-sm">Assigned Role</th>
+<th class="p-space-sm">Enrolled</th>
+<th class="p-space-sm">Status</th>
+<th class="p-space-sm">Verification</th>
+<th class="p-space-sm text-right rounded-r-lg">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<!-- Row 1: Staff -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-mono text-outline font-semibold">#USR-9021</td>
+<td class="p-space-sm font-label-md text-label-md text-on-surface font-bold">Dr. Rahul Nair</td>
+<td class="p-space-sm text-on-surface-variant">r.nair@victoriahospital.org</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary-fixed-variant font-label-sm text-label-sm font-bold">
+                Staff (BTO)
+              </span>
+</td>
+<td class="p-space-sm text-outline">Oct 12, 2025</td>
+<td class="p-space-sm">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Active
+              </span>
+</td>
+<td class="p-space-sm">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+                Medical Council Cleared
+              </span>
+</td>
+<td class="p-space-sm text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Manage Roles">
+<span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Audit History">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Hospital Admin -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-mono text-outline font-semibold">#USR-4410</td>
+<td class="p-space-sm font-label-md text-label-md text-on-surface font-bold">Dr. Vikram Nambiar</td>
+<td class="p-space-sm text-on-surface-variant">trauma.dir@citycare.in</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-bold">
+                Hospital Admin
+              </span>
+</td>
+<td class="p-space-sm text-outline">Jan 15, 2026</td>
+<td class="p-space-sm">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Active
+              </span>
+</td>
+<td class="p-space-sm">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+                Institutional Cleared
+              </span>
+</td>
+<td class="p-space-sm text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Manage Roles">
+<span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Audit History">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Donor -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-mono text-outline font-semibold">#USR-8812</td>
+<td class="p-space-sm font-label-md text-label-md text-on-surface font-bold">Rahul Sharma</td>
+<td class="p-space-sm text-on-surface-variant">rahul.sharma@demo.com</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-bold">
+                Donor (A+)
+              </span>
+</td>
+<td class="p-space-sm text-outline">Aug 22, 2026</td>
+<td class="p-space-sm">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Active
+              </span>
+</td>
+<td class="p-space-sm">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+                Govt ID Verified
+              </span>
+</td>
+<td class="p-space-sm text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Manage Roles">
+<span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Audit History">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Blood Bank Admin -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-mono text-outline font-semibold">#USR-1049</td>
+<td class="p-space-sm font-label-md text-label-md text-on-surface font-bold">Meera S. Rao</td>
+<td class="p-space-sm text-on-surface-variant">m.rao@karnataka-bloodbank.gov</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-bold">
+                Blood Bank Admin
+              </span>
+</td>
+<td class="p-space-sm text-outline">Nov 04, 2024</td>
+<td class="p-space-sm">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Active
+              </span>
+</td>
+<td class="p-space-sm">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+                NABH Cleared
+              </span>
+</td>
+<td class="p-space-sm text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Manage Roles">
+<span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Audit History">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Pending Hospital -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-mono text-outline font-semibold">#USR-3301</td>
+<td class="p-space-sm font-label-md text-label-md text-on-surface font-bold">Apollo Hub East</td>
+<td class="p-space-sm text-on-surface-variant">contact@apollo-blr-east.org</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-bold">
+                Hospital
+              </span>
+</td>
+<td class="p-space-sm text-outline">Nov 16, 2026</td>
+<td class="p-space-sm">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-error font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span> Pending Review
+              </span>
+</td>
+<td class="p-space-sm">
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+                Under Accreditation
+              </span>
+</td>
+<td class="p-space-sm text-right">
+<div class="inline-flex items-center gap-1">
+<button class="px-2 py-1 rounded bg-secondary text-on-secondary text-label-sm font-label-sm font-bold hover:opacity-90">
+                  Verify
+                </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer Pagination -->
+<div class="flex items-center justify-between pt-space-xs font-body-sm text-body-sm text-outline">
+<span>Showing 5 of 18,490 system identities</span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm disabled:opacity-50" disabled="">Previous</button>
+<button class="px-3 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Next Page</button>
+</div>
+</div>
+</div>
+<!-- HOSPITAL & BLOOD BANK MANAGEMENT (Synchronized Split Cards) -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+<!-- Left Card: Hospital Network & Approval Queue -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between gap-space-md">
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[22px]">domain_verification</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Hospital Network & Approval Queue</h2>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-bold">4 Pending</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-1">Clinical tier certification, quota authorization, and telemetry linkage</p>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Hospital 1 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">City Care Trauma & Surgical Center</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Tier-1 Verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Accreditation: #HSP-KA-8819 • Zone 3 • Linked Hub: Victoria Apex Vault</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high">Audit Log</button>
+<span class="material-symbols-outlined text-secondary text-[20px]" title="Telemetry Online">check_circle</span>
+</div>
+</div>
+<!-- Hospital 2 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Narayana Multispeciality Hospital</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Tier-1 Verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Accreditation: #HSP-KA-7740 • Zone 1 • Linked Hub: South Central Vault</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high">Audit Log</button>
+<span class="material-symbols-outlined text-secondary text-[20px]" title="Telemetry Online">check_circle</span>
+</div>
+</div>
+<!-- Hospital 3: Pending -->
+<div class="p-space-md rounded-xl bg-tertiary-fixed/40 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Columbia Asia Peripheral Center</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold">Action Needed</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Application: #HSP-APP-094 • Zone 2 • Requested Quota: 120 Units/wk</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 rounded-lg bg-secondary text-on-secondary font-label-sm text-label-sm font-bold hover:opacity-90">Review Docs</button>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-outline pt-space-xs">
+<span>Average Accreditation Time: <strong>4.2 days</strong></span>
+<button class="text-secondary font-bold hover:underline">View All 142 Facilities →</button>
+</div>
+</div>
+<!-- Right Card: Regional Blood Bank Node Directory -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between gap-space-md">
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[22px]">ac_unit</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Regional Blood Bank Node Directory</h2>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-bold">38 Active Hubs</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-1">Cold-chain telemetry • Storage sensors • Mechanical agitators</p>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Node 1 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Bengaluru Central Cryo-Vault Hub</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-bold">84% Capacity</span>
+</div>
+<div class="grid grid-cols-3 gap-2 text-label-sm font-label-sm py-1">
+<div class="bg-surface-container-lowest p-1.5 rounded text-center">
+<span class="text-outline block">PRBC Vault</span>
+<span class="text-on-surface font-bold">4.1°C</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5 rounded text-center">
+<span class="text-outline block">FFP Freezer</span>
+<span class="text-on-surface font-bold">-31.2°C</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5 rounded text-center">
+<span class="text-outline block">Agitators</span>
+<span class="text-secondary font-bold">62 RPM OK</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Manager: Dr. S. Mukherjee • Tel: +91 80 2297 5000 • Node: #BB-BLR-01</p>
+</div>
+<!-- Node 2 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Victoria Blood Bank Zone 4</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-bold">68% Capacity</span>
+</div>
+<div class="grid grid-cols-3 gap-2 text-label-sm font-label-sm py-1">
+<div class="bg-surface-container-lowest p-1.5 rounded text-center">
+<span class="text-outline block">PRBC Vault</span>
+<span class="text-on-surface font-bold">3.9°C</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5 rounded text-center">
+<span class="text-outline block">FFP Freezer</span>
+<span class="text-on-surface font-bold">-29.8°C</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5 rounded text-center">
+<span class="text-outline block">Agitators</span>
+<span class="text-secondary font-bold">60 RPM OK</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Manager: Meera S. Rao • Tel: +91 80 2670 1150 • Node: #BB-BLR-04</p>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-outline pt-space-xs">
+<span class="flex items-center gap-1 text-secondary font-bold">
+<span class="material-symbols-outlined text-[16px]">sensors</span> Real-time telemetry: 100% Calibrated
+        </span>
+<button class="text-secondary font-bold hover:underline">Manage All 38 Nodes →</button>
+</div>
+</div>
+</div>
+<!-- PLATFORM-WIDE INVENTORY SUMMARY (All 8 Phenotypes & Deficit Banner) -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Platform-Wide Inventory Matrix</h2>
+<p class="font-body-sm text-body-sm text-outline">Real-time cross-facility stock across all 8 ABO/Rh blood groups and separated derivatives</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">sync_alt</span>
+<span>Rebalance Stock Across Hubs</span>
+</button>
+</div>
+</div>
+<!-- Deficit Banner -->
+<div class="p-space-md rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-error text-[24px]">crisis_alert</span>
+<div>
+<h3 class="font-label-lg text-label-lg font-bold text-on-tertiary-fixed-variant">Critical Stock Shortage: O-Negative (18 Units) & B-Negative (12 Units)</h3>
+<p class="font-body-sm text-body-sm text-on-tertiary-fixed-variant">Emergency reserves have breached minimum regional threshold (40 units). STAT dispatch restrictions active for elective procedures.</p>
+</div>
+</div>
+<button class="px-space-md py-2 rounded-lg bg-tertiary-container text-on-tertiary font-label-md text-label-md hover:opacity-90 shrink-0">
+        Trigger Targeted Donor Recall
+      </button>
+</div>
+<!-- Inventory Matrix Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container-low font-label-sm text-label-sm text-outline uppercase tracking-wider">
+<th class="p-space-sm rounded-l-lg">Blood Group</th>
+<th class="p-space-sm">PRBC (Units)</th>
+<th class="p-space-sm">Platelet Pools</th>
+<th class="p-space-sm">FFP (Units)</th>
+<th class="p-space-sm">Cryo (Units)</th>
+<th class="p-space-sm">Total In-Stock</th>
+<th class="p-space-sm rounded-r-lg">Reserve Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<!-- O+ -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-label-md text-label-md font-bold text-primary">O-Positive (O+)</td>
+<td class="p-space-sm font-mono">320</td>
+<td class="p-space-sm font-mono">148</td>
+<td class="p-space-sm font-mono">137</td>
+<td class="p-space-sm font-mono">58</td>
+<td class="p-space-sm font-bold text-on-surface font-mono">663</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Optimal (+18%)</span>
+</td>
+</tr>
+<!-- O- -->
+<tr class="hover:bg-surface-container-low/60 bg-error-container/20 transition-colors">
+<td class="p-space-sm font-label-md text-label-md font-bold text-error">O-Negative (O-)</td>
+<td class="p-space-sm font-mono text-error font-bold">8</td>
+<td class="p-space-sm font-mono text-error font-bold">4</td>
+<td class="p-space-sm font-mono text-error font-bold">4</td>
+<td class="p-space-sm font-mono text-error font-bold">2</td>
+<td class="p-space-sm font-bold text-error font-mono">18</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-error-container text-error font-label-sm text-label-sm font-bold animate-pulse">Critical Shortage</span>
+</td>
+</tr>
+<!-- A+ -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-label-md text-label-md font-bold text-primary">A-Positive (A+)</td>
+<td class="p-space-sm font-mono">250</td>
+<td class="p-space-sm font-mono">115</td>
+<td class="p-space-sm font-mono">107</td>
+<td class="p-space-sm font-mono">44</td>
+<td class="p-space-sm font-bold text-on-surface font-mono">516</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Optimal</span>
+</td>
+</tr>
+<!-- A- -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-label-md text-label-md font-bold text-on-surface">A-Negative (A-)</td>
+<td class="p-space-sm font-mono">26</td>
+<td class="p-space-sm font-mono">12</td>
+<td class="p-space-sm font-mono">11</td>
+<td class="p-space-sm font-mono">6</td>
+<td class="p-space-sm font-bold text-on-surface font-mono">55</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">Buffer Normal</span>
+</td>
+</tr>
+<!-- B+ -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-label-md text-label-md font-bold text-primary">B-Positive (B+)</td>
+<td class="p-space-sm font-mono">180</td>
+<td class="p-space-sm font-mono">82</td>
+<td class="p-space-sm font-mono">76</td>
+<td class="p-space-sm font-mono">30</td>
+<td class="p-space-sm font-bold text-on-surface font-mono">368</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Optimal</span>
+</td>
+</tr>
+<!-- B- -->
+<tr class="hover:bg-surface-container-low/60 bg-error-container/20 transition-colors">
+<td class="p-space-sm font-label-md text-label-md font-bold text-error">B-Negative (B-)</td>
+<td class="p-space-sm font-mono text-error font-bold">6</td>
+<td class="p-space-sm font-mono text-error font-bold">2</td>
+<td class="p-space-sm font-mono text-error font-bold">3</td>
+<td class="p-space-sm font-mono text-error font-bold">1</td>
+<td class="p-space-sm font-bold text-error font-mono">12</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-error-container text-error font-label-sm text-label-sm font-bold">Critical Shortage</span>
+</td>
+</tr>
+<!-- AB+ -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-label-md text-label-md font-bold text-primary">AB-Positive (AB+)</td>
+<td class="p-space-sm font-mono">54</td>
+<td class="p-space-sm font-mono">24</td>
+<td class="p-space-sm font-mono">23</td>
+<td class="p-space-sm font-mono">9</td>
+<td class="p-space-sm font-bold text-on-surface font-mono">110</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Optimal</span>
+</td>
+</tr>
+<!-- AB- -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm font-label-md text-label-md font-bold text-on-surface">AB-Negative (AB-)</td>
+<td class="p-space-sm font-mono">4</td>
+<td class="p-space-sm font-mono">2</td>
+<td class="p-space-sm font-mono">1</td>
+<td class="p-space-sm font-mono">1</td>
+<td class="p-space-sm font-bold text-on-surface font-mono">8</td>
+<td class="p-space-sm">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">Low Reserve</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- UNIFIED REQUEST MONITORING (STAT & Routine) -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-container text-[22px]">emergency_heat</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Unified Request Monitoring Stream</h2>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Real-time triage queue connecting clinical OT suites to cryo-depots</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-error font-label-sm text-label-sm font-bold">4 STAT Requisitions Active</span>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high">Filter Queue</button>
+</div>
+</div>
+<!-- Request Stream Items -->
+<div class="flex flex-col gap-space-sm">
+<!-- Item 1: STAT Priority -->
+<div class="p-space-md rounded-xl bg-tertiary-fixed/30 flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-tertiary-container flex items-center justify-center text-on-tertiary shrink-0">
+<span class="material-symbols-outlined text-[20px]">e911_emergency</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-mono font-bold text-error">#REQ-8821</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">City Care Hospital — Trauma OT 3</span>
+<span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm text-label-sm font-bold uppercase tracking-wider animate-pulse">STAT Emergency</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Required: <strong class="text-error">O- PRBC (4 Units)</strong> • Patient: Polytrauma / Hemorrhagic Shock • Initiated 11 mins ago
+            </p>
+<p class="font-label-sm text-label-sm text-outline">Carrier: Emergency Green Corridor Dispatched • Custody: City Care Ambulance #04</p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end lg:self-center">
+<button class="px-space-md py-2 rounded-lg bg-error text-on-error font-label-md text-label-md font-bold hover:opacity-90 shadow-sm">
+            Pending Regional Dispatch →
+          </button>
+</div>
+</div>
+<!-- Item 2: Urgent -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">acute</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-mono font-bold text-primary">#REQ-8819</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Narayana Hrudayalaya — Cardiac Surgery ICU</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-primary-fixed-variant font-label-sm text-label-sm font-bold uppercase">Urgent</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Required: <strong class="text-primary">A- FFP (2 Units)</strong> • Patient: Post-CABG Coagulopathy • Initiated 28 mins ago
+            </p>
+<p class="font-label-sm text-label-sm text-secondary font-bold">Crossmatch Completed • Cold-Box Prepared</p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end lg:self-center">
+<span class="px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-bold">
+            Crossmatched & Approved
+          </span>
+</div>
+</div>
+<!-- Item 3: Routine Fulfilled -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">task_alt</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-mono text-outline font-semibold">#REQ-8804</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Victoria Oncology Day Care</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-outline font-label-sm text-label-sm font-semibold uppercase">Routine</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">
+              Required: B+ Platelets (1 Apheresis Pool) • Patient: Chemotherapy Support • Delivered at 07:45 AM IST
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end lg:self-center">
+<span class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-outline font-label-md text-label-md">
+            Fulfilled & Logged
+          </span>
+</div>
+</div>
+<!-- Item 4: Urgent Reserved -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">lock_clock</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-mono font-bold text-primary">#REQ-8792</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">St. Martha's Surgical ICU</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-primary-fixed-variant font-label-sm text-label-sm font-bold uppercase">Urgent</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Required: AB+ Cryoprecipitate (3 Units) • Planned Thoracic Intervention • Scheduled 11:00 AM
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end lg:self-center">
+<span class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md font-semibold">
+            Reserved in Vault Hub #01
+          </span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECURITY AUDIT LOGS & SYSTEM ACTIVITY (HIPAA/GDPR compliant) -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[22px]">history_edu</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Security Audit Ledger & Telemetry Stream</h2>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Immutable event-sourcing ledger • GAMP-5 & HIPAA Clinical Compliance</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded bg-surface-container text-outline font-label-sm text-label-sm">
+          Zero exposure of raw salts, secrets, or JWT tokens
+        </span>
+</div>
+</div>
+<!-- Audit Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container-low font-label-sm text-label-sm text-outline uppercase tracking-wider">
+<th class="p-space-sm rounded-l-lg">Timestamp</th>
+<th class="p-space-sm">Actor / ID</th>
+<th class="p-space-sm">Event / Action Type</th>
+<th class="p-space-sm">Target / Entity</th>
+<th class="p-space-sm">Terminal IP</th>
+<th class="p-space-sm rounded-r-lg">Integrity Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-mono text-[12px]">
+<!-- Event 1 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm text-outline">2026-11-18 08:29:42 IST</td>
+<td class="p-space-sm font-semibold text-primary">Dr. A. Sen (#ADM-001)</td>
+<td class="p-space-sm text-on-surface font-sans">Hospital Accreditation Cleared</td>
+<td class="p-space-sm text-on-surface-variant">#HSP-KA-8819 (City Care)</td>
+<td class="p-space-sm text-outline">192.168.1.***</td>
+<td class="p-space-sm font-sans">
+<span class="px-2 py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">SUCCESS</span>
+</td>
+</tr>
+<!-- Event 2 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm text-outline">2026-11-18 08:22:15 IST</td>
+<td class="p-space-sm font-semibold text-on-surface">SYS_COLD_DAEMON</td>
+<td class="p-space-sm text-on-surface font-sans">Temperature Override Logged</td>
+<td class="p-space-sm text-on-surface-variant">Vault #BB-BLR-01 (Door Alert)</td>
+<td class="p-space-sm text-outline">10.0.4.*** (Internal)</td>
+<td class="p-space-sm font-sans">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-primary-fixed-variant font-label-sm text-label-sm font-bold">WARNING</span>
+</td>
+</tr>
+<!-- Event 3 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm text-outline">2026-11-18 08:14:02 IST</td>
+<td class="p-space-sm font-semibold text-primary">Meera S. Rao (#USR-1049)</td>
+<td class="p-space-sm text-on-surface font-sans">Blood Issue Released (4x PRBC)</td>
+<td class="p-space-sm text-on-surface-variant">#REQ-8821 → Trauma ICU</td>
+<td class="p-space-sm text-outline">192.168.1.***</td>
+<td class="p-space-sm font-sans">
+<span class="px-2 py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">SUCCESS</span>
+</td>
+</tr>
+<!-- Event 4 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm text-outline">2026-11-18 07:58:33 IST</td>
+<td class="p-space-sm font-semibold text-primary">Dr. Rahul Nair (#USR-9021)</td>
+<td class="p-space-sm text-on-surface font-sans">Role Reassignment (BTO Privilege)</td>
+<td class="p-space-sm text-on-surface-variant">#USR-7729 (Junior Tech)</td>
+<td class="p-space-sm text-outline">192.168.1.***</td>
+<td class="p-space-sm font-sans">
+<span class="px-2 py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">SUCCESS</span>
+</td>
+</tr>
+<!-- Event 5 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="p-space-sm text-outline">2026-11-18 06:40:11 IST</td>
+<td class="p-space-sm font-semibold text-error">UNKNOWN_ACTOR</td>
+<td class="p-space-sm text-on-surface font-sans">Password Reset Throttled</td>
+<td class="p-space-sm text-on-surface-variant">#USR-3301 (Apollo Hub)</td>
+<td class="p-space-sm text-outline">49.207.54.***</td>
+<td class="p-space-sm font-sans">
+<span class="px-2 py-0.5 rounded bg-error-container text-error font-label-sm text-label-sm font-bold">FLAGGED</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-outline pt-space-xs">
+<span>Sha-256 Digest: <strong class="font-mono text-on-surface">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</strong></span>
+<button class="text-secondary font-bold hover:underline">Stream Live Logs (WebSocket) →</button>
+</div>
+</div>
+<!-- REPORTS & ANALYTICS EXPORT CENTER -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[22px]">summarize</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Regulatory Compliance & Analytics Export Center</h2>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Standardized clinical audits prepared for Drug Controller General of India (DCGI) and NABH accreditation</p>
+</div>
+<!-- 5 Core Regulatory Reports Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Report 1 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-sm hover:shadow-sm transition-shadow">
+<div>
+<span class="font-label-sm text-label-sm text-secondary font-bold">MONTHLY COMPLIANCE</span>
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface mt-0.5">Donation & Collection Summary</h3>
+<p class="font-body-sm text-body-sm text-outline mt-1">ISBT-128 labeling audit, phlebotomy volumes, and donor adverse reactions.</p>
+</div>
+<div class="flex items-center gap-2 pt-space-xs">
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors">
+            Download CSV
+          </button>
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors">
+            Download PDF
+          </button>
+</div>
+</div>
+<!-- Report 2 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-sm hover:shadow-sm transition-shadow">
+<div>
+<span class="font-label-sm text-label-sm text-on-primary-fixed-variant font-bold">COLD-CHAIN AUDIT</span>
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface mt-0.5">Platform Inventory & Wastage Audit</h3>
+<p class="font-body-sm text-body-sm text-outline mt-1">Expired units, discard rationale (TTI positive, hemolyzed), cold-chain breaches.</p>
+</div>
+<div class="flex items-center gap-2 pt-space-xs">
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors">
+            Download CSV
+          </button>
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors">
+            Download PDF
+          </button>
+</div>
+</div>
+<!-- Report 3 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-sm hover:shadow-sm transition-shadow">
+<div>
+<span class="font-label-sm text-label-sm text-secondary font-bold">HOSPITAL TRANSFUSION</span>
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface mt-0.5">Hospital Requisition & Transfusion Log</h3>
+<p class="font-body-sm text-body-sm text-outline mt-1">Crossmatch-to-transfusion ratio (C/T), emergency release approvals, triage latency.</p>
+</div>
+<div class="flex items-center gap-2 pt-space-xs">
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors">
+            Download CSV
+          </button>
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors">
+            Download PDF
+          </button>
+</div>
+</div>
+<!-- Report 4 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-sm hover:shadow-sm transition-shadow">
+<div>
+<span class="font-label-sm text-label-sm text-outline uppercase font-bold">EPIDEMIOLOGY & COHORTS</span>
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface mt-0.5">Donor Retention Cohort Report</h3>
+<p class="font-body-sm text-body-sm text-outline mt-1">Repeat donor metrics, deferred donor counts, voluntary vs replacement splits.</p>
+</div>
+<div class="flex items-center gap-2 pt-space-xs">
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors">
+            Download CSV
+          </button>
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors">
+            Download PDF
+          </button>
+</div>
+</div>
+<!-- Report 5 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-sm hover:shadow-sm transition-shadow">
+<div>
+<span class="font-label-sm text-label-sm text-error font-bold">LEVEL-1 AUDIT</span>
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface mt-0.5">Emergency STAT Response Audit</h3>
+<p class="font-body-sm text-body-sm text-outline mt-1">Green corridor turnaround benchmarks, uncrossmatched O- issuance compliance.</p>
+</div>
+<div class="flex items-center gap-2 pt-space-xs">
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors">
+            Download CSV
+          </button>
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors">
+            Download PDF
+          </button>
+</div>
+</div>
+<!-- Quick Custom Report Card -->
+<div class="p-space-md rounded-xl bg-surface-container flex flex-col justify-between gap-space-sm">
+<div>
+<span class="font-label-sm text-label-sm text-primary font-bold">BESPOKE QUERY</span>
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface mt-0.5">Custom SQL / JSON Extraction</h3>
+<p class="font-body-sm text-body-sm text-outline mt-1">Query any schema node with granular time ranges and facility filters.</p>
+</div>
+<button class="w-full py-1.5 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-bold hover:bg-primary-container transition-colors">
+          Open Query Builder
+        </button>
+</div>
+</div>
+</div>
+<!-- CLINICAL FOOTER & DISCLAIMER -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm text-center sm:text-left text-body-sm font-body-sm text-outline">
+<div class="flex flex-col gap-0.5">
+<p class="font-label-md text-label-md text-on-surface font-bold">Academic Healthcare Informatics Research Prototype</p>
+<p>Simulated Demonstration Data • Not connected to live clinical transfusion lines • REST API: <code class="font-mono text-primary font-semibold">/api/v1/super-admin/cluster-telemetry</code></p>
+</div>
+<div class="flex items-center gap-4 shrink-0 text-label-sm font-label-sm">
+<span class="text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">lock</span> GAMP-5 Validated
+      </span>
+<span>© 2026 BloodCare Project</span>
+</div>
+</div>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_4px_rgba(20,43,74,0.03)] py-space-md px-space-lg"><div class="flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-outline"><p>© 2026 BloodCare Enterprise Informatics. Compliant with GAMP-5 & HIPAA Clinical Logistics Standards.</p><p class="font-label-sm text-label-sm text-on-surface-variant">Academic Informatics Sandbox • High-Availability MERN Stack Operational Mirror</p></div></footer></div></body></html>

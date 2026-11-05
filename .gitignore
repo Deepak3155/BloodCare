@@ -1,0 +1,35 @@
+# Dependencies
+node_modules
+client/node_modules
+server/node_modules
+
+# Environment and secrets
+.env
+.env.*
+*.env
+*.pem
+!.env.example
+!*.env.example
+
+# Build artifacts
+dist
+client/dist
+build
+coverage
+*.local
+
+# Logs and test artifacts
+*.log
+logs
+playwright-report
+test-results
+env_dump.json
+*.7z
+*.zip
+*.pdf
+
+# OS and Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

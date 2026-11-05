@@ -1,0 +1,22 @@
+import { RouterProvider } from 'react-router-dom';
+import { ToastProvider } from './components/ui/Toast';
+import { useEffect } from 'react';
+import router from './routes';
+import useAuthStore from './store/authStore';
+
+function App() {
+  const { initialize } = useAuthStore();
+  
+  useEffect(() => {
+    initialize();
+  }, [initialize]);
+
+  return (
+    <>
+      <ToastProvider />
+      <RouterProvider router={router} />
+    </>
+  );
+}
+
+export default App;

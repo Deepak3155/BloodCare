@@ -1,0 +1,40 @@
+﻿const { z } = require('zod');
+const { VERIFICATION_STATUS } = require('../constants');
+
+exports.registerHospitalSchema = z.object({
+  firstName: z.string().min(2, 'First name is required'),
+  lastName: z.string().min(2, 'Last name is required'),
+  email: z.string().email('Invalid email format'),
+  phone: z.string().min(10, 'Phone number must be at least 10 characters'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+  
+  legalName: z.string().min(2, 'Legal name is required'),
+  hospitalCode: z.string().min(2, 'Hospital code is required'),
+  registrationNumber: z.string().min(2, 'Registration number is required'),
+  address: z.string().min(5, 'Address is required'),
+  city: z.string().min(2, 'City is required'),
+  state: z.string().min(2, 'State is required'),
+  country: z.string().min(2, 'Country is required'),
+  postalCode: z.string().min(2, 'Postal code is required'),
+});
+
+exports.updateHospitalProfileSchema = z.object({
+  displayName: z.string().optional(),
+  licenseNumber: z.string().optional(),
+  address: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  country: z.string().optional(),
+  postalCode: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().email('Invalid email format').optional(),
+  emergencyPhone: z.string().optional(),
+  website: z.string().optional(),
+  emergencyDepartment: z.boolean().optional(),
+  authorizedContact: z.string().optional(),
+}).strict();
+
+exports.verifyHospitalSchema = z.object({
+  status: z.enum(Object.values(VERIFICATION_STATUS)),
+  notes: z.string().optional()
+});
