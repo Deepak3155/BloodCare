@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import AdminLayout from '../../layouts/AdminLayout';
@@ -19,7 +19,7 @@ describe('RBAC Navigation & Routing', () => {
   describe('AdminLayout Navigation Links', () => {
     it('STAFF sees only STAFF navigation', () => {
       useAuthStore.setState({ 
-        user: { role: 'STAFF', firstName: 'John', lastName: 'Doe' },
+        user: { role: 'STAFF', firstName: 'Amit', lastName: 'Patel' },
         isAuthenticated: true,
         isInitialized: true
       });
@@ -45,7 +45,7 @@ describe('RBAC Navigation & Routing', () => {
 
     it('BLOOD_BANK_ADMIN navigation is distinct from STAFF navigation', () => {
       useAuthStore.setState({ 
-        user: { role: 'BLOOD_BANK_ADMIN', firstName: 'Jane', lastName: 'Doe' },
+        user: { role: 'BLOOD_BANK_ADMIN', firstName: 'Karan', lastName: 'Mehta' },
         isAuthenticated: true,
         isInitialized: true
       });

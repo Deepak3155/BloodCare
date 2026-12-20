@@ -19,7 +19,6 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Clock, 
-  PlusSquare, 
   Award, 
   HeartPulse, 
   ArrowRight, 
@@ -166,7 +165,7 @@ const Donations = () => {
     return {
       completedTotal,
       completedThisYear,
-      lastDate: lastDate ? new Date(lastDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'None on record',
+      lastDate: lastDate ? new Date(lastDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'None on record',
       certsCount
     };
   }, [donations, stats, certificates, currentYear]);
@@ -220,134 +219,159 @@ const Donations = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] p-12">
+      <div className="flex flex-col items-center justify-center min-h-[360px] p-12">
         <LoadingSpinner size="lg" text="Loading verified donation records..." />
       </div>
     );
   }
 
   return (
-    <div className="space-y-5 pb-12 max-w-5xl mx-auto">
-      {/* 1. Header Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-white border border-[#E2E8F0] p-5 shadow-xs">
+    <div className="space-y-4 max-w-[1400px] w-full pb-8">
+      {/* 1. Header Hero Card matching Dashboard */}
+      <div className="rounded-xl bg-white border border-[#E2E8F0] p-4 sm:p-4.5 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-red-50 text-[#F06464] flex items-center justify-center shrink-0 border border-red-100 shadow-2xs">
-              <Droplet className="w-5 h-5" />
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 rounded-xl bg-red-50 text-[#F06464] border border-red-100 flex items-center justify-center shrink-0 shadow-xs">
+              <Droplet className="w-6 h-6 fill-[#F06464]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-bold text-[#172B4D] tracking-tight">
+            <div className="flex flex-col min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-bold text-[#172B4D] tracking-tight">
                   My Donation History
                 </h1>
-                <Badge variant="teal" className="text-[11px] py-0.5">
+                <Badge variant="teal" className="text-[10px] py-0.5">
                   Official Medical Log
                 </Badge>
               </div>
-              <p className="text-xs sm:text-sm text-[#64748B] mt-0.5 font-medium">
+              <p className="text-xs text-[#64748B] mt-0.5 font-medium">
                 Verified records of your whole blood and apheresis contributions across accredited blood centres
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <Link to="/donor/appointments">
-              <Button variant="teal" size="md" className="gap-2 text-xs font-bold">
-                <PlusSquare className="w-4 h-4" /> Book Next Donation
+              <Button variant="teal" size="sm" className="gap-1.5 shadow-xs whitespace-nowrap text-xs">
+                <Calendar className="w-3.5 h-3.5" /> Book Next Donation
               </Button>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* 2. Four Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      {/* 2. Four Bento Metric Cards matching Dashboard */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Card 1: Total Completed */}
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Total Completed</span>
             <div className="w-7 h-7 rounded-lg bg-red-50 text-[#F06464] flex items-center justify-center">
-              <Droplet className="w-3.5 h-3.5" />
+              <Droplet className="w-3.5 h-3.5 fill-[#F06464]" />
             </div>
           </div>
-          <div>
-            <div className="text-2xl font-black text-[#142B4A]">{summaryMetrics.completedTotal}</div>
-            <div className="text-xs text-[#64748B] mt-0.5">Verified donation units</div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-bold text-[#172B4D] tracking-tight">{summaryMetrics.completedTotal}</span>
+              <span className="text-xs font-semibold text-[#64748B]">Units</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">Verified lifetime contributions</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Activity Status</span>
+            <strong className="text-[#142B4A] font-bold">{summaryMetrics.completedTotal > 0 ? 'Active Donor' : 'Ready to Start'}</strong>
           </div>
         </div>
 
         {/* Card 2: Completed This Year */}
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">This Year ({currentYear})</span>
             <div className="w-7 h-7 rounded-lg bg-teal-50 text-[#0D9488] flex items-center justify-center">
               <CalendarCheck className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div>
-            <div className="text-2xl font-black text-[#0D9488]">{summaryMetrics.completedThisYear}</div>
-            <div className="text-xs text-[#64748B] mt-0.5">Annual active contributions</div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-bold text-[#0D9488] tracking-tight">{summaryMetrics.completedThisYear}</span>
+              <span className="text-xs font-semibold text-[#64748B]">Visits</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">Annual active contributions</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Current Year</span>
+            <strong className="text-[#0D9488] font-bold">{summaryMetrics.completedThisYear} Completed</strong>
           </div>
         </div>
 
         {/* Card 3: Most Recent Completed */}
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Recent Visit</span>
             <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#142B4A] flex items-center justify-center">
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="w-3.5 h-3.5 text-[#142B4A]" />
             </div>
           </div>
-          <div>
-            <div className="text-base sm:text-lg font-bold text-[#172B4D] truncate">{summaryMetrics.lastDate}</div>
-            <div className="text-xs text-[#64748B] mt-0.5">Last clinical collection</div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xl font-bold text-[#172B4D] tracking-tight truncate">{summaryMetrics.lastDate}</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">Last clinical collection</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Collection Record</span>
+            <strong className="text-[#142B4A] font-bold">Verified on File</strong>
           </div>
         </div>
 
         {/* Card 4: Certificates Issued */}
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Certificates</span>
             <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
               <Award className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div>
-            <div className="text-2xl font-black text-amber-600">{summaryMetrics.certsCount}</div>
-            <div className="text-xs text-[#64748B] mt-0.5">Official appreciation awards</div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-bold text-amber-600 tracking-tight">{summaryMetrics.certsCount}</span>
+              <span className="text-xs font-semibold text-[#64748B]">Awards</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">Official appreciation awards</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Recognition Vault</span>
+            <Link to="/donor/certificates" className="text-[#0D9488] font-bold hover:underline">View Vault</Link>
           </div>
         </div>
       </div>
 
       {/* 3. Main Content: History Table or Polished Empty State */}
       {donations.length === 0 ? (
-        /* 5. Polished, Compact Empty State */
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center shadow-xs">
-          <div className="w-12 h-12 rounded-xl bg-red-50 text-[#F06464] flex items-center justify-center mx-auto mb-3 border border-red-100 shadow-2xs">
-            <Droplet className="w-6 h-6" />
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center shadow-xs">
+          <div className="w-14 h-14 rounded-2xl bg-red-50 text-[#F06464] border border-red-100 flex items-center justify-center mx-auto mb-3 shadow-xs">
+            <Droplet className="w-7 h-7 fill-[#F06464]" />
           </div>
-          <h2 className="text-base font-bold text-[#172B4D]">Your donation journey starts here</h2>
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-md mx-auto mt-1 leading-relaxed">
+          <h2 className="text-lg font-bold text-[#172B4D]">Your donation journey starts here</h2>
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-md mx-auto mt-1 leading-relaxed font-medium">
             Your completed blood donations will appear here. Book an appointment to take your first step.
           </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link to="/donor/appointments">
-              <Button variant="teal" size="md" className="gap-2 text-xs font-bold">
-                <PlusSquare className="w-4 h-4" /> Book an Appointment
+              <Button variant="teal" size="md" className="gap-2 text-xs font-bold shadow-xs">
+                <Calendar className="w-4 h-4" /> Book an Appointment
               </Button>
             </Link>
             <Link to="/donor">
-              <Button variant="outline" size="md" className="gap-2 text-xs">
+              <Button variant="outline" size="md" className="gap-2 text-xs font-semibold">
                 View Donor Eligibility
               </Button>
             </Link>
           </div>
         </div>
       ) : (
-        /* 3 & 6. Filters Bar & Responsive Donation Records Table */
-        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
           {/* Filters Bar */}
-          <div className="p-3.5 border-b border-[#E2E8F0] bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="p-4 border-b border-[#E2E8F0] bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Filter History:</span>
               <span className="text-xs font-bold text-[#172B4D] bg-white px-2.5 py-1 rounded-md border border-[#E2E8F0]">
@@ -400,7 +424,7 @@ const Donations = () => {
                   variant="ghost" 
                   size="sm" 
                   onClick={resetFilters}
-                  className="h-9 px-2 text-xs text-[#F06464] hover:bg-red-50 gap-1"
+                  className="h-9 px-2 text-xs text-[#F06464] hover:bg-red-50 gap-1 font-semibold"
                 >
                   <RotateCcw className="w-3 h-3" /> Reset
                 </Button>
@@ -433,9 +457,9 @@ const Donations = () => {
                   {filteredDonations.map((d) => {
                     const isExpanded = expandedId === (d._id || d.donationCode);
                     const formattedDate = d.donationDate 
-                      ? new Date(d.donationDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                      ? new Date(d.donationDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
                       : d.createdAt 
-                        ? new Date(d.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                        ? new Date(d.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
                         : '—';
                     
                     const bloodBankName = d.bloodBankId?.name || 'Accredited Blood Centre';
@@ -449,10 +473,10 @@ const Donations = () => {
                       <React.Fragment key={d._id || d.donationCode}>
                         <TableRow className="hover:bg-slate-50/70 transition-colors">
                           {/* Col 1: Type & Code */}
-                          <TableCell className="py-3 px-4">
+                          <TableCell className="py-3.5 px-4">
                             <div className="flex items-center gap-3">
                               <div className="w-9 h-9 rounded-xl bg-red-50 text-[#F06464] flex items-center justify-center shrink-0 border border-red-100">
-                                <Droplet className="w-4 h-4" />
+                                <Droplet className="w-4 h-4 fill-[#F06464]" />
                               </div>
                               <div>
                                 <span className="font-bold text-[#172B4D] block">{typeLabel}</span>
@@ -464,7 +488,7 @@ const Donations = () => {
                           </TableCell>
 
                           {/* Col 2: Blood Centre */}
-                          <TableCell className="py-3 px-4">
+                          <TableCell className="py-3.5 px-4">
                             <div className="flex items-start gap-1.5 max-w-[220px]">
                               <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                               <div className="truncate">
@@ -479,7 +503,7 @@ const Donations = () => {
                           </TableCell>
 
                           {/* Col 3: Date & Volume */}
-                          <TableCell className="py-3 px-4">
+                          <TableCell className="py-3.5 px-4">
                             <div className="space-y-0.5">
                               <span className="font-medium text-[#172B4D] flex items-center gap-1.5">
                                 <Calendar className="w-3.5 h-3.5 text-slate-400" />
@@ -492,19 +516,19 @@ const Donations = () => {
                           </TableCell>
 
                           {/* Col 4: ABO / Rh */}
-                          <TableCell className="py-3 px-4 font-bold text-[#172B4D]">
+                          <TableCell className="py-3.5 px-4 font-bold text-[#172B4D]">
                             <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-[#142B4A] text-[11px] font-mono border border-slate-200">
                               {bloodGroupLabel}
                             </span>
                           </TableCell>
 
                           {/* Col 5: Status */}
-                          <TableCell className="py-3 px-4">
+                          <TableCell className="py-3.5 px-4">
                             {getStatusBadge(d.collectionStatus)}
                           </TableCell>
 
                           {/* Col 6: Expand Toggle */}
-                          <TableCell className="py-3 px-4 text-right">
+                          <TableCell className="py-3.5 px-4 text-right">
                             <Button 
                               variant="ghost" 
                               size="sm" 
@@ -535,7 +559,7 @@ const Donations = () => {
                                 {/* Step Timeline Bar */}
                                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
                                   {/* Step 1: Registration / Appointment */}
-                                  <div className="bg-white p-3 rounded-xl border border-[#E2E8F0] shadow-2xs">
+                                  <div className="bg-white p-3.5 rounded-xl border border-[#E2E8F0] shadow-2xs">
                                     <div className="flex items-center gap-2 mb-1">
                                       <CheckCircle2 className="w-4 h-4 text-[#0D9488]" />
                                       <span className="font-bold text-xs text-[#172B4D]">1. Scheduled Slot</span>
@@ -546,7 +570,7 @@ const Donations = () => {
                                   </div>
 
                                   {/* Step 2: Clinical Screening */}
-                                  <div className="bg-white p-3 rounded-xl border border-[#E2E8F0] shadow-2xs">
+                                  <div className="bg-white p-3.5 rounded-xl border border-[#E2E8F0] shadow-2xs">
                                     <div className="flex items-center gap-2 mb-1">
                                       {d.eligibilityStatus === 'ELIGIBLE' || ['COLLECTED', 'COMPLETED', 'TESTED_SAFE'].includes(d.collectionStatus) ? (
                                         <CheckCircle2 className="w-4 h-4 text-[#0D9488]" />
@@ -567,7 +591,7 @@ const Donations = () => {
                                   </div>
 
                                   {/* Step 3: Phlebotomy Collection */}
-                                  <div className="bg-white p-3 rounded-xl border border-[#E2E8F0] shadow-2xs">
+                                  <div className="bg-white p-3.5 rounded-xl border border-[#E2E8F0] shadow-2xs">
                                     <div className="flex items-center gap-2 mb-1">
                                       {['COLLECTED', 'COMPLETED', 'TESTED_SAFE'].includes(d.collectionStatus) ? (
                                         <CheckCircle2 className="w-4 h-4 text-[#0D9488]" />
@@ -584,7 +608,7 @@ const Donations = () => {
                                   </div>
 
                                   {/* Step 4: Transfusion Separation & Vault */}
-                                  <div className="bg-white p-3 rounded-xl border border-[#E2E8F0] shadow-2xs">
+                                  <div className="bg-white p-3.5 rounded-xl border border-[#E2E8F0] shadow-2xs">
                                     <div className="flex items-center gap-2 mb-1">
                                       {['COMPLETED', 'TESTED_SAFE'].includes(d.collectionStatus) ? (
                                         <CheckCircle2 className="w-4 h-4 text-[#0D9488]" />
@@ -627,27 +651,27 @@ const Donations = () => {
       )}
 
       {/* 4. Certificates & Recognition Callout Card */}
-      <div className="bg-slate-50/70 rounded-xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-10 h-10 rounded-lg bg-white border border-[#E2E8F0] text-[#142B4A] flex items-center justify-center shrink-0 shadow-2xs">
-              <FileText className="w-5 h-5 text-[#0D9488]" />
+            <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 text-[#0D9488] flex items-center justify-center shrink-0 shadow-2xs">
+              <FileText className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-[#172B4D]">Official Donation Certificates</h3>
-                <Badge variant="teal" className="text-[10px] py-0">
+                <h3 className="text-base font-bold text-[#172B4D]">Official Donation Certificates</h3>
+                <Badge variant="teal" className="text-[10px] py-0.5">
                   {summaryMetrics.certsCount} Issued
                 </Badge>
               </div>
-              <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
+              <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed font-medium">
                 Download verified government-recognized digital donor certificates issued upon donation completion.
               </p>
             </div>
           </div>
 
           <Link to="/donor/certificates" className="shrink-0">
-            <Button variant="primary" size="sm" className="gap-2 text-xs w-full sm:w-auto">
+            <Button variant="teal" size="sm" className="gap-2 text-xs w-full sm:w-auto shadow-xs">
               Open Certificates Vault <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </Link>

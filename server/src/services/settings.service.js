@@ -65,10 +65,42 @@ exports.getAllSettings = async (user, filters = {}) => {
   return Object.values(globalObj);
 };
 
+const PROTECTED_CLINICAL_SETTINGS = [
+  'MIN_DONOR_WEIGHT',
+  'MIN_HEMOGLOBIN',
+  'MANDATORY_TTI_TESTING',
+  'CLINICAL_PROTOCOL_VERSION',
+  'BLOOD_COMPATIBILITY_MATRIX'
+];
+
+const FORBIDDEN_SETTINGS_KEYS = [
+  'JWT_SECRET',
+  'REFRESH_SECRET',
+  'DB_PASSWORD',
+  'SECRET_KEY',
+  'API_KEY'
+];
+
 /**
  * Upsert a setting
  */
 exports.updateSetting = async (user, payload) => {
+  const normalizedKey = (payload.settingKey || '').toUpperCase().trim();
+
+  // Reject modifications to protected clinical thresholds
+  if (PROTECTED_CLINICAL_SETTINGS.includes(normalizedKey)) {
+    const error = new Error(`Protected clinical threshold '${normalizedKey}' cannot be modified via administrative settings`);
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Reject sensitive credential or key storage
+  if (FORBIDDEN_SETTINGS_KEYS.includes(normalizedKey)) {
+    const error = new Error(`Sensitive configuration key '${normalizedKey}' is not permitted`);
+    error.statusCode = 400;
+    throw error;
+  }
+
   let targetBank = null;
 
   if (user.role === 'BLOOD_BANK_ADMIN') {
@@ -86,6 +118,13 @@ exports.updateSetting = async (user, payload) => {
   
   let oldValue = null;
   if (setting) {
+    if (payload.version !== undefined && setting.__v !== undefined && setting.__v !== payload.version) {
+      const conflictError = new Error('Concurrent modification detected. Please refresh and try again.');
+      conflictError.name = 'VersionError';
+      conflictError.statusCode = 409;
+      throw conflictError;
+    }
+
     oldValue = setting.settingValue;
     setting.settingValue = payload.settingValue;
     if (payload.dataType) setting.dataType = payload.dataType;

@@ -98,7 +98,7 @@ describe('Staff Dashboard Integration', () => {
               donorId: {
                 donorCode: 'BC-101',
                 bloodGroup: 'O+',
-                userId: { firstName: 'John', lastName: 'Doe' }
+                userId: { firstName: 'Rahul', lastName: 'Sharma' }
               }
             }
           ]
@@ -162,7 +162,7 @@ describe('Staff Dashboard Integration', () => {
 
     // Check Appointment table rendered
     expect(screen.getByText("Today's Appointment Queue")).toBeInTheDocument();
-    expect(screen.getByText('John Doe')).toBeInTheDocument();
+    expect(screen.getByText('Rahul Sharma')).toBeInTheDocument();
     expect(screen.getByText('APT-1001')).toBeInTheDocument();
 
     // Check Pending Clinical Tasks

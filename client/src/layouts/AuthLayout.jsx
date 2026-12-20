@@ -34,7 +34,7 @@ const AuthLayout = () => {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F5F7FA] font-sans selection:bg-[#0D9488]/20 selection:text-[#142B4A]">
       {/* Left Column: Visual / Brand Messaging (Desktop) */}
-      <div className="hidden md:flex md:w-5/12 lg:w-1/2 bg-[#142B4A] relative flex-col justify-between p-10 lg:p-14 overflow-hidden text-white">
+      <div className="hidden md:flex md:w-5/12 lg:w-[46%] xl:w-[45%] bg-[#142B4A] relative flex-col justify-between p-10 lg:p-14 overflow-hidden text-white">
         {/* Subtle Decorative Accents */}
         <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-[#0D9488]/15 blur-3xl pointer-events-none"></div>
         <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-[#F06464]/10 blur-3xl pointer-events-none"></div>
@@ -46,10 +46,7 @@ const AuthLayout = () => {
               <HeartPulse className="w-6 h-6" />
             </div>
             <div className="flex flex-col">
-              <div className="flex items-center space-x-1.5">
-                <span className="text-xl font-extrabold text-white tracking-tight">Blood<span className="text-[#0D9488]">Care</span></span>
-                <span className="px-1.5 py-0.5 text-[10px] font-bold text-teal-300 bg-teal-950/60 border border-[#0D9488]/30 rounded tracking-wider uppercase">Nexus</span>
-              </div>
+              <span className="text-xl font-extrabold text-white tracking-tight">Blood<span className="text-[#0D9488]">Care</span></span>
               <span className="text-[11px] font-medium text-slate-400 tracking-normal -mt-0.5">Blood Donation Network</span>
             </div>
           </Link>
@@ -86,7 +83,7 @@ const AuthLayout = () => {
 
         {/* Footer / Back link */}
         <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 font-medium">
-          <span>&copy; {new Date().getFullYear()} BloodCare • Nexus BloodBank</span>
+          <span>&copy; {new Date().getFullYear()} BloodCare</span>
           <Link to="/" className="inline-flex items-center space-x-1 text-slate-400 hover:text-white transition-colors">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Homepage</span>
@@ -95,16 +92,15 @@ const AuthLayout = () => {
       </div>
 
       {/* Right Column: Form Container */}
-      <div className="flex-1 flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-16 xl:px-24 relative overflow-y-auto">
+      <div className="flex-1 flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-12 xl:px-16 relative overflow-y-auto">
         {/* Mobile Top Brand Bar */}
-        <div className="md:hidden flex items-center justify-between mb-8 max-w-md mx-auto w-full">
+        <div className="md:hidden flex items-center justify-between mb-8 max-w-[485px] mx-auto w-full">
           <Link to="/" className="flex items-center space-x-2 group">
             <div className="h-9 w-9 rounded-xl bg-[#F06464] flex items-center justify-center text-white shadow-sm">
               <HeartPulse className="w-5 h-5" />
             </div>
-            <div className="flex items-center space-x-1">
+            <div className="flex flex-col">
               <span className="text-lg font-extrabold text-[#142B4A] tracking-tight">Blood<span className="text-[#0D9488]">Care</span></span>
-              <span className="px-1 py-0.2 text-[9px] font-bold text-[#64748B] bg-white border border-[#E2E8F0] rounded uppercase">Nexus</span>
             </div>
           </Link>
 
@@ -115,7 +111,7 @@ const AuthLayout = () => {
         </div>
         
         {/* Form Viewport */}
-        <div className="mx-auto w-full max-w-md">
+        <div className="mx-auto w-full max-w-[485px]">
           <Outlet />
         </div>
       </div>

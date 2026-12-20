@@ -1,6 +1,6 @@
 ﻿# Production MongoDB Guidelines
 
-This document outlines the strict production database requirements for the Nexus BloodBank application.
+This document outlines the strict production database requirements for the BloodCare application.
 
 ## 1. Production MongoDB Requirements
 The application leverages multi-document transactions extensively to guarantee atomic business workflows (e.g., deducting blood inventory precisely when reserving a unit).

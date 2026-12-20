@@ -24,6 +24,8 @@ const hospitalSchema = new mongoose.Schema({
   verificationStatus: { type: String, enum: Object.values(VERIFICATION_STATUS), default: VERIFICATION_STATUS.PENDING },
   verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   verifiedAt: { type: Date },
+  rejectionReason: { type: String },
+  verificationNotes: { type: String },
   status: { type: String, enum: ['ACTIVE', 'INACTIVE', 'SUSPENDED'], default: 'ACTIVE' },
   deletedAt: { type: Date }
 }, { timestamps: true });

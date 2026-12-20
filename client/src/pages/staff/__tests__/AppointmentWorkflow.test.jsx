@@ -48,7 +48,7 @@ describe('Appointment Workflow Integration', () => {
             {
               _id: 'apt1',
               appointmentCode: 'APT-123',
-              donorId: { userId: { firstName: 'John', lastName: 'Doe', phone: '123456' } },
+              donorId: { userId: { firstName: 'Rahul', lastName: 'Sharma', phone: '+91 98765 43210' } },
               appointmentDate: '2026-10-15T00:00:00Z',
               startTime: '10:00',
               status: 'CONFIRMED'
@@ -86,7 +86,7 @@ describe('Appointment Workflow Integration', () => {
             {
               _id: 'apt2',
               appointmentCode: 'APT-999',
-              donorId: { userId: { firstName: 'Jane' } },
+              donorId: { userId: { firstName: 'Priya' } },
               appointmentDate: '2026-10-15T00:00:00Z',
               startTime: '11:00',
               status: 'CHECKED_IN'

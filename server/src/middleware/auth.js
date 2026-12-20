@@ -1,6 +1,6 @@
 const jwtUtils = require('../utils/jwt');
 const { errorResponse } = require('../utils/response');
-const { User } = require('../models');
+const { User, Hospital, Staff } = require('../models');
 
 exports.protect = async (req, res, next) => {
   try {
@@ -30,15 +30,31 @@ exports.protect = async (req, res, next) => {
       return errorResponse(res, 403, 'This account has been deleted.');
     }
 
-    if (currentUser.status === 'SUSPENDED' || currentUser.status === 'REJECTED') {
-      return errorResponse(res, 403, 'This account is suspended or rejected.');
+    if (currentUser.status === 'SUSPENDED' || currentUser.status === 'REJECTED' || currentUser.status === 'INACTIVE') {
+      return errorResponse(res, 403, 'This account is inactive or suspended.');
+    }
+
+    if (currentUser.status === 'PENDING_VERIFICATION') {
+      return errorResponse(res, 403, 'This account is pending verification.');
     }
     
     let hospitalId;
     if (currentUser.role === 'HOSPITAL') {
-      const { Hospital } = require('../models');
       const hospital = await Hospital.findOne({ userId: currentUser._id });
       if (hospital) hospitalId = hospital._id;
+    }
+
+    let permissions = currentUser.permissions || [];
+    let clinicalAuthorization = Boolean(currentUser.clinicalAuthorization);
+
+    if (currentUser.role === 'STAFF') {
+      const staffDoc = await Staff.findOne({ userId: currentUser._id, employmentStatus: 'ACTIVE' });
+      if (staffDoc && Array.isArray(staffDoc.permissions)) {
+        permissions = Array.from(new Set([...permissions, ...staffDoc.permissions]));
+        if (staffDoc.permissions.includes('CLINICAL_EXCEPTION_APPROVE') || staffDoc.permissions.includes('PLATELET_RHD_EXCEPTION_APPROVE')) {
+          clinicalAuthorization = true;
+        }
+      }
     }
     
     req.user = {
@@ -48,6 +64,9 @@ exports.protect = async (req, res, next) => {
       sessionId: decoded.sessionId,
       bloodBankId: currentUser.bloodBankId,
       branchId: currentUser.branchId,
+      clinicalAuthorization,
+      isOperationallyAuthorized: Boolean(currentUser.isOperationallyAuthorized),
+      permissions,
       hospitalId
     };
     

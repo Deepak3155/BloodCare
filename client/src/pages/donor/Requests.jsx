@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import * as donorApi from '../../features/donor/services/donorApi';
 import { 
@@ -76,64 +76,165 @@ const Requests = () => {
   const donorBloodGroup = profile?.bloodGroup || stats?.bloodGroup || null;
   const formattedBloodGroup = donorBloodGroup ? (FORMAT_BLOOD_GROUP[donorBloodGroup] || donorBloodGroup) : 'Blood Group';
 
+  const totalUnitsRequested = useMemo(() => {
+    return requests.reduce((acc, curr) => acc + (curr.unitsRequested || 1), 0);
+  }, [requests]);
+
+  const activeRequestsCount = useMemo(() => {
+    return requests.filter(r => !['FULFILLED', 'REJECTED', 'CANCELLED'].includes(r.status)).length;
+  }, [requests]);
+
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[300px] p-8">
+      <div className="flex flex-col items-center justify-center min-h-[360px] p-12">
         <LoadingSpinner size="lg" text="Loading request status & records..." />
       </div>
     );
   }
 
   return (
-    <div className="space-y-5 pb-12 max-w-5xl mx-auto">
-      {/* 1. Header Banner */}
-      <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-red-50 text-[#F06464] flex items-center justify-center shrink-0 border border-red-100">
-            <Activity className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-[#172B4D] tracking-tight">
-                Blood Requests & Broadcasts
-              </h1>
-              <Badge variant={isEmergencyReady ? 'coral' : 'secondary'} className="text-[10px] py-0 px-2">
-                {isEmergencyReady ? 'Alerts Active' : 'Alerts Disabled'}
-              </Badge>
+    <div className="space-y-4 max-w-[1400px] w-full pb-8">
+      {/* 1. Header Hero Card matching Dashboard */}
+      <div className="rounded-xl bg-white border border-[#E2E8F0] p-4 sm:p-4.5 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 rounded-xl bg-red-50 text-[#F06464] border border-red-100 flex items-center justify-center shrink-0 shadow-xs">
+              <Activity className="w-6 h-6" />
             </div>
-            <p className="text-xs text-[#64748B] mt-0.5">
-              Personal patient requisitions and urgent regional shortage notification preferences
-            </p>
+            <div className="flex flex-col min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-bold text-[#172B4D] tracking-tight">
+                  Blood Requests & Broadcasts
+                </h1>
+                <Badge variant={isEmergencyReady ? 'coral' : 'secondary'} className="text-[10px] py-0.5">
+                  {isEmergencyReady ? 'Alerts Active' : 'Alerts Disabled'}
+                </Badge>
+              </div>
+              <p className="text-xs text-[#64748B] mt-0.5 font-medium">
+                Personal patient requisitions and urgent regional shortage notification preferences
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Link to="/donor">
-            <Button variant="outline" size="sm" className="text-xs h-9">
-              Dashboard
-            </Button>
-          </Link>
-          <Link to="/donor/appointments">
-            <Button variant="teal" size="sm" className="gap-1.5 text-xs font-bold h-9">
-              <Calendar className="w-3.5 h-3.5" /> Book Slot
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link to="/donor">
+              <Button variant="outline" size="sm" className="text-xs font-semibold">
+                Dashboard
+              </Button>
+            </Link>
+            <Link to="/donor/appointments">
+              <Button variant="teal" size="sm" className="gap-1.5 shadow-xs whitespace-nowrap font-bold text-xs">
+                <Calendar className="w-3.5 h-3.5" /> Book Donation Slot
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* 2. PRIMARY: My Submitted Blood Requests */}
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-        <div className="p-4.5 border-b border-[#E2E8F0] flex items-center justify-between">
+      {/* 2. Four Bento Metric Cards matching Dashboard */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Metric 1: Active Requests */}
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Active Requests</span>
+            <div className="w-7 h-7 rounded-lg bg-teal-50 text-[#0D9488] flex items-center justify-center">
+              <Activity className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-bold text-[#172B4D] tracking-tight">{activeRequestsCount}</span>
+              <span className="text-xs font-semibold text-[#64748B]">Pending</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">Under clinical processing</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Requisition State</span>
+            <strong className={`font-bold ${activeRequestsCount > 0 ? 'text-[#0D9488]' : 'text-[#64748B]'}`}>
+              {activeRequestsCount > 0 ? 'Processing Active' : 'No Active Requisitions'}
+            </strong>
+          </div>
+        </div>
+
+        {/* Metric 2: Total Units */}
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Units Requested</span>
+            <div className="w-7 h-7 rounded-lg bg-red-50 text-[#F06464] flex items-center justify-center">
+              <Droplet className="w-3.5 h-3.5 fill-[#F06464]" />
+            </div>
+          </div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-bold text-[#F06464] tracking-tight">{totalUnitsRequested}</span>
+              <span className="text-xs font-semibold text-[#64748B]">Units</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">Cumulative requested blood units</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>All History</span>
+            <strong className="text-[#142B4A] font-bold">{requests.length} Total Records</strong>
+          </div>
+        </div>
+
+        {/* Metric 3: Emergency Broadcast Subscription */}
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Urgent Alerts</span>
+            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${isEmergencyReady ? 'bg-red-50 text-[#F06464]' : 'bg-slate-100 text-slate-400'}`}>
+              <HeartPulse className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-1.5">
+              <Badge variant={isEmergencyReady ? 'coral' : 'secondary'} className="text-[11px] py-0.5 px-2">
+                {isEmergencyReady ? 'Subscribed' : 'Disabled'}
+              </Badge>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5 truncate">
+              {isEmergencyReady ? `Alerts for ${formattedBloodGroup}` : 'Not receiving alerts'}
+            </p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Channel Security</span>
+            <strong className="text-[#0D9488] font-bold">SMS & Push Active</strong>
+          </div>
+        </div>
+
+        {/* Metric 4: Triage Protocol */}
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Triage Protocol</span>
+            <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#142B4A] flex items-center justify-center">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#142B4A]" />
+            </div>
+          </div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xl font-bold text-[#142B4A] tracking-tight">Clinical Triage</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">Hospital verified requisitions</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Hospital Priority</span>
+            <strong className="text-[#0D9488] font-bold">STAT & Routine</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. PRIMARY: My Submitted Blood Requests Table */}
+      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div className="p-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-[#172B4D]">
+            <h2 className="text-base font-bold text-[#172B4D]">
               My Submitted Blood Requests
             </h2>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-xs text-[#64748B]">
               Personal patient or family requisitions filed under your donor account
             </p>
           </div>
 
-          <span className="text-[11px] font-semibold text-[#64748B] bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+          <span className="text-[11px] font-semibold text-[#64748B] bg-slate-100 px-2.5 py-0.5 rounded border border-slate-200">
             {requests.length} {requests.length === 1 ? 'Record' : 'Records'}
           </span>
         </div>
@@ -143,36 +244,36 @@ const Requests = () => {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E8F0] text-[#64748B] font-bold uppercase tracking-wider bg-slate-50/50">
-                  <th className="py-2.5 px-4">Request Code</th>
-                  <th className="py-2.5 px-4">Date</th>
-                  <th className="py-2.5 px-4">Blood Group</th>
-                  <th className="py-2.5 px-4 text-center">Units</th>
-                  <th className="py-2.5 px-4">Urgency</th>
-                  <th className="py-2.5 px-4 text-right">Status</th>
+                  <th className="py-2.5 px-3.5">Request Code</th>
+                  <th className="py-2.5 px-3.5">Date</th>
+                  <th className="py-2.5 px-3.5">Blood Group</th>
+                  <th className="py-2.5 px-3.5 text-center">Units</th>
+                  <th className="py-2.5 px-3.5">Urgency</th>
+                  <th className="py-2.5 px-3.5 text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
                 {requests.map((req) => (
                   <tr key={req._id || req.requestCode} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-4 font-mono font-bold text-[#142B4A]">
+                    <td className="py-2.5 px-3.5 font-mono font-bold text-[#142B4A]">
                       {req.requestCode || 'REQ-RECORD'}
                     </td>
-                    <td className="py-3 px-4 text-[#64748B]">
-                      {req.createdAt ? new Date(req.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
+                    <td className="py-2.5 px-3.5 text-[#64748B]">
+                      {req.createdAt ? new Date(req.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
                     </td>
-                    <td className="py-3 px-4 font-bold text-[#172B4D]">
+                    <td className="py-2.5 px-3.5 font-bold text-[#172B4D]">
                       {FORMAT_BLOOD_GROUP[req.bloodGroup] || req.bloodGroup || '—'}
                     </td>
-                    <td className="py-3 px-4 text-center font-bold text-[#172B4D]">
+                    <td className="py-2.5 px-3.5 text-center font-bold text-[#172B4D]">
                       {req.unitsRequested || 1}
                     </td>
-                    <td className="py-3 px-4">
-                      <Badge variant={req.urgency === 'CRITICAL' || req.urgency === 'EMERGENCY' ? 'coral' : 'secondary'} className="text-[10px] py-0 px-2">
+                    <td className="py-2.5 px-3.5">
+                      <Badge variant={req.urgency === 'CRITICAL' || req.urgency === 'EMERGENCY' ? 'coral' : 'secondary'} className="text-[10px] py-0.5 px-2">
                         {req.urgency || 'ROUTINE'}
                       </Badge>
                     </td>
-                    <td className="py-3 px-4 text-right">
-                      <Badge variant={req.status === 'FULFILLED' ? 'success' : req.status === 'REJECTED' ? 'secondary' : 'warning'} className="text-[10px] py-0 px-2">
+                    <td className="py-2.5 px-3.5 text-right">
+                      <Badge variant={req.status === 'FULFILLED' ? 'success' : req.status === 'REJECTED' ? 'secondary' : 'warning'} className="text-[10px] py-0.5 px-2">
                         {req.status || 'PENDING'}
                       </Badge>
                     </td>
@@ -182,9 +283,9 @@ const Requests = () => {
             </table>
           </div>
         ) : (
-          <div className="p-8 text-center max-w-sm mx-auto">
-            <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-400 flex items-center justify-center mx-auto mb-2 border border-slate-200">
-              <Droplet className="w-5 h-5" />
+          <div className="py-8 text-center max-w-sm mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center mx-auto mb-2 shadow-xs">
+              <Droplet className="w-6 h-6" />
             </div>
             <h3 className="text-sm font-bold text-[#172B4D]">No Personal Blood Requests</h3>
             <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
@@ -192,7 +293,7 @@ const Requests = () => {
             </p>
             <div className="mt-3.5">
               <Link to="/donor/appointments">
-                <Button variant="teal" size="sm" className="gap-1.5 text-xs h-8">
+                <Button variant="teal" size="sm" className="gap-1.5 text-xs shadow-xs">
                   <Calendar className="w-3.5 h-3.5" /> Schedule Voluntary Donation
                 </Button>
               </Link>
@@ -201,59 +302,61 @@ const Requests = () => {
         )}
       </div>
 
-      {/* 3. SECONDARY & CONCISE: Clinical Protocol & Emergency Readiness */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      {/* 4. SECONDARY: Clinical Protocol & Emergency Readiness Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
         {/* Protocol Policy (2 cols) */}
-        <div className="md:col-span-2 bg-[#F8F9FF] rounded-2xl border border-[#E2E8F0] p-4.5 flex flex-col justify-between">
+        <div className="md:col-span-2 bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-col justify-between shadow-xs">
           <div>
-            <div className="flex items-center gap-2 mb-2 text-[#142B4A]">
-              <ShieldCheck className="w-4 h-4 text-[#0D9488]" />
-              <h3 className="font-bold text-[#172B4D]">Hospital Emergency Broadcast Protocol</h3>
+            <div className="flex items-center gap-2.5 mb-2 text-[#142B4A]">
+              <div className="w-7 h-7 rounded-lg bg-teal-50 text-[#0D9488] flex items-center justify-center">
+                <ShieldCheck className="w-3.5 h-3.5" />
+              </div>
+              <h3 className="font-bold text-sm text-[#172B4D]">Hospital Emergency Broadcast Protocol</h3>
             </div>
-            <p className="text-[#64748B] leading-relaxed mb-3">
+            <p className="text-[#64748B] leading-relaxed mb-3 text-xs">
               In accordance with national transfusion safety rules, <strong>acute emergency requisitions are initiated strictly by accredited hospital clinical teams</strong>. Automated notifications are dispatched to registered donors matching the requested ABO/Rh group.
             </p>
-            <div className="flex items-start gap-2 text-[#172B4D] bg-white p-2.5 rounded-xl border border-[#E2E8F0]">
+            <div className="flex items-start gap-2.5 text-[#172B4D] bg-[#F8F9FF] p-2.5 rounded-lg border border-[#E2E8F0]">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488] shrink-0 mt-0.5" />
-              <span>Receiving an urgent alert is an invitation to donate. Voluntary participation is subject to on-site screening by the attending medical officer.</span>
+              <span className="text-[11px] text-[#172B4D]">Receiving an urgent alert is an invitation to donate. Voluntary participation is subject to on-site screening by the attending medical officer.</span>
             </div>
           </div>
 
-          <div className="pt-3 mt-3 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+          <div className="pt-2.5 mt-3 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
             <span>Channel Security: Verified SMS & Push</span>
-            <span className="font-semibold text-[#0D9488]">National Transfusion Safety</span>
+            <span className="font-bold text-[#0D9488]">National Transfusion Safety</span>
           </div>
         </div>
 
         {/* Donor Alert Status (1 col) */}
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4.5 flex flex-col justify-between shadow-xs">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-col justify-between shadow-xs">
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Alert Subscription</span>
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Alert Subscription</span>
               <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${isEmergencyReady ? 'bg-red-50 text-[#F06464]' : 'bg-slate-100 text-slate-400'}`}>
-                <HeartPulse className="w-4 h-4" />
+                <HeartPulse className="w-3.5 h-3.5" />
               </div>
             </div>
 
             <h4 className="font-bold text-sm text-[#172B4D] mb-1">
               {isEmergencyReady ? 'Urgent Alerts Active' : 'Alerts Disabled'}
             </h4>
-            <p className="text-[11px] text-[#64748B] leading-relaxed">
+            <p className="text-xs text-[#64748B] leading-relaxed">
               {isEmergencyReady 
                 ? `Registered for urgent ${formattedBloodGroup} shortage broadcasts.`
                 : 'Not subscribed to urgent shortage alerts.'}
             </p>
           </div>
 
-          <div className="pt-3 mt-3 border-t border-[#E2E8F0]">
+          <div className="pt-2.5 mt-3 border-t border-[#E2E8F0]">
             <Link to="/donor/profile">
               <Button 
                 variant={isEmergencyReady ? 'outline' : 'teal'} 
                 size="sm" 
-                className="w-full text-xs h-8 gap-1"
+                className="w-full text-xs font-bold h-8.5 gap-1.5 shadow-xs"
               >
                 {isEmergencyReady ? 'Manage Preferences' : 'Enable Alerts'}
-                <ArrowRight className="w-3 h-3" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </Link>
           </div>

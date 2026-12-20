@@ -2,17 +2,33 @@ const mongoose = require('mongoose');
 const { BloodUnit, LabResult, InventoryTransaction, BloodComponent, Donor, ComponentConfiguration } = require('../models');
 const { BLOOD_UNIT_STATUS, LAB_OVERALL_RESULT, VERIFICATION_STATUS, TRANSACTION_TYPES, QUALITY_STATUS } = require('../constants');
 const auditService = require('./audit.service');
+const { getComponentStorageAndShelfLife } = require('../utils/clinicalCompatibility');
 
 const generateTxCode = async (session) => {
   const count = await InventoryTransaction.countDocuments({}, { session });
   return `TX-${new Date().getFullYear()}-${(count + 1).toString().padStart(8, '0')}`;
 };
-exports.getQueue = async (filters, page = 1, limit = 20) => {
+exports.getQueue = async (filters, page = 1, limit = 20, user = null) => {
   const skip = (page - 1) * limit;
   const query = { status: { $in: [BLOOD_UNIT_STATUS.QUARANTINED, BLOOD_UNIT_STATUS.TESTING] } };
   if (filters.bloodGroup) query.bloodGroup = filters.bloodGroup;
   if (filters.rhFactor) query.rhFactor = filters.rhFactor;
   if (filters.branchId) query.branchId = filters.branchId;
+
+  if (user) {
+    if (user.role === 'STAFF') {
+      if (!user.branchId) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned branch'), { statusCode: 403 });
+      }
+      query.branchId = user.branchId;
+      if (user.bloodBankId) query.bloodBankId = user.bloodBankId;
+    } else if (user.role === 'BLOOD_BANK_ADMIN') {
+      if (!user.bloodBankId) {
+        throw Object.assign(new Error('Access denied: Blood bank admin restricted to assigned blood bank'), { statusCode: 403 });
+      }
+      query.bloodBankId = user.bloodBankId;
+    }
+  }
   
   const [items, total] = await Promise.all([
     BloodUnit.find(query).populate('donationId donorId').skip(skip).limit(limit).lean(),
@@ -22,13 +38,28 @@ exports.getQueue = async (filters, page = 1, limit = 20) => {
   return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
 };
 
-exports.startTesting = async (unitId, { sampleCode }, staffId) => {
+exports.startTesting = async (unitId, { sampleCode }, staffId, user = null) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
     const unit = await BloodUnit.findById(unitId).session(session);
-    if (!unit) throw new Error('Blood Unit not found');
-    if (unit.status !== BLOOD_UNIT_STATUS.QUARANTINED) throw new Error('Unit is not QUARANTINED');
+    if (!unit) throw Object.assign(new Error('Blood Unit not found'), { statusCode: 404 });
+
+    if (user && user.role === 'STAFF') {
+      if (!user.branchId || (unit.branchId && unit.branchId.toString() !== user.branchId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned branch'), { statusCode: 403 });
+      }
+      if (!user.bloodBankId || (unit.bloodBankId && unit.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
+    if (user && user.role === 'BLOOD_BANK_ADMIN') {
+      if (!user.bloodBankId || (unit.bloodBankId && unit.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Blood bank admin restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
+
+    if (unit.status !== BLOOD_UNIT_STATUS.QUARANTINED) throw Object.assign(new Error('Unit is not QUARANTINED'), { statusCode: 400 });
 
     unit.status = BLOOD_UNIT_STATUS.TESTING;
     await unit.save({ session });
@@ -53,10 +84,27 @@ exports.startTesting = async (unitId, { sampleCode }, staffId) => {
   }
 };
 
-exports.recordResults = async (unitId, data, staffId) => {
+exports.recordResults = async (unitId, data, staffId, user = null) => {
+  const unit = await BloodUnit.findById(unitId);
+  if (!unit) throw Object.assign(new Error('Blood Unit not found'), { statusCode: 404 });
+
+  if (user && user.role === 'STAFF') {
+    if (user.branchId && unit.branchId && unit.branchId.toString() !== user.branchId.toString()) {
+      throw Object.assign(new Error('Access denied: Staff restricted to assigned branch'), { statusCode: 403 });
+    }
+    if (user.bloodBankId && unit.bloodBankId && unit.bloodBankId.toString() !== user.bloodBankId.toString()) {
+      throw Object.assign(new Error('Access denied: Staff restricted to assigned blood bank'), { statusCode: 403 });
+    }
+  }
+  if (user && user.role === 'BLOOD_BANK_ADMIN') {
+    if (!user.bloodBankId || (unit.bloodBankId && unit.bloodBankId.toString() !== user.bloodBankId.toString())) {
+      throw Object.assign(new Error('Access denied: Blood bank admin restricted to assigned blood bank'), { statusCode: 403 });
+    }
+  }
+
   const labResult = await LabResult.findOne({ bloodUnitId: unitId });
-  if (!labResult) throw new Error('Lab Result not found for this unit');
-  if (labResult.verificationStatus !== VERIFICATION_STATUS.PENDING) throw new Error('Cannot edit verified results');
+  if (!labResult) throw Object.assign(new Error('Lab Result not found for this unit'), { statusCode: 404 });
+  if (labResult.verificationStatus !== VERIFICATION_STATUS.PENDING) throw Object.assign(new Error('Cannot edit verified results'), { statusCode: 400 });
 
   Object.assign(labResult, {
     ...data,
@@ -76,21 +124,38 @@ exports.recordResults = async (unitId, data, staffId) => {
   return labResult;
 };
 
-exports.verifyAndRelease = async (unitId, { verificationStatus, remarks }, staffId) => {
+exports.verifyAndRelease = async (unitId, { verificationStatus, remarks }, staffId, user = null) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
     const unit = await BloodUnit.findById(unitId).session(session);
-    if (!unit) throw new Error('Blood Unit not found');
-    if (unit.status !== BLOOD_UNIT_STATUS.TESTING) throw new Error('Unit must be in TESTING status to be verified');
+    if (!unit) throw Object.assign(new Error('Blood Unit not found'), { statusCode: 404 });
+
+    if (user && user.role === 'STAFF') {
+      if (!user.branchId || (unit.branchId && unit.branchId.toString() !== user.branchId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned branch'), { statusCode: 403 });
+      }
+      if (!user.bloodBankId || (unit.bloodBankId && unit.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
+    if (user && user.role === 'BLOOD_BANK_ADMIN') {
+      if (!user.bloodBankId || (unit.bloodBankId && unit.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Blood bank admin restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
+
+    if (unit.status !== BLOOD_UNIT_STATUS.TESTING) throw Object.assign(new Error('Unit must be in TESTING status to be verified'), { statusCode: 400 });
 
     const labResult = await LabResult.findOne({ bloodUnitId: unitId }).session(session);
-    if (!labResult) throw new Error('Lab Result not found');
-    if (labResult.verificationStatus !== VERIFICATION_STATUS.PENDING) throw new Error('Lab result is already processed');
+    if (!labResult) throw Object.assign(new Error('Lab Result not found'), { statusCode: 404 });
+    if (labResult.verificationStatus !== VERIFICATION_STATUS.PENDING) {
+      throw Object.assign(new Error('Lab result is already processed'), { statusCode: 400 });
+    }
 
     // Separation of Duties
     if (labResult.testedBy && labResult.testedBy.toString() === staffId.toString()) {
-      throw new Error('Verifier must be different from the person who recorded the results');
+      throw Object.assign(new Error('Verifier must be different from the person who recorded the results'), { statusCode: 400 });
     }
 
     labResult.verificationStatus = verificationStatus;
@@ -175,7 +240,7 @@ exports.verifyAndRelease = async (unitId, { verificationStatus, remarks }, staff
   }
 };
 
-exports.separateComponents = async (unitId, { components }, staffId) => {
+exports.separateComponents = async (unitId, { components }, staffId, user = null) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
@@ -183,6 +248,20 @@ exports.separateComponents = async (unitId, { components }, staffId) => {
     const query = isMongoId ? { _id: unitId } : { unitCode: unitId };
     const parentUnit = await BloodUnit.findOne(query).session(session);
     if (!parentUnit) throw Object.assign(new Error('Parent unit not found'), { statusCode: 404 });
+
+    if (user && user.role === 'STAFF') {
+      if (!user.branchId || (parentUnit.branchId && parentUnit.branchId.toString() !== user.branchId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned branch'), { statusCode: 403 });
+      }
+      if (!user.bloodBankId || (parentUnit.bloodBankId && parentUnit.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
+    if (user && user.role === 'BLOOD_BANK_ADMIN') {
+      if (!user.bloodBankId || (parentUnit.bloodBankId && parentUnit.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Blood bank admin restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
 
     if (parentUnit.status === BLOOD_UNIT_STATUS.QUARANTINED) {
       throw Object.assign(new Error('Cannot separate unit: Whole blood unit is in QUARANTINED status and must be tested and released first'), { statusCode: 400 });
@@ -229,9 +308,15 @@ exports.separateComponents = async (unitId, { components }, staffId) => {
       );
     }
 
-    // Mark parent as PROCESSED_INTO_COMPONENTS
-    parentUnit.status = BLOOD_UNIT_STATUS.PROCESSED_INTO_COMPONENTS;
-    await parentUnit.save({ session });
+    // Atomically claim the parent unit if it is still AVAILABLE
+    const updatedParent = await BloodUnit.findOneAndUpdate(
+      { _id: parentUnit._id, status: BLOOD_UNIT_STATUS.AVAILABLE },
+      { status: BLOOD_UNIT_STATUS.PROCESSED_INTO_COMPONENTS },
+      { new: true, session }
+    );
+    if (!updatedParent) {
+      throw Object.assign(new Error('Cannot separate unit: Unit is no longer in AVAILABLE status or already processed'), { statusCode: 400 });
+    }
 
     const createdComponents = [];
     let i = 1;
@@ -241,7 +326,9 @@ exports.separateComponents = async (unitId, { components }, staffId) => {
       const componentCode = `${parentUnit.unitCode}-${normalizedType.substring(0,3)}-${Date.now().toString().slice(-4)}-${i++}`;
       
       const config = await ComponentConfiguration.findOne({ componentType: normalizedType }).session(session);
-      const shelfLife = config ? config.shelfLifeDays : 35; // Default fallback if not configured
+      const clinicalPolicy = getComponentStorageAndShelfLife(normalizedType, { anticoagulant: parentUnit.anticoagulant });
+      const shelfLife = (config && config.shelfLifeDays) ? config.shelfLifeDays : clinicalPolicy.shelfLifeDays;
+      const resolvedStorageTemp = comp.storageTemperature || (config ? config.storageTemperature : null) || clinicalPolicy.storageTemperature;
       
       const expiry = new Date(parentUnit.collectionDate || Date.now());
       expiry.setDate(expiry.getDate() + shelfLife); 
@@ -260,7 +347,7 @@ exports.separateComponents = async (unitId, { components }, staffId) => {
         expiryDate: expiry,
         volume: comp.volume,
         volumeUnit: comp.volumeUnit || 'ml',
-        storageTemperature: comp.storageTemperature || (config ? config.storageTemperature : null),
+        storageTemperature: resolvedStorageTemp,
         status: BLOOD_UNIT_STATUS.AVAILABLE
       }], { session });
       createdComponents.push(created[0]);

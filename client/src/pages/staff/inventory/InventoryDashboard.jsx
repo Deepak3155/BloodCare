@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { 
   Package, Droplet, FlaskConical, Search, RefreshCw, 
-  Layers, CheckCircle2, Lock, ShieldAlert, AlertTriangle, Clock
+  CheckCircle2, Lock, ShieldAlert, AlertTriangle, Clock
 } from 'lucide-react';
 import { toast } from '../../../components/ui/Toast';
 import { Button } from '../../../components/ui/Button';
@@ -436,7 +436,7 @@ const InventoryDashboard = () => {
                           <TableCell className="text-xs text-slate-600 font-medium">
                             <div className="flex items-center">
                               <Clock className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                              {item.expiryDate ? new Date(item.expiryDate).toLocaleDateString() : 'N/A'}
+                              {item.expiryDate ? new Date(item.expiryDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}
                             </div>
                           </TableCell>
 

@@ -7,9 +7,9 @@ const errorHandler = (err, req, res, next) => {
 
   // Mongoose validation error
   if (err.name === 'ValidationError') {
-    const message = Object.values(err.errors).map((val) => val.message);
+    const messages = Object.values(err.errors).map((val) => val.message);
     statusCode = 400;
-    errors = message;
+    errors = messages;
   }
 
   // Zod validation error
@@ -21,8 +21,15 @@ const errorHandler = (err, req, res, next) => {
 
   // Mongoose duplicate key
   if (err.code === 11000) {
-    message = 'Duplicate field value entered';
-    statusCode = 400;
+    statusCode = 409;
+    const field = Object.keys(err.keyPattern || {})[0] || 'field';
+    if (field === 'email') {
+      message = 'Email already in use';
+    } else if (field === 'phone') {
+      message = 'Phone number already registered with an existing account';
+    } else {
+      message = `Duplicate ${field} already exists`;
+    }
   }
 
   // JWT errors

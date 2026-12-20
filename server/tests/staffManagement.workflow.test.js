@@ -187,7 +187,7 @@ describe('Staff Management Engine (Phase 15)', () => {
     const res = await request(app).post('/api/v1/staff').set('Authorization', `Bearer ${superAdminToken}`).send({
       firstName: 'New', lastName: 'Super', email: 'newsuper@test.com', phone: '12345', password: 'Password123', role: 'SUPER_ADMIN'
     });
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(403);
   });
 
   it('12. staff branch ownership isolation', async () => {

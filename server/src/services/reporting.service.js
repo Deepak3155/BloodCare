@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 const {
-  Donor, Donation, BloodUnit, BloodComponent, BloodRequest, BloodTransfer,
-  EmergencyRequest, Hospital, DonationCamp, MonetaryDonation, Achievement, DonorAchievement
+  Donor, Donation, BloodComponent, BloodRequest, BloodTransfer,
+  EmergencyRequest, Hospital, DonationCamp, MonetaryDonation, DonorAchievement,
+  BloodBank, AuditLog
 } = require('../models');
 
 // Helper to construct scope query based on RBAC
@@ -36,21 +37,52 @@ exports.getDashboardSummary = async (user, filters = {}) => {
   const scope = getScopeQuery(user, filters.branchId);
   const dateQ = getDateQuery(filters.startDate, filters.endDate);
 
+  const isSuperAdmin = user.role === 'SUPER_ADMIN';
+
   const [
     totalDonors,
     donationsCompleted,
     availableComponents,
     pendingRequests,
-    monetaryTotal
+    monetaryTotal,
+    registeredBloodBanks,
+    registeredHospitals,
+    activeBloodRequests,
+    pendingRequestsCount,
+    approvedReservedRequestsCount,
+    fulfilledRequestsCount,
+    emergencyRequestsCount,
+    recentActivity,
+    hospitalsOverview
   ] = await Promise.all([
-    Donor.countDocuments({ ...dateQ }), // Donors are usually global, but we can scope by blood bank if needed. Currently no bloodBankId on Donor.
+    Donor.countDocuments({ ...dateQ }),
     Donation.countDocuments({ ...scope, ...dateQ, collectionStatus: 'COLLECTED' }),
     BloodComponent.countDocuments({ ...scope, ...getDateQuery(filters.startDate, filters.endDate, 'expiryDate'), status: 'AVAILABLE' }),
-    BloodRequest.countDocuments({ ...scope, ...dateQ, status: 'SUBMITTED' }),
+    BloodRequest.countDocuments({ ...scope, ...dateQ, status: { $in: ['SUBMITTED', 'PENDING', 'UNDER_REVIEW'] } }),
     MonetaryDonation.aggregate([
       { $match: { status: 'COMPLETED', ...dateQ } },
       { $group: { _id: '$currency', total: { $sum: '$amount' } } }
-    ])
+    ]),
+    // Platform-wide counts (for Super Admin)
+    isSuperAdmin ? BloodBank.countDocuments({}) : 0,
+    isSuperAdmin ? Hospital.countDocuments({}) : 0,
+    BloodRequest.countDocuments({ 
+      ...scope, 
+      status: { $in: ['SUBMITTED', 'PENDING', 'UNDER_REVIEW', 'APPROVED', 'PARTIALLY_RESERVED', 'RESERVED', 'PARTIALLY_FULFILLED'] } 
+    }),
+    // Request status breakdown (distinct statuses, separating emergency severity)
+    BloodRequest.countDocuments({ ...scope, status: { $in: ['SUBMITTED', 'PENDING', 'UNDER_REVIEW'] } }),
+    BloodRequest.countDocuments({ ...scope, status: { $in: ['APPROVED', 'PARTIALLY_RESERVED', 'RESERVED'] } }),
+    BloodRequest.countDocuments({ ...scope, status: 'FULFILLED' }),
+    EmergencyRequest.countDocuments({ status: { $in: ['OPEN', 'MATCHING', 'PARTIALLY_FULFILLED'] } }),
+    // Persisted activity from AuditLog for Super Admin
+    isSuperAdmin
+      ? AuditLog.find({}).sort({ timestamp: -1 }).limit(10).populate('actorUserId', 'firstName lastName email role').lean()
+      : [],
+    // Concise hospital overview for Super Admin
+    isSuperAdmin
+      ? Hospital.find({}).sort({ createdAt: -1 }).limit(6).select('hospitalCode legalName displayName city state verificationStatus status createdAt').lean()
+      : []
   ]);
 
   return {
@@ -58,7 +90,20 @@ exports.getDashboardSummary = async (user, filters = {}) => {
     donationsCompleted,
     availableComponents,
     pendingRequests,
-    revenue: monetaryTotal
+    revenue: monetaryTotal,
+    // Enterprise platform KPIs
+    registeredBloodBanks,
+    registeredHospitals,
+    registeredDonors: totalDonors,
+    activeBloodRequests,
+    requestBreakdown: {
+      pending: pendingRequestsCount,
+      approvedReserved: approvedReservedRequestsCount,
+      fulfilled: fulfilledRequestsCount,
+      emergency: emergencyRequestsCount
+    },
+    recentActivity,
+    hospitalsOverview
   };
 };
 

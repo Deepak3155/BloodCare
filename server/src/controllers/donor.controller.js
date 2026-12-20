@@ -123,6 +123,19 @@ exports.searchDonors = async (req, res, next) => {
 
 exports.listDonors = async (req, res, next) => {
   try {
+    // Hospital users cannot access voluntary donor registry
+    if (req.user && req.user.role === 'HOSPITAL') {
+      const auditService = require('../services/audit.service');
+      await auditService.createAuditLog({
+        actorUserId: req.user.sub,
+        action: 'UNAUTHORIZED_DONOR_ACCESS_ATTEMPT',
+        entityType: 'Donor',
+        entityId: req.user.sub,
+        details: { reason: 'Hospital users cannot access voluntary donor registry', role: req.user.role }
+      });
+      return errorResponse(res, 403, 'Access denied: Hospital users cannot access voluntary donor registry.');
+    }
+
     const { page, limit, ...filters } = req.query;
     const result = await donorService.listDonors(filters, Number(page) || 1, Math.min(Math.max(Number(limit) || 20, 1), 100));
     return successResponse(res, 200, 'Donors retrieved', result);
@@ -133,7 +146,7 @@ exports.listDonors = async (req, res, next) => {
 
 exports.getDonor = async (req, res, next) => {
   try {
-    const profile = await donorService.getDonorById(req.params.id);
+    const profile = await donorService.getDonorById(req.params.id, req.user);
     return successResponse(res, 200, 'Donor retrieved', { profile });
   } catch (error) {
     next(error);

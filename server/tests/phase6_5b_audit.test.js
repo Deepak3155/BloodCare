@@ -44,7 +44,7 @@ beforeAll(async () => {
   // 1. Staff User - Branch A (Blood Bank A)
   staffUser = await User.create({
     firstName: 'Staff', lastName: 'BranchA', email: 'staff_a@test.com', phone: '1111111111',
-    passwordHash: hashedPassword, role: 'STAFF', bloodBankId: bloodBankAId, branchId: branchAId
+    passwordHash: hashedPassword, role: 'STAFF', status: 'ACTIVE', bloodBankId: bloodBankAId, branchId: branchAId
   });
   const staffRes = await request(app).post('/api/v1/auth/login').send({ email: 'staff_a@test.com', password: 'Password123' });
   staffToken = staffRes.body.data.accessToken;
@@ -52,7 +52,7 @@ beforeAll(async () => {
   // 2. Staff User - Branch B (Blood Bank A)
   staffBranchBUser = await User.create({
     firstName: 'Staff', lastName: 'BranchB', email: 'staff_b@test.com', phone: '1111111112',
-    passwordHash: hashedPassword, role: 'STAFF', bloodBankId: bloodBankAId, branchId: branchBId
+    passwordHash: hashedPassword, role: 'STAFF', status: 'ACTIVE', bloodBankId: bloodBankAId, branchId: branchBId
   });
   const staffBRes = await request(app).post('/api/v1/auth/login').send({ email: 'staff_b@test.com', password: 'Password123' });
   staffBranchBToken = staffBRes.body.data.accessToken;
@@ -60,7 +60,7 @@ beforeAll(async () => {
   // 3. Staff User - Missing Branch Assignment
   await User.create({
     firstName: 'Staff', lastName: 'Unassigned', email: 'staff_nobranch@test.com', phone: '1111111113',
-    passwordHash: hashedPassword, role: 'STAFF'
+    passwordHash: hashedPassword, role: 'STAFF', status: 'ACTIVE'
   });
   const noBranchRes = await request(app).post('/api/v1/auth/login').send({ email: 'staff_nobranch@test.com', password: 'Password123' });
   staffNoBranchToken = noBranchRes.body.data.accessToken;
@@ -68,7 +68,7 @@ beforeAll(async () => {
   // 4. Blood Bank Admin - Blood Bank A
   await User.create({
     firstName: 'Admin', lastName: 'BloodBankA', email: 'bbadmin_a@test.com', phone: '1111111114',
-    passwordHash: hashedPassword, role: 'BLOOD_BANK_ADMIN', bloodBankId: bloodBankAId
+    passwordHash: hashedPassword, role: 'BLOOD_BANK_ADMIN', status: 'ACTIVE', bloodBankId: bloodBankAId
   });
   const bbAdminRes = await request(app).post('/api/v1/auth/login').send({ email: 'bbadmin_a@test.com', password: 'Password123' });
   bbAdminToken = bbAdminRes.body.data.accessToken;
@@ -76,7 +76,7 @@ beforeAll(async () => {
   // 5. Blood Bank Admin - Missing Assignment
   await User.create({
     firstName: 'Admin', lastName: 'Unassigned', email: 'bbadmin_noassign@test.com', phone: '1111111115',
-    passwordHash: hashedPassword, role: 'BLOOD_BANK_ADMIN'
+    passwordHash: hashedPassword, role: 'BLOOD_BANK_ADMIN', status: 'ACTIVE'
   });
   const bbNoAssignRes = await request(app).post('/api/v1/auth/login').send({ email: 'bbadmin_noassign@test.com', password: 'Password123' });
   bbAdminNoAssignToken = bbNoAssignRes.body.data.accessToken;
@@ -84,7 +84,7 @@ beforeAll(async () => {
   // 6. Super Admin
   await User.create({
     firstName: 'Super', lastName: 'Admin', email: 'superadmin@test.com', phone: '1111111116',
-    passwordHash: hashedPassword, role: 'SUPER_ADMIN'
+    passwordHash: hashedPassword, role: 'SUPER_ADMIN', status: 'ACTIVE'
   });
   const superAdminRes = await request(app).post('/api/v1/auth/login').send({ email: 'superadmin@test.com', password: 'Password123' });
   superAdminToken = superAdminRes.body.data.accessToken;
@@ -92,7 +92,7 @@ beforeAll(async () => {
   // 7. Hospital A
   const userA = await User.create({
     firstName: 'Hosp', lastName: 'Alpha', email: 'hosp_a@test.com', phone: '2222222222',
-    passwordHash: hashedPassword, role: 'HOSPITAL'
+    passwordHash: hashedPassword, role: 'HOSPITAL', status: 'ACTIVE'
   });
   hospitalA = await Hospital.create({
     userId: userA._id, hospitalCode: 'HOSP-A', legalName: 'Hospital Alpha', registrationNumber: 'HREG-A',
@@ -104,7 +104,7 @@ beforeAll(async () => {
   // 8. Hospital B
   const userB = await User.create({
     firstName: 'Hosp', lastName: 'Beta', email: 'hosp_b@test.com', phone: '3333333333',
-    passwordHash: hashedPassword, role: 'HOSPITAL'
+    passwordHash: hashedPassword, role: 'HOSPITAL', status: 'ACTIVE'
   });
   hospitalB = await Hospital.create({
     userId: userB._id, hospitalCode: 'HOSP-B', legalName: 'Hospital Beta', registrationNumber: 'HREG-B',

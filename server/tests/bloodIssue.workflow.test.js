@@ -11,6 +11,7 @@ jest.setTimeout(120000);
 
 let adminToken;
 let staffToken;
+let otherBranchStaffToken;
 let hospitalToken;
 let hospitalId1;
 let hospitalId2;
@@ -19,6 +20,8 @@ let reqId;
 let componentId;
 let reservationId;
 let staffUserId;
+let bloodBankId;
+let branchId;
 
 beforeAll(async () => {
   await startMongo();
@@ -33,13 +36,32 @@ const setupData = async () => {
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash('Password123', salt);
   
+  bloodBankId = new mongoose.Types.ObjectId();
+  branchId = new mongoose.Types.ObjectId();
+
+  const admin = await User.create({
+    firstName: 'Admin', lastName: 'User', email: 'admin@test.com', phone: '0000000000', passwordHash: hashedPassword, role: 'SUPER_ADMIN', status: 'ACTIVE'
+  });
+  const adminRes = await request(app).post('/api/v1/auth/login').send({ email: 'admin@test.com', password: 'Password123' });
+  adminToken = adminRes.body.data.accessToken;
+
+  // Properly assigned blood-bank staff account
   const staff = await User.create({
-    firstName: 'Staff', lastName: 'One', email: 'staff1@test.com', phone: '0000000001', passwordHash: hashedPassword, role: 'STAFF'
+    firstName: 'Staff', lastName: 'One', email: 'staff1@test.com', phone: '0000000001', passwordHash: hashedPassword, role: 'STAFF', status: 'ACTIVE',
+    bloodBankId, branchId
   });
   staffUserId = staff._id;
   
-  const adminRes = await request(app).post('/api/v1/auth/login').send({ email: 'staff1@test.com', password: 'Password123' });
-  adminToken = adminRes.body.data.accessToken;
+  const staffRes = await request(app).post('/api/v1/auth/login').send({ email: 'staff1@test.com', password: 'Password123' });
+  staffToken = staffRes.body.data.accessToken;
+
+  // Staff assigned to a different branch (for boundary testing)
+  const otherStaff = await User.create({
+    firstName: 'Staff', lastName: 'Other', email: 'staffother@test.com', phone: '0000000002', passwordHash: hashedPassword, role: 'STAFF', status: 'ACTIVE',
+    bloodBankId, branchId: new mongoose.Types.ObjectId()
+  });
+  const otherStaffRes = await request(app).post('/api/v1/auth/login').send({ email: 'staffother@test.com', password: 'Password123' });
+  otherBranchStaffToken = otherStaffRes.body.data.accessToken;
 
   const hospital1 = await Hospital.create({
     userId: staff._id, hospitalCode: 'HOSP-1', legalName: 'Test Hosp', registrationNumber: 'HREG-1',
@@ -66,7 +88,7 @@ const setupData = async () => {
 
   const comp = await BloodComponent.create({
     componentCode: 'COMP-1', parentUnitId: new mongoose.Types.ObjectId(), donationId: new mongoose.Types.ObjectId(), donorId: new mongoose.Types.ObjectId(),
-    bloodBankId: new mongoose.Types.ObjectId(), branchId: new mongoose.Types.ObjectId(),
+    bloodBankId, branchId,
     componentType: 'PRBC', bloodGroup: 'O_POSITIVE', rhFactor: 'POSITIVE',
     preparationDate: new Date(), expiryDate: new Date(Date.now() + 30 * 24 * 3600 * 1000), 
     volume: 250, status: BLOOD_UNIT_STATUS.RESERVED
@@ -93,10 +115,10 @@ describe('Blood Issue Transaction Engine', () => {
     expect(req).not.toBeNull();
   });
 
-  it('2. Successful component issue', async () => {
+  it('2. Successful component issue by properly assigned blood-bank staff', async () => {
     const res = await request(app)
       .post('/api/v1/inventory/issues')
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Authorization', `Bearer ${staffToken}`)
       .send({ reservationId, componentId });
     
     expect(res.status).toBe(201);
@@ -120,6 +142,36 @@ describe('Blood Issue Transaction Engine', () => {
     const audit = await AuditLog.findOne({ entityId: res.body.data._id });
     expect(audit).not.toBeNull();
     expect(audit.action).toBe('BLOOD_ISSUED');
+  });
+
+  it('2b. Blood issue rejected when attempted by staff from another branch (tenant boundary)', async () => {
+    // Create an unissued component and reservation in the original branch
+    const compBoundary = await BloodComponent.create({
+      componentCode: 'COMP-BOUND-1', parentUnitId: new mongoose.Types.ObjectId(), donationId: new mongoose.Types.ObjectId(), donorId: new mongoose.Types.ObjectId(),
+      bloodBankId, branchId,
+      componentType: 'PRBC', bloodGroup: 'O_POSITIVE', rhFactor: 'POSITIVE',
+      preparationDate: new Date(), expiryDate: new Date(Date.now() + 30 * 24 * 3600 * 1000), 
+      volume: 250, status: BLOOD_UNIT_STATUS.RESERVED
+    });
+
+    const resvBoundary = await BloodReservation.create({
+      reservationCode: 'RES-BOUND-1',
+      bloodRequestId: reqId,
+      hospitalId: hospitalId1,
+      patientId: patientId,
+      componentId: compBoundary._id,
+      reservedBy: staffUserId,
+      expiresAt: new Date(Date.now() + 24 * 3600 * 1000),
+      status: RESERVATION_STATUS.ACTIVE
+    });
+
+    const res = await request(app)
+      .post('/api/v1/inventory/issues')
+      .set('Authorization', `Bearer ${otherBranchStaffToken}`)
+      .send({ reservationId: resvBoundary._id, componentId: compBoundary._id });
+
+    expect(res.status).toBe(403);
+    expect(res.body.message).toContain('Staff restricted to assigned branch');
   });
 
   it('3. Duplicate issue is rejected and creates no second issue/transaction', async () => {

@@ -32,7 +32,7 @@ const setupData = async () => {
   const hashedPassword = await bcrypt.hash('Password123', salt);
   
   const staff = await User.create({
-    firstName: 'Staff', lastName: 'One', email: 'staff1@test.com', phone: '0000000001', passwordHash: hashedPassword, role: 'STAFF'
+    firstName: 'Staff', lastName: 'One', email: 'staff1@test.com', phone: '0000000001', passwordHash: hashedPassword, role: 'STAFF', status: 'ACTIVE'
   });
   staffUserId = staff._id;
   

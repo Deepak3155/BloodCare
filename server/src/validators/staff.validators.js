@@ -1,4 +1,4 @@
-﻿const { z } = require('zod');
+const { z } = require('zod');
 const { USER_ROLES } = require('../constants');
 
 exports.createStaffSchema = z.object({
@@ -7,7 +7,7 @@ exports.createStaffSchema = z.object({
   email: z.string().email(),
   phone: z.string().min(5),
   password: z.string().min(8), // creation requires initial password
-  role: z.enum([USER_ROLES.SUPER_ADMIN, USER_ROLES.BLOOD_BANK_ADMIN, USER_ROLES.STAFF]),
+  role: z.enum([USER_ROLES.BLOOD_BANK_ADMIN, USER_ROLES.STAFF, USER_ROLES.SUPER_ADMIN]),
   bloodBankId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId').optional(),
   branchId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId').optional(),
   designation: z.string().optional(),

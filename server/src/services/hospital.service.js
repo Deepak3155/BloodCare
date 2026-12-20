@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const { User, Hospital } = require('../models');
 const { USER_ROLES, USER_STATUS, VERIFICATION_STATUS } = require('../constants');
 const { hashPassword } = require('../utils/password');
@@ -54,6 +54,8 @@ exports.registerHospital = async (data) => {
       state,
       country,
       postalCode,
+      latitude: data.latitude,
+      longitude: data.longitude,
       phone,
       email,
       verificationStatus: VERIFICATION_STATUS.PENDING,
@@ -83,8 +85,17 @@ exports.registerHospital = async (data) => {
 };
 
 exports.verifyHospital = async (hospitalId, verificationData, userContext) => {
-  const { status, notes } = verificationData; // status can be VERIFIED, REJECTED
+  const { status, notes, rejectionReason } = verificationData; // status can be VERIFIED, REJECTED
   
+  if (status === VERIFICATION_STATUS.REJECTED) {
+    const reason = (rejectionReason || notes || '').trim();
+    if (!reason || reason.length < 3) {
+      const err = new Error('Rejection reason is required and must be at least 3 characters');
+      err.statusCode = 400;
+      throw err;
+    }
+  }
+
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -105,6 +116,10 @@ exports.verifyHospital = async (hospitalId, verificationData, userContext) => {
     hospital.verificationStatus = status;
     hospital.verifiedBy = userContext.sub;
     hospital.verifiedAt = new Date();
+    hospital.verificationNotes = notes || '';
+    if (status === VERIFICATION_STATUS.REJECTED) {
+      hospital.rejectionReason = (rejectionReason || notes || '').trim();
+    }
     await hospital.save({ session });
 
     let newStatus = USER_STATUS.ACTIVE;
@@ -122,7 +137,11 @@ exports.verifyHospital = async (hospitalId, verificationData, userContext) => {
       actorUserId: userContext.sub,
       entityType: 'Hospital',
       entityId: hospital._id,
-      newValues: { verificationStatus: status, notes }
+      newValues: { 
+        verificationStatus: status, 
+        notes, 
+        rejectionReason: hospital.rejectionReason 
+      }
     }, { session });
 
     await session.commitTransaction();
@@ -159,8 +178,17 @@ exports.updateHospitalProfile = async (userId, data) => {
   return hospital;
 };
 
-exports.listHospitals = async () => {
-  return await Hospital.find().populate('userId', 'firstName lastName email status');
+exports.listHospitals = async (query = {}, page = 1, limit = 20) => {
+  const skip = (page - 1) * limit;
+  const filter = { ...query };
+  const items = await Hospital.find(filter)
+    .populate('userId', 'firstName lastName email status')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+  const total = await Hospital.countDocuments(filter);
+  return { items, pagination: { total, page, limit, pages: Math.ceil(total / limit) } };
 };
 
 exports.getHospitalById = async (id) => {

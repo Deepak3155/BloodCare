@@ -1,15 +1,15 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { getBloodRequests } from '../../../features/bloodRequests/services/bloodRequestApi';
-import { getInventoryList, reserveComponent, issueComponent } from '../../../features/inventory/services/inventoryApi';
+import { getInventoryList, reserveComponent } from '../../../features/inventory/services/inventoryApi';
 import { Card, CardContent } from '../../../components/ui/Card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../components/ui/Table';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Modal } from '../../../components/ui/Modal';
 import { 
-  FileText, Clock, AlertCircle, CheckCircle2, Lock, 
-  Search, RefreshCw, Droplet, Building2, User, ArrowRight,
-  ShieldAlert, Send
+  FileText, CheckCircle2, Lock, 
+  Search, RefreshCw, Droplet, Building2,
+  ShieldAlert
 } from 'lucide-react';
 import { toast } from '../../../components/ui/Toast';
 
@@ -464,7 +464,7 @@ const StaffRequestList = () => {
               >
                 {availableComponents.map((c) => (
                   <option key={c._id} value={c._id}>
-                    {c.componentCode} — {c.bloodGroup} {c.rhFactor} — {c.volume || 250}ml (Exp: {new Date(c.expiryDate).toLocaleDateString()})
+                    {c.componentCode} — {c.bloodGroup} {c.rhFactor} — {c.volume || 250}ml (Exp: {new Date(c.expiryDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })})
                   </option>
                 ))}
               </select>

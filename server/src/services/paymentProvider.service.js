@@ -1,6 +1,14 @@
 const crypto = require('crypto');
 const Razorpay = require('razorpay');
 
+const safeHexEqual = (expectedHex, providedHex) => {
+  if (typeof expectedHex !== 'string' || typeof providedHex !== 'string') return false;
+  const a = Buffer.from(expectedHex, 'utf8');
+  const b = Buffer.from(providedHex, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+};
+
 // Abstraction for a payment provider
 class PaymentProvider {
   async createOrder(options) { throw new Error('Not implemented'); }
@@ -24,12 +32,12 @@ class TestPaymentProvider extends PaymentProvider {
       .createHmac('sha256', 'TEST_SECRET')
       .update(providerOrderId + '|' + providerPaymentId)
       .digest('hex');
-    return providerSignature === expectedSignature;
+    return safeHexEqual(expectedSignature, providerSignature);
   }
   
   verifyWebhookSignature(rawBody, signature, secret) {
     const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
-    return signature === expected;
+    return safeHexEqual(expected, signature);
   }
 
   generateTestSignature(providerOrderId, providerPaymentId) {
@@ -76,7 +84,7 @@ class RazorpayPaymentProvider extends PaymentProvider {
       .update(body.toString())
       .digest('hex');
       
-    return expectedSignature === providerSignature;
+    return safeHexEqual(expectedSignature, providerSignature);
   }
 
   verifyWebhookSignature(rawBody, signature, secret) {
@@ -88,7 +96,7 @@ class RazorpayPaymentProvider extends PaymentProvider {
       .update(rawBody)
       .digest('hex');
       
-    return expectedSignature === signature;
+    return safeHexEqual(expectedSignature, signature);
   }
 }
 

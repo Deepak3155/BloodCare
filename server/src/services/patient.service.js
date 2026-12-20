@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { Patient, BloodRequest, BloodIssue } = require('../models');
+const { Patient } = require('../models');
 const { generateCode } = require('./sequence.service');
 const auditService = require('./audit.service');
 

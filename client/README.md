@@ -1,16 +1,27 @@
-# React + Vite
+# BloodCare Frontend (`client/`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React single-page application for **BloodCare**, built with Vite, Tailwind CSS, React Router, Zustand, Leaflet, and Recharts.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install      # Install dependencies
+npm run dev      # Start Vite dev server (default: http://localhost:5173)
+npm run build    # Build production bundle to dist/
+npm run preview  # Preview production build locally
+npm run lint     # Run Oxlint static checks
+npm test         # Run Vitest unit and component tests
+```
 
-## React Compiler
+## Environment Variables
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Copy `.env.example` to `.env`:
 
-## Expanding the Oxlint configuration
+```env
+VITE_API_URL=http://localhost:5000/api/v1
+# VITE_RAZORPAY_KEY_ID=your_public_razorpay_key_id
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+> Never put backend secrets (JWT secrets, database URIs, or payment secret keys) in `VITE_*` variables — Vite bundles them into public client JavaScript.
+
+See the root [README.md](../README.md) for complete setup and architecture documentation.

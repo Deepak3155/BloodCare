@@ -43,7 +43,25 @@ exports.updateMe = async (req, res, next) => {
 
 exports.listHospitals = async (req, res, next) => {
   try {
-    const result = await hospitalService.listHospitals();
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const filter = {};
+    if (req.query.search && typeof req.query.search === 'string') {
+      const cleanSearch = req.query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.$or = [
+        { legalName: { $regex: cleanSearch, $options: 'i' } },
+        { hospitalCode: { $regex: cleanSearch, $options: 'i' } },
+        { city: { $regex: cleanSearch, $options: 'i' } },
+        { registrationNumber: { $regex: cleanSearch, $options: 'i' } }
+      ];
+    }
+    if (req.query.verificationStatus) {
+      filter.verificationStatus = req.query.verificationStatus;
+    }
+    if (req.query.status) {
+      filter.status = req.query.status;
+    }
+    const result = await hospitalService.listHospitals(filter, page, limit);
     return successResponse(res, 200, 'Hospitals retrieved successfully', result);
   } catch (error) {
     next(error);

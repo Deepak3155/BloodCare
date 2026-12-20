@@ -1,5 +1,4 @@
 ﻿const Notification = require('../models/Notification');
-const { NOTIFICATION_PRIORITY, NOTIFICATION_CHANNEL } = require('../constants');
 
 exports.createNotification = async (data, options = {}) => {
   const { userId, type, title, message, priority, relatedEntityType, relatedEntityId, channel } = data;

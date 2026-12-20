@@ -1,8 +1,9 @@
 const mongoose = require('mongoose');
-const { BloodBank, BloodBankBranch, User, Staff } = require('../models');
+const { BloodBank, BloodBankBranch } = require('../models');
 const { generateCode } = require('./sequence.service');
 const auditService = require('./audit.service');
 const { USER_ROLES } = require('../constants');
+const { validateCoordinates, calculateDistanceKm } = require('../utils/geolocation');
 
 exports.createBloodBank = async (data, adminId) => {
   const session = await mongoose.startSession();
@@ -34,22 +35,41 @@ exports.createBloodBank = async (data, adminId) => {
 
 exports.getBloodBanks = async (query = {}, page = 1, limit = 20) => {
   const skip = (page - 1) * limit;
-  const banks = await BloodBank.find(query).skip(skip).limit(limit);
-  const total = await BloodBank.countDocuments(query);
+  const [banks, total, branchCounts] = await Promise.all([
+    BloodBank.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    BloodBank.countDocuments(query),
+    BloodBankBranch.aggregate([
+      { $group: { _id: '$bloodBankId', count: { $sum: 1 } } }
+    ])
+  ]);
+
+  const branchCountMap = new Map(branchCounts.map(b => [b._id ? b._id.toString() : '', b.count]));
+  const bloodBanks = banks.map(b => ({
+    ...b,
+    branchCount: branchCountMap.get(b._id.toString()) || 0
+  }));
+
   return {
-    bloodBanks: banks,
-    pagination: { total, page, limit, pages: Math.ceil(total / limit) }
+    bloodBanks,
+    pagination: {
+      total,
+      page,
+      limit,
+      pages: Math.ceil(total / limit),
+      totalPages: Math.ceil(total / limit)
+    }
   };
 };
 
 exports.getBloodBankById = async (id) => {
-  const bank = await BloodBank.findById(id);
+  const bank = await BloodBank.findById(id).lean();
   if (!bank) {
     const error = new Error('Blood Bank not found');
     error.statusCode = 404;
     throw error;
   }
-  return bank;
+  const branches = await BloodBankBranch.find({ bloodBankId: id }).lean();
+  return { ...bank, branches };
 };
 
 exports.updateBloodBank = async (id, data, adminId) => {
@@ -125,10 +145,45 @@ exports.createBranch = async (bloodBankId, data, adminUser) => {
   }
 };
 
-exports.getAllBranches = async (query = {}, page = 1, limit = 20) => {
+exports.getAllBranches = async (query = {}, page = 1, limit = 20, coords = null) => {
   const skip = (page - 1) * limit;
   const filter = { ...query };
-  const items = await BloodBankBranch.find(filter).skip(skip).limit(limit);
+
+  // If valid coordinates are provided, compute distance and sort by proximity
+  if (coords && validateCoordinates(coords.latitude, coords.longitude)) {
+    const userLat = Number(coords.latitude);
+    const userLon = Number(coords.longitude);
+
+    const allMatching = await BloodBankBranch.find(filter)
+      .populate('bloodBankId', 'name registrationNumber city')
+      .lean();
+
+    const withDistance = allMatching.map((branch) => {
+      const hasBranchCoords = validateCoordinates(branch.latitude, branch.longitude);
+      const distanceKm = hasBranchCoords
+        ? calculateDistanceKm(userLat, userLon, branch.latitude, branch.longitude)
+        : null;
+      return { ...branch, distanceKm };
+    });
+
+    withDistance.sort((a, b) => {
+      if (a.distanceKm !== null && b.distanceKm !== null) return a.distanceKm - b.distanceKm;
+      if (a.distanceKm !== null) return -1;
+      if (b.distanceKm !== null) return 1;
+      return 0;
+    });
+
+    const total = withDistance.length;
+    const items = withDistance.slice(skip, skip + limit);
+    return { items, pagination: { total, page, limit, pages: Math.ceil(total / limit) } };
+  }
+
+  const items = await BloodBankBranch.find(filter)
+    .populate('bloodBankId', 'name registrationNumber city')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
   const total = await BloodBankBranch.countDocuments(filter);
   return { items, pagination: { total, page, limit, pages: Math.ceil(total / limit) } };
 };
@@ -140,7 +195,13 @@ exports.getBranches = async (bloodBankId, query = {}, page = 1, limit = 20) => {
   const total = await BloodBankBranch.countDocuments(filter);
   return {
     branches,
-    pagination: { total, page, limit, pages: Math.ceil(total / limit) }
+    pagination: {
+      total,
+      page,
+      limit,
+      pages: Math.ceil(total / limit),
+      totalPages: Math.ceil(total / limit)
+    }
   };
 };
 

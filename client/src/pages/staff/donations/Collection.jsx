@@ -8,7 +8,7 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { toast } from '../../../components/ui/Toast';
 import { 
   CheckCircle2, Droplet, ArrowRight, Clock, Search, 
-  RefreshCw, FileText, FlaskConical, AlertCircle
+  RefreshCw, FileText, FlaskConical
 } from 'lucide-react';
 import { Modal } from '../../../components/ui/Modal';
 import { Link } from 'react-router-dom';

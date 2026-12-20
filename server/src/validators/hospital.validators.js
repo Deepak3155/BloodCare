@@ -1,4 +1,4 @@
-﻿const { z } = require('zod');
+const { z } = require('zod');
 const { VERIFICATION_STATUS } = require('../constants');
 
 exports.registerHospitalSchema = z.object({
@@ -16,6 +16,8 @@ exports.registerHospitalSchema = z.object({
   state: z.string().min(2, 'State is required'),
   country: z.string().min(2, 'Country is required'),
   postalCode: z.string().min(2, 'Postal code is required'),
+  latitude: z.number().min(-90).max(90).nullable().optional(),
+  longitude: z.number().min(-180).max(180).nullable().optional(),
 });
 
 exports.updateHospitalProfileSchema = z.object({
@@ -26,6 +28,8 @@ exports.updateHospitalProfileSchema = z.object({
   state: z.string().optional(),
   country: z.string().optional(),
   postalCode: z.string().optional(),
+  latitude: z.number().min(-90).max(90).nullable().optional(),
+  longitude: z.number().min(-180).max(180).nullable().optional(),
   phone: z.string().optional(),
   email: z.string().email('Invalid email format').optional(),
   emergencyPhone: z.string().optional(),
@@ -36,5 +40,6 @@ exports.updateHospitalProfileSchema = z.object({
 
 exports.verifyHospitalSchema = z.object({
   status: z.enum(Object.values(VERIFICATION_STATUS)),
-  notes: z.string().optional()
+  notes: z.string().optional(),
+  rejectionReason: z.string().optional()
 });

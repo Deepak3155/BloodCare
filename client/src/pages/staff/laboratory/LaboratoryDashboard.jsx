@@ -7,7 +7,7 @@ import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { 
   TestTube, FlaskConical, ArrowRight, Clock, ShieldAlert, 
-  CheckCircle2, Search, RefreshCw, AlertCircle
+  CheckCircle2, Search, RefreshCw
 } from 'lucide-react';
 import { toast } from '../../../components/ui/Toast';
 

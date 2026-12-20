@@ -25,8 +25,8 @@ const mockPatients = {
           _id: 'pat_1',
           patientCode: 'PAT-2026-001',
           medicalRecordNumber: 'MRN-7788',
-          firstName: 'Michael',
-          lastName: 'Scott',
+          firstName: 'Vikram',
+          lastName: 'Rao',
           gender: 'MALE',
           dateOfBirth: '1975-03-15T00:00:00Z',
           bloodGroup: 'O_POSITIVE',
@@ -34,8 +34,8 @@ const mockPatients = {
           bloodGroupVerified: true,
           ward: 'Intensive Care Unit (ICU)',
           room: 'Bed 04',
-          doctorName: 'Dr. Gregory House',
-          doctorContact: '+1-555-0199',
+          doctorName: 'Dr. Sneha Reddy',
+          doctorContact: '+91 98765 43210',
           diagnosis: 'Severe Acute Anemia',
           status: 'ACTIVE'
         }
@@ -61,7 +61,7 @@ describe('PatientList Component', () => {
     await waitFor(() => {
       expect(screen.getByText('Patients Management')).toBeInTheDocument();
       expect(screen.getByText('PAT-2026-001')).toBeInTheDocument();
-      expect(screen.getByText('Michael Scott')).toBeInTheDocument();
+      expect(screen.getByText('Vikram Rao')).toBeInTheDocument();
       expect(screen.getByText('O+')).toBeInTheDocument();
       expect(screen.getByText('Verified')).toBeInTheDocument();
       expect(screen.getByText('Intensive Care Unit (ICU)')).toBeInTheDocument();

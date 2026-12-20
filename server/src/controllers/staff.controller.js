@@ -35,7 +35,12 @@ exports.getStaffList = async (req, res, next) => {
   try {
     const page = parseInt(req.query.page, 10) || 1;
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
-    const result = await staffService.getStaffList(req.user, {}, page, limit);
+    const filter = {};
+    if (req.query.search) filter.search = req.query.search;
+    if (req.query.bloodBankId) filter.bloodBankId = req.query.bloodBankId;
+    if (req.query.branchId) filter.branchId = req.query.branchId;
+    if (req.query.employmentStatus) filter.employmentStatus = req.query.employmentStatus;
+    const result = await staffService.getStaffList(req.user, filter, page, limit);
     return successResponse(res, 200, 'Staff list retrieved successfully', result);
   } catch (error) {
     next(error);

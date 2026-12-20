@@ -26,13 +26,13 @@ router.patch('/me/availability', requireRole(USER_ROLES.DONOR), donorController.
 router.patch('/me/emergency-availability', requireRole(USER_ROLES.DONOR), donorController.updateEmergencyAvailability);
 
 // Admin/Staff routes
-router.use(requireRole(USER_ROLES.SUPER_ADMIN, USER_ROLES.BLOOD_BANK_ADMIN, USER_ROLES.STAFF));
+router.use(requireRole(USER_ROLES.SUPER_ADMIN, USER_ROLES.BLOOD_BANK_ADMIN, USER_ROLES.STAFF, USER_ROLES.HOSPITAL));
 
 router.get('/', donorController.listDonors);
 router.get('/:id', donorController.getDonor);
-router.patch('/:id/verify', donorController.verifyDonor);
-router.patch('/:id/status', donorController.updateDonorStatus);
-router.post('/:id/deferrals', donorController.createDeferral);
-router.get('/:id/history', donorController.getDonorHistory);
+router.patch('/:id/verify', requireRole(USER_ROLES.SUPER_ADMIN, USER_ROLES.BLOOD_BANK_ADMIN, USER_ROLES.STAFF), donorController.verifyDonor);
+router.patch('/:id/status', requireRole(USER_ROLES.SUPER_ADMIN, USER_ROLES.BLOOD_BANK_ADMIN, USER_ROLES.STAFF), donorController.updateDonorStatus);
+router.post('/:id/deferrals', requireRole(USER_ROLES.SUPER_ADMIN, USER_ROLES.BLOOD_BANK_ADMIN, USER_ROLES.STAFF), donorController.createDeferral);
+router.get('/:id/history', requireRole(USER_ROLES.SUPER_ADMIN, USER_ROLES.BLOOD_BANK_ADMIN, USER_ROLES.STAFF), donorController.getDonorHistory);
 
 module.exports = router;

@@ -24,7 +24,7 @@ describe('MonetaryDonations Payment Flow', () => {
     vi.clearAllMocks();
     import.meta.env.VITE_RAZORPAY_KEY_ID = 'rzp_test_key_123';
     useAuthStore.mockReturnValue({
-      user: { firstName: 'Test', lastName: 'User', email: 'test@example.com', phone: '1234567890' }
+      user: { firstName: 'Rahul', lastName: 'Sharma', email: 'rahul.sharma@example.com', phone: '+91 98765 43210' }
     });
     api.getMonetaryDonations.mockResolvedValue({ data: { data: { donations: mockDonations } } });
     

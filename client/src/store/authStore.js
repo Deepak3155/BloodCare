@@ -67,7 +67,7 @@ const useAuthStore = create((set, get) => ({
       });
       get().setAuth(meRes.data.data.user, accessToken);
       return true;
-    } catch (error) {
+    } catch {
       get().clearAuth();
       return false;
     }

@@ -154,15 +154,15 @@ const HospitalDashboard = () => {
         
         // Exact verifiable event timestamp
         let verifiedTimestamp = r.createdAt 
-          ? new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+          ? new Date(r.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
           : 'Recent';
         let timestampPrefix = 'Logged';
 
         if (r.status === 'FULFILLED' && r.fulfilledAt) {
-          verifiedTimestamp = new Date(r.fulfilledAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          verifiedTimestamp = new Date(r.fulfilledAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
           timestampPrefix = 'Fulfilled';
         } else if (r.status === 'APPROVED' && r.approvedAt) {
-          verifiedTimestamp = new Date(r.approvedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          verifiedTimestamp = new Date(r.approvedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
           timestampPrefix = 'Approved';
         }
 
@@ -516,9 +516,9 @@ const HospitalDashboard = () => {
                       const patientCode = req.patientId?.patientCode || req.patientId?.medicalRecordNumber || null;
                       const units = req.unitsRequested || req.quantity || 1;
                       const reqDate = req.requiredBy 
-                        ? new Date(req.requiredBy).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                        ? new Date(req.requiredBy).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
                         : req.createdAt 
-                          ? new Date(req.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                          ? new Date(req.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
                           : '—';
 
                       return (

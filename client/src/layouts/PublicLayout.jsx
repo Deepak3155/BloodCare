@@ -13,7 +13,8 @@ const PublicLayout = () => {
 
   const navLinks = [
     { name: 'Home', path: '/' },
-    { name: 'Find Donors', path: '/find-donors' }
+    { name: 'Find Donors', path: '/find-donors' },
+    { name: 'Network Map', path: '/network-map' }
   ];
 
   const getDashboardPath = (role) => {
@@ -43,10 +44,7 @@ const PublicLayout = () => {
               <HeartPulse className="w-6 h-6" />
             </div>
             <div className="flex flex-col">
-              <div className="flex items-center space-x-1.5">
-                <span className="text-xl font-extrabold text-[#142B4A] tracking-tight">Blood<span className="text-[#0D9488]">Care</span></span>
-                <span className="px-1.5 py-0.5 text-[10px] font-bold text-[#64748B] bg-[#F5F7FA] border border-[#E2E8F0] rounded tracking-wider uppercase">Nexus</span>
-              </div>
+              <span className="text-xl font-extrabold text-[#142B4A] tracking-tight">Blood<span className="text-[#0D9488]">Care</span></span>
               <span className="text-[11px] font-medium text-[#64748B] tracking-normal -mt-0.5">Blood Donation Network</span>
             </div>
           </Link>
@@ -187,7 +185,7 @@ const PublicLayout = () => {
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xl font-extrabold text-white tracking-tight">Blood<span className="text-[#0D9488]">Care</span></span>
-                  <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Nexus BloodBank Network</span>
+                  <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Blood Donation Network</span>
                 </div>
               </Link>
               
@@ -202,6 +200,7 @@ const PublicLayout = () => {
               <ul className="space-y-2.5 text-sm">
                 <li><Link to="/" className="text-slate-400 hover:text-white transition-colors">Home</Link></li>
                 <li><Link to="/find-donors" className="text-slate-400 hover:text-white transition-colors">Find Donors</Link></li>
+                <li><Link to="/network-map" className="text-slate-400 hover:text-white transition-colors">Network Map</Link></li>
                 <li><Link to="/login" className="text-slate-400 hover:text-white transition-colors">Member Sign In</Link></li>
                 <li><Link to="/register" className="text-slate-400 hover:text-white transition-colors">Register as Donor</Link></li>
               </ul>
@@ -233,7 +232,7 @@ const PublicLayout = () => {
           {/* Sub-footer Bar */}
           <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-medium">
             <p>
-              &copy; {new Date().getFullYear()} BloodCare • Nexus BloodBank System. All rights reserved.
+              &copy; {new Date().getFullYear()} BloodCare • Blood Bank System. All rights reserved.
             </p>
             <div className="flex space-x-6">
               <span className="hover:text-slate-200 cursor-pointer transition-colors">Privacy Policy</span>

@@ -19,4 +19,10 @@ const bloodIssueSchema = new mongoose.Schema({
   notes: { type: String }
 }, { timestamps: true });
 
+bloodIssueSchema.index({ bloodRequestId: 1 });
+bloodIssueSchema.index({ hospitalId: 1 });
+bloodIssueSchema.index({ componentId: 1 }, { unique: true, partialFilterExpression: { componentId: { $type: 'objectId' } } });
+bloodIssueSchema.index({ bloodUnitId: 1 }, { unique: true, partialFilterExpression: { bloodUnitId: { $type: 'objectId' } } });
+bloodIssueSchema.index({ reservationId: 1 }, { unique: true, partialFilterExpression: { reservationId: { $type: 'objectId' } } });
+
 module.exports = mongoose.model('BloodIssue', bloodIssueSchema);

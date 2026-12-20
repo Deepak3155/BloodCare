@@ -13,7 +13,7 @@ const generateTxCode = async (session) => {
   return `TX-${new Date().getFullYear()}-${(count + 1).toString().padStart(8, '0')}`;
 };
 
-exports.issueBlood = async (payload, staffId) => {
+exports.issueBlood = async (payload, staffId, user = null) => {
   const { reservationId, componentId } = payload;
   if (!reservationId || !componentId) throw new Error('Missing required fields');
 
@@ -21,27 +21,28 @@ exports.issueBlood = async (payload, staffId) => {
   session.startTransaction();
   
   try {
-    const reservation = await BloodReservation.findOne({
-      _id: reservationId,
-      status: RESERVATION_STATUS.ACTIVE
-    }).session(session);
+    const reservation = await BloodReservation.findOneAndUpdate(
+      { _id: reservationId, status: RESERVATION_STATUS.ACTIVE },
+      { status: RESERVATION_STATUS.FULFILLED },
+      { new: true, session }
+    );
     
     if (!reservation) {
-      throw new Error('Active reservation not found');
+      throw Object.assign(new Error('Active reservation not found or already fulfilled'), { statusCode: 400 });
     }
 
     if (reservation.componentId.toString() !== componentId.toString()) {
-      throw new Error('Component does not match reservation');
+      throw Object.assign(new Error('Component does not match reservation'), { statusCode: 400 });
     }
     
     const request = await BloodRequest.findById(reservation.bloodRequestId).session(session);
     if (!request || request.hospitalId.toString() !== reservation.hospitalId.toString()) {
-      throw new Error('Invalid request or hospital ownership mismatch');
+      throw Object.assign(new Error('Invalid request or hospital ownership mismatch'), { statusCode: 400 });
     }
     
     const patient = await Patient.findById(reservation.patientId).session(session);
     if (!patient || patient.hospitalId.toString() !== reservation.hospitalId.toString()) {
-      throw new Error('Patient does not exist or does not belong to the hospital');
+      throw Object.assign(new Error('Patient does not exist or does not belong to the hospital'), { statusCode: 400 });
     }
 
     const component = await BloodComponent.findOneAndUpdate(
@@ -49,13 +50,28 @@ exports.issueBlood = async (payload, staffId) => {
       { status: BLOOD_UNIT_STATUS.ISSUED },
       { new: true, session }
     );
-    
     if (!component) {
-      throw new Error('Component is not available for issue or already issued');
+      throw Object.assign(new Error('Component is not available for issue or already issued'), { statusCode: 400 });
     }
 
-    reservation.status = RESERVATION_STATUS.FULFILLED;
-    await reservation.save({ session });
+    if (component.expiryDate && new Date(component.expiryDate) <= new Date()) {
+      throw Object.assign(new Error('Cannot issue expired blood component'), { statusCode: 400 });
+    }
+
+    if (user && user.role === 'STAFF') {
+      if (!user.branchId || (component.branchId && component.branchId.toString() !== user.branchId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned branch'), { statusCode: 403 });
+      }
+      if (!user.bloodBankId || (component.bloodBankId && component.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
+
+    if (user && user.role === 'BLOOD_BANK_ADMIN') {
+      if (!user.bloodBankId || (component.bloodBankId && component.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Blood bank admin restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
     
     request.fulfilledUnits = (request.fulfilledUnits || 0) + 1;
     if (request.fulfilledUnits >= request.unitsRequested) {

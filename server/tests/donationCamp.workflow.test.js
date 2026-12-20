@@ -254,7 +254,7 @@ describe('Donation Camp Management Engine (Phase 12)', () => {
     
     const tokens = [];
     for (let i = 0; i < 3; i++) {
-      const u = await User.create({ firstName: `Dc${i}`, lastName: 'X', email: `dc${i}@test.com`, phone: `00${i}`, passwordHash: hash, role: 'DONOR', status: 'ACTIVE' });
+      const u = await User.create({ firstName: `Dc${i}`, lastName: 'X', email: `dc${i}@test.com`, phone: `77${i}`, passwordHash: hash, role: 'DONOR', status: 'ACTIVE' });
       await Donor.create({ userId: u._id, donorCode: `DC-${i}`, dateOfBirth: new Date('1990-01-01'), gender: 'MALE', bloodGroup: 'A_POSITIVE', rhFactor: 'POSITIVE', city: 'C', state: 'S', postalCode: '0', donorStatus: 'ACTIVE', donorConsent: true, privacyConsent: true });
       const l = await request(app).post('/api/v1/auth/login').send({ email: `dc${i}@test.com`, password: 'Password123' });
       tokens.push(l.body.data.accessToken);
@@ -294,7 +294,7 @@ describe('Donation Camp Management Engine (Phase 12)', () => {
     // Create new user to grab the released slot
     const salt = await bcrypt.genSalt(10);
     const hash = await bcrypt.hash('Password123', salt);
-    const u2 = await User.create({ firstName: 'D2', lastName: 'X', email: 'drel@test.com', phone: '002', passwordHash: hash, role: 'DONOR', status: 'ACTIVE' });
+    const u2 = await User.create({ firstName: 'D2', lastName: 'X', email: 'drel@test.com', phone: '779', passwordHash: hash, role: 'DONOR', status: 'ACTIVE' });
     await Donor.create({ userId: u2._id, donorCode: 'DRL', dateOfBirth: new Date('1990-01-01'), gender: 'MALE', bloodGroup: 'A_POSITIVE', rhFactor: 'POSITIVE', city: 'C', state: 'S', postalCode: '0', donorStatus: 'ACTIVE', donorConsent: true, privacyConsent: true });
     const l2 = await request(app).post('/api/v1/auth/login').send({ email: 'drel@test.com', password: 'Password123' });
     

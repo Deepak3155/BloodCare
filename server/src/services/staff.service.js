@@ -13,19 +13,39 @@ exports.createStaff = async (data, creator) => {
     throw error;
   }
   
+  // Role restrictions
+  if (data.role === USER_ROLES.SUPER_ADMIN || data.role === 'SUPER_ADMIN') {
+    const error = new Error('Cannot create SUPER_ADMIN through staff provisioning');
+    error.statusCode = 403;
+    throw error;
+  }
+
   // BLOOD_BANK_ADMIN can only create STAFF (or other BLOOD_BANK_ADMIN) for their own blood bank
   if (creator.role === USER_ROLES.BLOOD_BANK_ADMIN) {
-    if (data.role === USER_ROLES.SUPER_ADMIN) {
-      const error = new Error('Cannot create SUPER_ADMIN');
-      error.statusCode = 403;
-      throw error;
-    }
-    if (data.bloodBankId && data.bloodBankId !== creator.bloodBankId.toString()) {
+    if (data.bloodBankId && data.bloodBankId.toString() !== creator.bloodBankId.toString()) {
       const error = new Error('Cannot create staff for another blood bank');
       error.statusCode = 403;
       throw error;
     }
     data.bloodBankId = creator.bloodBankId.toString(); // Enforce ownership as string
+  }
+
+  // BLOOD_BANK_ADMIN requires bloodBankId
+  if (data.role === USER_ROLES.BLOOD_BANK_ADMIN) {
+    if (!data.bloodBankId && creator.role !== USER_ROLES.BLOOD_BANK_ADMIN) {
+      const error = new Error('Blood bank assignment is required for Blood Bank Admin');
+      error.statusCode = 400;
+      throw error;
+    }
+  }
+
+  // STAFF requires branchId
+  if (data.role === USER_ROLES.STAFF) {
+    if (!data.branchId) {
+      const error = new Error('Branch assignment is required for Staff');
+      error.statusCode = 400;
+      throw error;
+    }
   }
 
   const session = await mongoose.startSession();
@@ -107,7 +127,10 @@ exports.createStaff = async (data, creator) => {
     await session.commitTransaction();
     session.endSession();
     
-    return { user, staff };
+    const userObj = user.toObject ? user.toObject() : { ...user };
+    delete userObj.passwordHash;
+    
+    return { user: userObj, staff };
   } catch (error) {
     await session.abortTransaction();
     session.endSession();
@@ -171,17 +194,62 @@ exports.updateStaffProfile = async (userId, data) => {
 };
 
 exports.getStaffList = async (currentUser, query = {}, page = 1, limit = 20) => {
-  const filter = { ...query };
+  const filter = {};
   
   if (currentUser.role === USER_ROLES.BLOOD_BANK_ADMIN) {
     filter.bloodBankId = currentUser.bloodBankId;
   } else if (currentUser.role === USER_ROLES.STAFF) {
-    // Typically staff shouldn't list staff, but if permitted, restrict to branch
     filter.branchId = currentUser.branchId;
+  } else if (query.bloodBankId) {
+    filter.bloodBankId = query.bloodBankId;
+  }
+  
+  if (query.branchId) {
+    filter.branchId = query.branchId;
+  }
+  if (query.employmentStatus) {
+    filter.employmentStatus = query.employmentStatus;
+  }
+
+  if (query.search && typeof query.search === 'string') {
+    const cleanSearch = query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchWords = cleanSearch.split(/\s+/).filter(Boolean);
+    const userConditions = [
+      { firstName: { $regex: cleanSearch, $options: 'i' } },
+      { lastName: { $regex: cleanSearch, $options: 'i' } },
+      { email: { $regex: cleanSearch, $options: 'i' } }
+    ];
+    if (searchWords.length >= 2) {
+      userConditions.push({
+        $and: [
+          { firstName: { $regex: searchWords[0], $options: 'i' } },
+          { lastName: { $regex: searchWords.slice(1).join(' '), $options: 'i' } }
+        ]
+      });
+    }
+
+    const matchingUsers = await User.find({
+      $or: userConditions
+    }).select('_id');
+    const userIds = matchingUsers.map(u => u._id);
+
+    filter.$or = [
+      { employeeId: { $regex: cleanSearch, $options: 'i' } },
+      { designation: { $regex: cleanSearch, $options: 'i' } },
+      { department: { $regex: cleanSearch, $options: 'i' } },
+      { userId: { $in: userIds } }
+    ];
   }
   
   const skip = (page - 1) * limit;
-  const staffMembers = await Staff.find(filter).populate('userId', '-passwordHash').skip(skip).limit(limit);
+  const staffMembers = await Staff.find(filter)
+    .populate('userId', '-passwordHash')
+    .populate('bloodBankId', 'name registrationNumber')
+    .populate('branchId', 'name branchCode')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
   const total = await Staff.countDocuments(filter);
   
   return {

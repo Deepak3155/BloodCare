@@ -60,7 +60,7 @@ describe('Staff Operational Pages (Phase 6.5B)', () => {
                   _id: 'dn1',
                   donorCode: 'DNR-001',
                   bloodGroup: 'O_POSITIVE',
-                  userId: { firstName: 'Alice', lastName: 'Smith' },
+                  userId: { firstName: 'Ananya', lastName: 'Iyer' },
                 },
                 donationType: 'WHOLE_BLOOD',
                 collectionStatus: 'SCHEDULED',
@@ -80,7 +80,7 @@ describe('Staff Operational Pages (Phase 6.5B)', () => {
 
       await waitFor(() => {
         expect(screen.getByText('DON-2026-0001')).toBeInTheDocument();
-        expect(screen.getByText('Alice Smith')).toBeInTheDocument();
+        expect(screen.getByText('Ananya Iyer')).toBeInTheDocument();
       });
 
       const recordBtn = screen.getByRole('button', { name: /Record Collection/i });

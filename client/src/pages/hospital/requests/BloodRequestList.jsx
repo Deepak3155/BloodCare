@@ -4,9 +4,8 @@ import { getMyBloodRequests } from '../../../features/bloodRequests/services/blo
 import { Card, CardContent } from '../../../components/ui/Card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../components/ui/Table';
 import { Button } from '../../../components/ui/Button';
-import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { FileText, PlusSquare, Search, Filter, Calendar, UserCircle2, Activity } from 'lucide-react';
+import { FileText, PlusSquare, Search, Filter, Calendar, UserCircle2 } from 'lucide-react';
 import { toast } from '../../../components/ui/Toast';
 
 const BloodRequestList = () => {
@@ -152,7 +151,7 @@ const BloodRequestList = () => {
                       <TableCell>
                         <div className="flex items-center text-slate-600 font-medium text-sm">
                           <Calendar className="w-4 h-4 mr-2 text-slate-400" />
-                          {new Date(req.requiredBy || req.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
+                          {new Date(req.requiredBy || req.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </div>
                       </TableCell>
                       <TableCell>

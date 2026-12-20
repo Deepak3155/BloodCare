@@ -403,7 +403,7 @@ const StaffDashboard = () => {
                     const code = apt.appointmentCode || `#APT-${apt._id?.slice(-4)}`;
                     const bloodGroup = apt.donorId?.bloodGroup || '—';
                     const time = apt.startTime || (apt.appointmentDate 
-                      ? new Date(apt.appointmentDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+                      ? new Date(apt.appointmentDate).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) 
                       : '10:00 AM');
                     
                     const isBooked = apt.status === 'BOOKED' || apt.status === 'CONFIRMED';

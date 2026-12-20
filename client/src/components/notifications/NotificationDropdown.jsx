@@ -110,7 +110,7 @@ const NotificationDropdown = () => {
     if (diff < 1) return 'Just now';
     if (diff < 60) return `${diff}m ago`;
     if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
-    return date.toLocaleDateString();
+    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   };
 
   return (
@@ -197,7 +197,13 @@ const NotificationDropdown = () => {
             )}
           </div>
           <div className="border-t border-[#E2E8F0] p-3 text-center bg-[#F5F7FA]">
-            <button className="text-xs font-bold text-[#64748B] hover:text-[#172B4D] tracking-wide cursor-pointer transition-colors">
+            <button 
+              onClick={() => {
+                setIsOpen(false);
+                navigate(user?.role === 'DONOR' ? '/donor/notifications' : (user?.role === 'HOSPITAL' ? '/hospital/requests' : '/admin'));
+              }}
+              className="text-xs font-bold text-[#64748B] hover:text-[#172B4D] tracking-wide cursor-pointer transition-colors"
+            >
               View All Notifications
             </button>
           </div>

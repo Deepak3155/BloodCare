@@ -233,6 +233,46 @@ describe('Donor Management API', () => {
       expect(donor.dateOfBirth).toBeUndefined();
       expect(donor.postalCode).toBeUndefined();
     });
+
+    it('11. GPS coordinate search calculates distance, sorts by proximity, and protects donor coordinates', async () => {
+      // Set coordinates for bob (Mumbai) and alice (Pune, ~120km away)
+      await Donor.findByIdAndUpdate(donors.bob._id, { latitude: 19.0760, longitude: 72.8777, city: 'Mumbai' });
+      await Donor.findByIdAndUpdate(donors.alice._id, { latitude: 18.5204, longitude: 73.8567, city: 'Pune' });
+
+      // User searches from Mumbai coordinates
+      const res = await request(app).get('/api/v1/donors/search?latitude=19.0760&longitude=72.8777&sortBy=distance');
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const items = res.body.data.items;
+      expect(items.length).toBeGreaterThanOrEqual(2);
+
+      const bobResult = items.find(d => d.id === donors.bob._id.toString());
+      const aliceResult = items.find(d => d.id === donors.alice._id.toString());
+
+      expect(bobResult).toBeDefined();
+      expect(aliceResult).toBeDefined();
+
+      // Bob in Mumbai should be ~1 km, Alice in Pune ~120 km
+      expect(bobResult.approximateDistanceKm).toBeLessThan(10);
+      expect(aliceResult.approximateDistanceKm).toBeGreaterThan(100);
+
+      // Distance band
+      expect(bobResult.distanceBand).toBeDefined();
+      expect(aliceResult.distanceBand).toBeDefined();
+
+      // Ensure donor private coordinates are NEVER leaked in public search items
+      expect(bobResult.latitude).toBeUndefined();
+      expect(bobResult.longitude).toBeUndefined();
+      expect(aliceResult.latitude).toBeUndefined();
+      expect(aliceResult.longitude).toBeUndefined();
+    });
+
+    it('12. Rejects out-of-bounds coordinates with 422', async () => {
+      const res = await request(app).get('/api/v1/donors/search?latitude=95.0&longitude=72.8777');
+      expect(res.status).toBe(422);
+      expect(res.body.success).toBe(false);
+    });
   });
 
 });

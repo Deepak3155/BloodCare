@@ -1,6 +1,6 @@
 ﻿# Production Configuration Guide
 
-This document outlines the required configuration for deploying the Nexus BloodBank system to a production environment.
+This document outlines the required configuration for deploying the BloodCare system to a production environment.
 
 ## 1. Environment Variables
 

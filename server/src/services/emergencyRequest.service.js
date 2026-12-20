@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { EmergencyRequest, BloodRequest, Patient, AuditLog, Notification } = require('../models');
+const { EmergencyRequest, BloodRequest, Patient } = require('../models');
 const { EMERGENCY_STATUS, REQUEST_STATUS, URGENCY, EMERGENCY_SEVERITY, EMERGENCY_ALERT_STATUS, NOTIFICATION_PRIORITY, NOTIFICATION_CHANNEL } = require('../constants');
 const { generateCode } = require('./sequence.service');
 const auditService = require('./audit.service');

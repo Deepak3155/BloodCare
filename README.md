@@ -1,97 +1,211 @@
-# Blood Donation and Blood Bank Management System
+# BloodCare – Blood Donation & Blood Bank Management System
 
-A professional, production-quality Blood Donation and Blood Bank Management System built with the MERN stack.
+**BloodCare** is a full-stack MERN web application designed as a comprehensive Indian blood donation and blood bank management platform for academic demonstration and evaluation. It connects voluntary blood donors, blood banks, laboratory staff, hospitals, and administrators with role-based access control, inventory traceability, GPS-assisted discovery, and an interactive Pan-India facility network map.
 
-## 1. Project Overview
-This platform facilitates comprehensive blood bank operations, bridging the gap between donors, blood banks, and hospitals. It supports robust traceability workflows, automated inventory management, appointment scheduling, and integrated payment processing.
+> **Important Notice:** BloodCare is an **academic college project demonstration**. All seeded names, hospitals, blood banks, and records are fictional demonstration data. BloodCare is **not** officially certified, clinically approved for live patient care, or connected to Indian government blood bank databases (such as e-RaktKosh).
 
-## 2. Architecture
-This is a monorepo containing two primary decoupled systems:
-- `client`: React single-page application built with Vite, Tailwind CSS, Zustand, and React Router.
-- `server`: Node.js REST API built with Express, MongoDB/Mongoose, and Socket.io for real-time notifications.
+---
 
-## 3. Prerequisites
-- **Node.js**: v18.x or newer
-- **MongoDB**: 
-  - **Development**: MongoDB Standalone or Replica Set
-  - **Production**: MongoDB Replica Set or MongoDB Atlas (Strictly required for multi-document transaction support)
+## 1. Key Features
 
-## 4. Development Setup
+- **Role-Based Portals (RBAC & Tenant Isolation)**
+  - **Public Portal:** Home page, GPS-enabled **Find Donors** search (privacy-preserving; never exposes precise donor coordinates or addresses), and interactive **India Network Map** (Leaflet + OpenStreetMap tiles; zero paid API keys required).
+  - **Donor Portal:** Registration, profile with one-click GPS detection & manual fallback, appointment booking, donation history, eligibility tracking, achievements, certificates, monetary donations (Razorpay test/live integration), blood requests, and notification center.
+  - **Staff Portal:** Operational dashboard, appointment check-in, clinical screening, phlebotomy & collection, laboratory testing & component separation, inventory management, and hospital blood request fulfillment.
+  - **Hospital Portal:** Hospital dashboard, patient registry, blood requests (`Requested → Approved → Reserved → Issued → Delivered`), and STAT emergency requests.
+  - **Super Admin / Blood Bank Admin Portal:** Executive dashboard, donor directory, hospital verification, blood bank & branch management (with branch-specific GPS coordinates), staff management, blood requests oversight, reports & analytics, and system settings.
+- **India Localization**
+  - Fictional Indian names, institutions, addresses, 6-digit PIN codes, valid Indian coordinates, INR (`₹`) formatting (`en-IN`), `+91` phone formatting, `DD/MM/YYYY` dates, and `Asia/Kolkata` (IST) context.
+- **Centralized GPS & Geolocation**
+  - Reusable browser Geolocation API service with explicit user permission, manual fallback, reverse geocoding through the backend (Nominatim-compliant 1 req/sec global throttle, caching, rate limiting), and Haversine distance calculations in kilometres.
+- **Security & Clinical Privacy Safeguards**
+  - JWT access tokens + `HttpOnly` refresh token cookies (`Secure` & `SameSite=Strict` in production).
+  - Strict role-based authorization and facility/tenant isolation.
+  - Constant-time HMAC verification (`crypto.timingSafeEqual`) for payment signatures and Razorpay webhooks.
+  - Precise donor GPS coordinates and residential addresses are never exposed in public donor search results or on the public network map.
+  - Rate limiting (`express-rate-limit`), HTTP security headers (`helmet`), strict CORS origin enforcement, and Zod input validation.
+  - Production seed script hard-blocked when `NODE_ENV=production`.
 
-### 4.1 Environment Configuration
-1. Copy `server/.env.example` to `server/.env` and update the local values.
-2. Copy `client/.env.example` to `client/.env` and update the local values.
+---
 
-### 4.2 Installation & Startup
-```bash
-# Clone the repository
-git clone <repo-url>
-cd blood-donation-management-system
+## 2. Technology Stack
 
-# Install all dependencies across client and server
-npm run install:all
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend (`client/`)** | React 19, Vite 8, Tailwind CSS 4, React Router 7, Zustand 5, Axios, React Hook Form, Zod, Leaflet 1.9.4, Recharts, Lucide React |
+| **Backend (`server/`)** | Node.js, Express 4, MongoDB & Mongoose 7, Socket.io 4, JWT, bcrypt, Zod, Helmet, CORS, Express Rate Limit, Morgan, Razorpay SDK |
+| **Testing & Quality** | Jest, Supertest, `mongodb-memory-server` (backend), Vitest & React Testing Library (frontend), Playwright (E2E), Oxlint |
+| **Maps & Geolocation** | Leaflet 1.9.4 + OpenStreetMap raster tiles (no API key required) + Nominatim reverse geocoding |
 
-# Start both development servers concurrently
-npm run dev
+---
+
+## 3. Repository Structure
+
+```text
+blood-donation-management-system/
+├── client/                  # React + Vite frontend SPA
+│   ├── src/
+│   │   ├── components/      # Reusable UI, layout, notification, GPS & map components
+│   │   ├── features/        # API service modules by domain
+│   │   ├── layouts/         # Public, Auth, Donor, Staff, Hospital, Admin layouts
+│   │   ├── pages/           # Role-based pages and unit tests
+│   │   ├── routes/          # React Router & RBAC route guards
+│   │   ├── services/        # Axios instance & centralized locationService
+│   │   └── store/           # Zustand authentication store
+│   └── .env.example
+├── server/                  # Node.js + Express REST API
+│   ├── src/
+│   │   ├── config/          # MongoDB connection & startup configuration
+│   │   ├── constants/       # Roles, permissions, statuses & enums
+│   │   ├── controllers/     # HTTP route controllers
+│   │   ├── middleware/      # Auth, RBAC, and global error handler
+│   │   ├── models/          # Mongoose schemas & indexes
+│   │   ├── routes/          # Versioned API routes (/api/v1/*)
+│   │   ├── scripts/         # Seed script & index sync utility
+│   │   ├── services/        # Business logic & transaction workflows
+│   │   ├── utils/           # JWT, responses, clinical compatibility, geolocation
+│   │   └── validators/      # Zod request validation schemas
+│   ├── tests/               # Jest unit, workflow, security & audit tests
+│   └── .env.example
+├── docs/                    # Architecture, workflow & deployment documentation
+├── e2e/                     # Playwright end-to-end tests
+├── package.json             # Root workspace scripts
+└── README.md
 ```
 
-### 4.3 Database Seeding
-To populate your local development database with sample roles, donors, and hospitals:
+---
+
+## 4. Prerequisites
+
+- **Node.js**: v18.x or newer
+- **npm**: v9.x or newer
+- **MongoDB**:
+  - **Development:** Local MongoDB standalone or Replica Set (`127.0.0.1:27017`)
+  - **Production:** MongoDB Replica Set or MongoDB Atlas (required for multi-document ACID transactions)
+
+---
+
+## 5. Local Development Setup
+
+### 5.1 Clone & Install Dependencies
+
+```bash
+git clone <your-github-repo-url>
+cd blood-donation-management-system
+npm run install:all
+```
+
+### 5.2 Configure Environment Variables
+
+Copy the example templates and replace placeholder values with your local settings. **Never commit `.env` files.**
+
+```bash
+# Backend
+cp server/.env.example server/.env
+
+# Frontend
+cp client/.env.example client/.env
+```
+
+*(On Windows PowerShell, use `Copy-Item server\.env.example server\.env` and `Copy-Item client\.env.example client\.env`.)*
+
+Key backend variables (`server/.env`):
+- `NODE_ENV=development`
+- `PORT=5000`
+- `MONGODB_URI=mongodb://127.0.0.1:27017/blood-bank-dev`
+- `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` (use strong random strings)
+- `CLIENT_URL=http://localhost:5173`
+- Optional: `PAYMENT_PROVIDER`, `PAYMENT_PROVIDER_KEY_ID`, `PAYMENT_PROVIDER_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET`
+- Optional: `GEOCODING_PROVIDER_URL`, `GEOCODING_API_KEY`, `GEOCODING_CONTACT_EMAIL`, `GEOCODING_USER_AGENT`
+
+Key frontend variables (`client/.env`):
+- `VITE_API_URL=http://localhost:5000/api/v1`
+- Optional: `VITE_RAZORPAY_KEY_ID` (public key only — never place secret keys in `VITE_*` variables)
+
+### 5.3 Seed Demonstration Data (Development Only)
+
+To populate your local database with fictional Indian demonstration users, blood banks, branches, hospitals, donors, and clinical records:
+
 ```bash
 cd server
 npm run seed
 ```
-*Note: The seed script will aggressively purge existing sample data. It refuses to run if `NODE_ENV=production`.*
 
-## 5. Production Build & Deployment
+> **Note:** The seed script clears existing sample records for the demo emails and refuses to run if `NODE_ENV=production`. You can customize seeded account passwords using `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD`, `SEED_DONOR_PASSWORD`, `SEED_HOSPITAL_PASSWORD`, and `SEED_DEMO_PASSWORD` environment variables. Demo passwords are intentionally omitted from this public README.
 
-### 5.1 Deployment Guide
-Please see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for a comprehensive pre-deployment checklist, infrastructure requirements, and smoke-testing procedures.
+### 5.4 Run Development Servers
 
-### 5.2 Environment Configuration (Production)
-Use the provided templates to configure your production environments safely:
-- Backend: Refer to `server/.env.production.example` for required variables (e.g., `MONGODB_URI`, `CLIENT_URL`, `PAYMENT_WEBHOOK_SECRET`).
-- Frontend: Refer to `client/.env.production.example` for build-time variables (e.g., `VITE_API_URL`, `VITE_RAZORPAY_KEY_ID`).
+From the repository root:
 
-### 5.3 Frontend Build
-The frontend requires its environment variables to be present during the build step:
+```bash
+npm run dev
+```
+
+Or run them separately:
+
+```bash
+npm run dev:server   # Backend API at http://localhost:5000
+npm run dev:client   # Frontend SPA at http://localhost:5173
+```
+
+Health check endpoint: `GET http://localhost:5000/api/v1/health`
+
+---
+
+## 6. Production Build & Startup
+
+### Frontend Build
+
 ```bash
 cd client
 npm ci
 npm run build
 ```
-Deploy the resulting `dist/` directory to a static host.
 
-### 5.4 Backend Startup
+Serve the generated `client/dist/` directory via any static host (Vercel, Netlify, Nginx, etc.). Ensure `VITE_API_URL` is configured at build time.
+
+### Backend Startup
+
 ```bash
 cd server
 npm ci --omit=dev
 npm start
 ```
-The backend includes a dynamic health endpoint (`GET /api/v1/health`) that verifies active database connectivity, returning `503 Service Unavailable` if MongoDB is unreachable. It also securely implements graceful shutdown for `SIGINT` and `SIGTERM`.
 
-## 6. Payment Integration (Razorpay)
-The application integrates with Razorpay for monetary donations.
-- **Frontend**: The checkout SDK securely mounts using the public `VITE_RAZORPAY_KEY_ID`.
-- **Backend**: Transactions are generated securely, and fulfillment relies exclusively on cryptographic webhook verification via `PAYMENT_WEBHOOK_SECRET`. 
+Refer to [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md), [docs/production-configuration.md](./docs/production-configuration.md), and [docs/production-mongodb.md](./docs/production-mongodb.md) for deployment checklists and MongoDB Replica Set requirements.
 
-## 7. Security Considerations
-- **Transactions**: Production database mutability is wrapped in ACID transactions.
-- **RBAC**: Multi-tenant role-based access control heavily restricts data leakage.
-- **Rate Limiting**: Global requests are bounded to 1000/15min, with strict authentication rate-limits applied at 10/15min.
+---
 
-## 8. Testing
-The repository features exhaustive test coverage encompassing unit, integration, and full browser E2E workflows.
+## 7. Testing & Linting
 
 ```bash
-# Backend Integration Tests
-cd server
-npm test
+# Backend Jest unit & integration tests
+npm run test:server
 
-# Frontend Unit Tests
-cd client
-npm test
+# Frontend Vitest unit & component tests
+npm run test:client
 
-# E2E Browser Workflows
-npx playwright test
+# Frontend linter (Oxlint)
+npm run lint:client
+
+# Backend linter (ESLint)
+npm run lint:server
+
+# Playwright E2E tests
+npm run test:e2e
 ```
+
+---
+
+## 8. Payment Integration (Razorpay)
+
+Monetary donations support Razorpay integration:
+- **Development default:** `PAYMENT_PROVIDER=TEST` (no live keys needed).
+- **Production:** Set `PAYMENT_PROVIDER=RAZORPAY` along with `PAYMENT_PROVIDER_KEY_ID`, `PAYMENT_PROVIDER_KEY_SECRET`, and `PAYMENT_WEBHOOK_SECRET` on the backend, and the public `VITE_RAZORPAY_KEY_ID` on the frontend.
+- Webhook signatures are cryptographically verified using HMAC-SHA256 with constant-time comparison (`crypto.timingSafeEqual`).
+
+---
+
+## 9. Academic Disclaimer
+
+This software was created exclusively as a college/university software engineering project demonstration. It uses synthetic Indian sample data and open-access mapping/geocoding services (OpenStreetMap & Nominatim). It must **not** be deployed for real-world clinical decision-making, medical diagnostics, blood transfusion safety compliance, or government regulatory reporting without formal medical validation, legal review, and security certification.

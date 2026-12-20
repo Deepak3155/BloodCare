@@ -28,6 +28,7 @@ import { Select } from '../../components/ui/Select';
 import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { toast } from '../../components/ui/Toast';
+import LocationPicker from '../../components/common/LocationPicker';
 
 const FORMAT_BLOOD_GROUP = {
   'A_POSITIVE': 'A+',
@@ -64,6 +65,8 @@ const Profile = () => {
         city: p.city || '',
         state: p.state || '',
         postalCode: p.postalCode || '',
+        latitude: p.latitude ?? null,
+        longitude: p.longitude ?? null,
         preferredContactMethod: p.preferredContactMethod || 'ANY',
         availabilityStatus: p.availabilityStatus || 'AVAILABLE',
         emergencyAvailability: Boolean(p.emergencyAvailability),
@@ -169,6 +172,8 @@ const Profile = () => {
         city: formData.city.trim(),
         state: formData.state.trim(),
         postalCode: formData.postalCode.trim(),
+        latitude: formData.latitude != null ? Number(formData.latitude) : null,
+        longitude: formData.longitude != null ? Number(formData.longitude) : null,
         preferredContactMethod: formData.preferredContactMethod,
         notificationPreferences: {
           email: formData.notificationEmail,
@@ -202,7 +207,7 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[300px] p-8">
+      <div className="flex flex-col items-center justify-center min-h-[360px] p-12">
         <LoadingSpinner size="lg" text="Loading donor profile & records..." />
       </div>
     );
@@ -210,14 +215,16 @@ const Profile = () => {
 
   if (!profile) {
     return (
-      <div className="max-w-4xl mx-auto py-12 text-center">
-        <div className="w-10 h-10 rounded-xl bg-red-50 text-[#F06464] flex items-center justify-center mx-auto mb-2">
-          <AlertCircle className="w-5 h-5" />
+      <div className="flex flex-col items-center justify-center min-h-[360px] bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-8 text-center">
+        <div className="w-14 h-14 rounded-2xl bg-red-50 text-[#F06464] flex items-center justify-center mb-4">
+          <AlertCircle className="w-8 h-8" />
         </div>
-        <h3 className="text-sm font-bold text-[#172B4D]">Donor Profile Unavailable</h3>
-        <p className="text-xs text-[#64748B] mt-0.5">Unable to load profile data. Please refresh or log in again.</p>
-        <Button variant="teal" size="sm" className="mt-3 text-xs h-8" onClick={loadProfile}>
-          Retry
+        <h3 className="text-lg font-bold text-[#172B4D]">Donor Profile Unavailable</h3>
+        <p className="mt-2 text-sm text-[#64748B] font-medium max-w-md">
+          Unable to load profile data. Please refresh or verify your session.
+        </p>
+        <Button variant="teal" size="md" className="mt-6 shadow-xs font-bold" onClick={loadProfile}>
+          Retry Loading
         </Button>
       </div>
     );
@@ -231,103 +238,102 @@ const Profile = () => {
   const isPhoneVerified = Boolean(profile.user?.phoneVerified);
 
   return (
-    <div className="space-y-5 pb-12 max-w-5xl mx-auto">
-      {/* 1. Profile Overview Header */}
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="flex items-start sm:items-center gap-4">
-            {/* Avatar / Initials */}
+    <div className="space-y-4 max-w-[1400px] w-full pb-8">
+      {/* 1. Profile Overview Header Hero Card matching Dashboard */}
+      <div className="rounded-xl bg-white border border-[#E2E8F0] p-4 sm:p-4.5 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            {/* Avatar / Monogram */}
             <div className="relative shrink-0">
               {profile.user?.avatar ? (
                 <img 
                   src={profile.user.avatar} 
                   alt={fullName} 
-                  className="w-14 h-14 rounded-2xl object-cover border border-[#E2E8F0]" 
+                  className="w-12 h-12 rounded-xl object-cover border border-[#E2E8F0] shadow-xs" 
                 />
               ) : (
-                <div className="w-14 h-14 rounded-2xl bg-[#142B4A] text-white flex items-center justify-center text-lg font-bold tracking-wider">
+                <div className="w-12 h-12 rounded-xl bg-[#142B4A] text-white flex items-center justify-center text-lg font-bold shadow-xs">
                   {initials}
                 </div>
               )}
-              <div 
-                className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-[#E2E8F0] flex items-center justify-center"
-                title={`Blood Group: ${bloodGroupFormatted}`}
-              >
-                <span className="text-[9px] font-black text-[#F06464]">{bloodGroupFormatted}</span>
-              </div>
+              {profile.bloodGroupVerified && (
+                <span 
+                  className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#0D9488] text-white flex items-center justify-center shadow-xs" 
+                  title="Verified Clinical Record"
+                >
+                  <CheckCircle2 className="w-2.5 h-2.5" />
+                </span>
+              )}
             </div>
 
             {/* Profile Info & Status Badges */}
-            <div className="space-y-1.5">
+            <div className="flex flex-col min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold text-[#172B4D] tracking-tight">{fullName}</h1>
                 {profile.donorCode && (
                   <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#142B4A] font-mono font-semibold text-xs border border-slate-200">
-                    {profile.donorCode}
+                    #{profile.donorCode}
                   </span>
+                )}
+                {profile.bloodGroupVerified && (
+                  <Badge variant="teal" className="text-[11px] py-0.5">
+                    Lab Verified
+                  </Badge>
                 )}
               </div>
 
               {/* Status Badges Row */}
-              <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <Badge 
-                  variant={profile.donorStatus === 'ACTIVE' ? 'teal' : profile.donorStatus === 'SUSPENDED' ? 'coral' : 'secondary'}
-                  className="text-[10px] py-0 px-2"
-                >
-                  <Activity className="w-3 h-3 mr-1" />
-                  Status: {profile.donorStatus || 'ACTIVE'}
-                </Badge>
-
-                <Badge 
-                  variant={profile.bloodGroupVerified ? 'success' : 'warning'} 
-                  className="text-[10px] py-0 px-2"
-                >
-                  {profile.bloodGroupVerified ? (
-                    <>
-                      <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-600" />
-                      ABO/Rh Verified
-                    </>
-                  ) : (
-                    <>
-                      <AlertCircle className="w-3 h-3 mr-1 text-amber-600" />
-                      ABO/Rh Pending Screening
-                    </>
-                  )}
-                </Badge>
-
-                {profile.verificationStatus && (
-                  <Badge 
-                    variant={profile.verificationStatus === 'VERIFIED' ? 'navy' : 'secondary'} 
-                    className="text-[10px] py-0 px-2"
-                  >
-                    <ShieldCheck className="w-3 h-3 mr-1 text-[#142B4A]" />
-                    ID: {profile.verificationStatus}
-                  </Badge>
-                )}
+              <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#64748B]">
+                <span className="flex items-center gap-1 font-medium">
+                  <Activity className="w-3.5 h-3.5 text-[#0D9488]" />
+                  <span>Availability: <strong className="text-[#172B4D]">{profile.availabilityStatus || 'Active'}</strong></span>
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-1 font-medium">
+                  <MapPin className="w-3.5 h-3.5 text-[#0D9488]" />
+                  <span>{formData.city ? `${formData.city}${formData.state ? `, ${formData.state}` : ''}` : 'Location on file'}</span>
+                </span>
               </div>
             </div>
           </div>
 
           {/* Quick Metrics Pillar */}
-          <div className="flex items-center gap-3 border-t md:border-t-0 md:border-l border-[#E2E8F0] pt-3 md:pt-0 md:pl-5 shrink-0">
-            <div className="text-center px-2.5">
-              <div className="text-xl font-bold text-[#142B4A]">{profile.totalDonations || 0}</div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Donations</div>
+          <div className="flex items-center gap-3 shrink-0">
+            {/* Prominent Blood Group Badge */}
+            <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-red-50/60 border border-red-100">
+              <div className="w-8 h-8 rounded-lg bg-[#F06464] text-white flex items-center justify-center shadow-xs shrink-0">
+                <Droplet className="w-4 h-4 fill-white" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-extrabold text-[#172B4D] leading-tight">
+                  {bloodGroupFormatted}
+                </span>
+                <span className="text-[10px] text-[#dc3e3e] font-bold">
+                  {profile.rhFactor ? `Rh(${profile.rhFactor})` : 'Type On Record'}
+                </span>
+              </div>
             </div>
-            <div className="w-px h-7 bg-[#E2E8F0]" />
-            <div className="text-center px-2.5">
-              <div className="text-xl font-bold text-[#0D9488]">{profile.totalPoints || 0}</div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Impact Pts</div>
+
+            <div className="hidden sm:flex items-center gap-2.5 border-l border-[#E2E8F0] pl-3">
+              <div className="text-center px-2">
+                <div className="text-xl font-bold text-[#142B4A]">{profile.totalDonations || 0}</div>
+                <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">Donations</div>
+              </div>
+              <div className="w-px h-7 bg-[#E2E8F0]" />
+              <div className="text-center px-2">
+                <div className="text-xl font-bold text-[#0D9488]">{profile.totalPoints || 0}</div>
+                <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">Points</div>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Profile Completion Bar */}
-        <div className="mt-4 pt-3.5 border-t border-[#E2E8F0]">
+        <div className="mt-3 pt-3 border-t border-[#E2E8F0]">
           <div className="flex items-center justify-between text-xs mb-1.5">
             <div className="flex items-center gap-1.5 font-bold text-[#172B4D]">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488]" />
-              <span>Profile Completion</span>
+              <span>Profile Health Registry Completeness</span>
               <span className="text-[#64748B] font-normal text-[11px]">({completionStats.completedCount}/{completionStats.totalCount} completed)</span>
             </div>
             <span className="font-bold text-[#0D9488] text-xs">{completionStats.percentage}%</span>
@@ -342,14 +348,103 @@ const Profile = () => {
         </div>
       </div>
 
-      {/* Main Profile Form (Consolidated Clean Surface) */}
-      <form onSubmit={handleSave} className="space-y-5">
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs divide-y divide-[#E2E8F0]">
+      {/* 2. Four Bento Metric Cards matching Dashboard */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Metric 1: Completeness */}
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Completeness</span>
+            <div className="w-7 h-7 rounded-lg bg-teal-50 text-[#0D9488] flex items-center justify-center">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-[#0D9488] tracking-tight">{completionStats.percentage}%</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">Verified registry fields</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Registry Status</span>
+            <strong className="text-[#0D9488] font-bold">{completionStats.percentage === 100 ? 'Fully Complete' : 'Active Profile'}</strong>
+          </div>
+        </div>
+
+        {/* Metric 2: Blood Type */}
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Blood Profile</span>
+            <div className="w-7 h-7 rounded-lg bg-red-50 text-[#F06464] flex items-center justify-center">
+              <Droplet className="w-3.5 h-3.5 fill-[#F06464]" />
+            </div>
+          </div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-[#dc3e3e] tracking-tight">{bloodGroupFormatted}</span>
+              <span className="text-xs font-semibold text-[#64748B]">Type</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">{profile.bloodGroupVerified ? 'Lab serology verified' : 'Self reported type'}</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Verification Status</span>
+            <strong className="text-[#142B4A] font-bold">{profile.bloodGroupVerified ? 'Confirmed' : 'Pending Screening'}</strong>
+          </div>
+        </div>
+
+        {/* Metric 3: Total Contributions */}
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Total Sessions</span>
+            <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#142B4A] flex items-center justify-center">
+              <Calendar className="w-3.5 h-3.5 text-[#142B4A]" />
+            </div>
+          </div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-[#172B4D] tracking-tight">{profile.totalDonations || 0}</span>
+              <span className="text-xs font-semibold text-[#64748B]">Donations</span>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">Verified lifetime contributions</p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Impact Score</span>
+            <strong className="text-[#0D9488] font-bold">{profile.totalPoints || 0} Points</strong>
+          </div>
+        </div>
+
+        {/* Metric 4: Shortage Alerts */}
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Shortage Alerts</span>
+            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${formData.emergencyAvailability ? 'bg-red-50 text-[#F06464]' : 'bg-slate-100 text-slate-400'}`}>
+              <HeartPulse className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="my-2">
+            <div className="flex items-baseline gap-2">
+              <Badge variant={formData.emergencyAvailability ? 'coral' : 'secondary'} className="text-xs py-0.5 px-2">
+                {formData.emergencyAvailability ? 'Subscribed' : 'Disabled'}
+              </Badge>
+            </div>
+            <p className="text-[11px] text-[#64748B] mt-0.5">
+              {formData.emergencyAvailability ? 'Active for urgent needs' : 'Muted notifications'}
+            </p>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+            <span>Subscription Preference</span>
+            <strong className="text-[#142B4A] font-bold">{formData.emergencyAvailability ? 'Active' : 'Off'}</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Main Profile Form */}
+      <form onSubmit={handleSave} className="space-y-4">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs divide-y divide-[#E2E8F0]">
           {/* Section 1: Personal Details & Medical Record */}
-          <div className="pb-5">
-            <div className="flex items-center gap-2 mb-3.5">
+          <div className="pb-4 sm:pb-5">
+            <div className="flex items-center gap-2.5 mb-3.5">
               <div className="w-7 h-7 rounded-lg bg-teal-50 text-[#0D9488] flex items-center justify-center">
-                <Fingerprint className="w-4 h-4" />
+                <Fingerprint className="w-3.5 h-3.5" />
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[#172B4D]">Personal Details & Medical Record</h2>
@@ -357,7 +452,7 @@ const Profile = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
               <div>
                 <label className="block font-bold text-[#172B4D] mb-1">
                   First Name <span className="text-[#F06464]">*</span>
@@ -366,7 +461,7 @@ const Profile = () => {
                   value={formData.firstName || ''} 
                   onChange={(e) => handleInputChange('firstName', e.target.value)} 
                   placeholder="First name"
-                  className={`rounded-xl h-9 text-xs ${formErrors.firstName ? 'border-[#F06464]' : ''}`}
+                  className={`rounded-xl h-9 text-xs bg-white ${formErrors.firstName ? 'border-[#F06464]' : ''}`}
                   required
                 />
                 {formErrors.firstName && (
@@ -382,7 +477,7 @@ const Profile = () => {
                   value={formData.lastName || ''} 
                   onChange={(e) => handleInputChange('lastName', e.target.value)} 
                   placeholder="Last name"
-                  className={`rounded-xl h-9 text-xs ${formErrors.lastName ? 'border-[#F06464]' : ''}`}
+                  className={`rounded-xl h-9 text-xs bg-white ${formErrors.lastName ? 'border-[#F06464]' : ''}`}
                   required
                 />
                 {formErrors.lastName && (
@@ -398,7 +493,7 @@ const Profile = () => {
                 <div className="relative">
                   <Calendar className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <Input 
-                    value={profile.dateOfBirth ? new Date(profile.dateOfBirth).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Not on file'}
+                    value={profile.dateOfBirth ? new Date(profile.dateOfBirth).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not on file'}
                     disabled
                     className="rounded-xl pl-9 h-9 text-xs bg-slate-50 text-[#64748B] cursor-not-allowed"
                   />
@@ -453,10 +548,10 @@ const Profile = () => {
           </div>
 
           {/* Section 2: Contact Information & Channels */}
-          <div className="py-5">
-            <div className="flex items-center gap-2 mb-3.5">
+          <div className="py-4 sm:py-5">
+            <div className="flex items-center gap-2.5 mb-3.5">
               <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#142B4A] flex items-center justify-center">
-                <Mail className="w-4 h-4" />
+                <Mail className="w-3.5 h-3.5" />
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[#172B4D]">Contact Information</h2>
@@ -464,11 +559,11 @@ const Profile = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="font-bold text-[#172B4D]">Registered Email</label>
-                  <Badge variant={isEmailVerified ? 'success' : 'warning'} className="text-[10px] py-0 px-1.5">
+                  <Badge variant={isEmailVerified ? 'success' : 'warning'} className="text-[10px] py-0 px-2">
                     {isEmailVerified ? 'Verified' : 'Unverified'}
                   </Badge>
                 </div>
@@ -488,7 +583,7 @@ const Profile = () => {
                   <label className="font-bold text-[#172B4D]">
                     Phone Number <span className="text-[#F06464]">*</span>
                   </label>
-                  <Badge variant={isPhoneVerified ? 'success' : 'secondary'} className="text-[10px] py-0 px-1.5">
+                  <Badge variant={isPhoneVerified ? 'success' : 'secondary'} className="text-[10px] py-0 px-2">
                     {isPhoneVerified ? 'Verified' : 'On File'}
                   </Badge>
                 </div>
@@ -498,7 +593,7 @@ const Profile = () => {
                     value={formData.phone || ''} 
                     onChange={(e) => handleInputChange('phone', e.target.value)} 
                     placeholder="+919876543210"
-                    className={`rounded-xl pl-9 h-9 text-xs ${formErrors.phone ? 'border-[#F06464]' : ''}`}
+                    className={`rounded-xl pl-9 h-9 text-xs bg-white ${formErrors.phone ? 'border-[#F06464]' : ''}`}
                     required
                   />
                 </div>
@@ -514,7 +609,7 @@ const Profile = () => {
                 <Select 
                   value={formData.preferredContactMethod || 'ANY'} 
                   onChange={(e) => handleInputChange('preferredContactMethod', e.target.value)} 
-                  className="rounded-xl h-9 text-xs bg-white"
+                  className="rounded-xl h-9 text-xs bg-white w-full"
                 >
                   <option value="ANY">Any Channel (Recommended: Email, Phone & SMS)</option>
                   <option value="PHONE">Phone Call (Direct voice coordination)</option>
@@ -526,10 +621,10 @@ const Profile = () => {
           </div>
 
           {/* Section 3: Location Details */}
-          <div className="py-5">
-            <div className="flex items-center gap-2 mb-3.5">
+          <div className="py-4 sm:py-5">
+            <div className="flex items-center gap-2.5 mb-3.5">
               <div className="w-7 h-7 rounded-lg bg-teal-50 text-[#0D9488] flex items-center justify-center">
-                <MapPin className="w-4 h-4" />
+                <MapPin className="w-3.5 h-3.5" />
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[#172B4D]">Location & Regional Matching</h2>
@@ -537,7 +632,33 @@ const Profile = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            {/* GPS Detection & Confirmation */}
+            <div className="mb-3.5">
+              <LocationPicker
+                compact
+                buttonLabel="Detect My Location"
+                currentLocation={{
+                  city: formData.city,
+                  state: formData.state,
+                  postalCode: formData.postalCode,
+                  latitude: formData.latitude,
+                  longitude: formData.longitude
+                }}
+                onLocationConfirmed={(loc) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    city: loc.city || prev.city,
+                    state: loc.state || prev.state,
+                    postalCode: loc.postalCode || prev.postalCode,
+                    latitude: loc.latitude,
+                    longitude: loc.longitude
+                  }));
+                  toast.success('Detected location applied. Click "Save Changes" to commit.');
+                }}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
               <div>
                 <label className="block font-bold text-[#172B4D] mb-1">
                   City / District <span className="text-[#F06464]">*</span>
@@ -546,7 +667,7 @@ const Profile = () => {
                   value={formData.city || ''} 
                   onChange={(e) => handleInputChange('city', e.target.value)} 
                   placeholder="e.g. Mumbai, Gurugram"
-                  className={`rounded-xl h-9 text-xs ${formErrors.city ? 'border-[#F06464]' : ''}`}
+                  className={`rounded-xl h-9 text-xs bg-white ${formErrors.city ? 'border-[#F06464]' : ''}`}
                   required
                 />
                 {formErrors.city && (
@@ -562,7 +683,7 @@ const Profile = () => {
                   value={formData.state || ''} 
                   onChange={(e) => handleInputChange('state', e.target.value)} 
                   placeholder="e.g. Maharashtra, Haryana"
-                  className={`rounded-xl h-9 text-xs ${formErrors.state ? 'border-[#F06464]' : ''}`}
+                  className={`rounded-xl h-9 text-xs bg-white ${formErrors.state ? 'border-[#F06464]' : ''}`}
                   required
                 />
                 {formErrors.state && (
@@ -578,7 +699,7 @@ const Profile = () => {
                   value={formData.postalCode || ''} 
                   onChange={(e) => handleInputChange('postalCode', e.target.value)} 
                   placeholder="e.g. 400001, 122001"
-                  className={`rounded-xl h-9 text-xs ${formErrors.postalCode ? 'border-[#F06464]' : ''}`}
+                  className={`rounded-xl h-9 text-xs bg-white ${formErrors.postalCode ? 'border-[#F06464]' : ''}`}
                   required
                 />
                 {formErrors.postalCode && (
@@ -589,10 +710,10 @@ const Profile = () => {
           </div>
 
           {/* Section 4: Preferences & Alerts */}
-          <div className="pt-5 space-y-4">
-            <div className="flex items-center gap-2 mb-2">
+          <div className="pt-4 sm:pt-5 space-y-3.5">
+            <div className="flex items-center gap-2.5 mb-2">
               <div className="w-7 h-7 rounded-lg bg-red-50 text-[#F06464] flex items-center justify-center">
-                <HeartPulse className="w-4 h-4" />
+                <HeartPulse className="w-3.5 h-3.5" />
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[#172B4D]">Donation Preferences & Shortage Alerts</h2>
@@ -627,14 +748,14 @@ const Profile = () => {
                     onChange={(e) => handleInputChange('emergencyAvailability', e.target.checked)}
                     className="w-4 h-4 mt-0.5 rounded text-[#0D9488] focus:ring-[#0D9488] cursor-pointer"
                   />
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     <label htmlFor="emergencyAvailability" className="font-bold text-[#172B4D] cursor-pointer flex items-center gap-2">
                       Urgent ABO Shortage Broadcasts
-                      <Badge variant={formData.emergencyAvailability ? 'coral' : 'secondary'} className="text-[10px] py-0 px-1.5">
+                      <Badge variant={formData.emergencyAvailability ? 'coral' : 'secondary'} className="text-[10px] py-0.5 px-2">
                         {formData.emergencyAvailability ? 'Active' : 'Disabled'}
                       </Badge>
                     </label>
-                    <p className="text-[#64748B] text-[11px] leading-relaxed">
+                    <p className="text-[#64748B] text-xs leading-relaxed">
                       Receive notifications during regional blood inventory deficits. Participation is voluntary and subject to medical officer screening.
                     </p>
                   </div>
@@ -642,23 +763,23 @@ const Profile = () => {
               </div>
 
               {/* Notification Channels */}
-              <div className="pt-2 flex flex-wrap items-center gap-5 text-[11px] text-[#172B4D]">
-                <label className="flex items-center gap-1.5 cursor-pointer font-medium">
+              <div className="pt-1.5 flex flex-wrap items-center gap-6 text-xs text-[#172B4D]">
+                <label className="flex items-center gap-2 cursor-pointer font-medium">
                   <input 
                     type="checkbox"
                     checked={formData.notificationEmail}
                     onChange={(e) => handleInputChange('notificationEmail', e.target.checked)}
-                    className="rounded text-[#0D9488]"
+                    className="w-4 h-4 rounded text-[#0D9488] focus:ring-[#0D9488]"
                   />
                   <span>Email Notifications (Appointments & Statements)</span>
                 </label>
 
-                <label className="flex items-center gap-1.5 cursor-pointer font-medium">
+                <label className="flex items-center gap-2 cursor-pointer font-medium">
                   <input 
                     type="checkbox"
                     checked={formData.notificationSms}
                     onChange={(e) => handleInputChange('notificationSms', e.target.checked)}
-                    className="rounded text-[#0D9488]"
+                    className="w-4 h-4 rounded text-[#0D9488] focus:ring-[#0D9488]"
                   />
                   <span>SMS Notifications (Urgent Shortage Alerts)</span>
                 </label>
@@ -667,28 +788,28 @@ const Profile = () => {
           </div>
         </div>
 
-        {/* 5. Sticky Action Bar */}
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+        {/* 4. Action Bar */}
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-3 sm:p-3.5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="text-xs text-[#64748B]">
             {isDirty ? (
-              <span className="flex items-center gap-1.5 text-amber-600 font-semibold">
-                <AlertCircle className="w-3.5 h-3.5" /> You have unsaved profile changes
+              <span className="flex items-center gap-1.5 text-amber-600 font-bold">
+                <AlertCircle className="w-4 h-4" /> You have unsaved profile changes
               </span>
             ) : (
-              <span className="flex items-center gap-1.5 text-[#0D9488] font-medium">
-                <Check className="w-3.5 h-3.5" /> Profile is up to date
+              <span className="flex items-center gap-1.5 text-[#0D9488] font-semibold">
+                <Check className="w-4 h-4" /> Profile is up to date
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={!isDirty || saving}
               onClick={handleReset}
-              className="gap-1.5 w-full sm:w-auto text-xs h-8.5"
+              className="gap-1.5 w-full sm:w-auto text-xs h-8.5 px-3.5 font-semibold"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Discard
             </Button>
@@ -699,7 +820,7 @@ const Profile = () => {
               size="sm"
               isLoading={saving}
               disabled={!isDirty || saving}
-              className="gap-1.5 w-full sm:w-auto text-xs font-bold h-8.5"
+              className="gap-1.5 w-full sm:w-auto text-xs font-bold h-8.5 px-4.5 shadow-xs"
             >
               <ShieldCheck className="w-3.5 h-3.5" /> Save Changes
             </Button>

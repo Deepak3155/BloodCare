@@ -48,6 +48,18 @@ exports.login = async (req, res, next) => {
       return errorResponse(res, 401, 'Invalid email or password.');
     }
 
+    if (user.deletedAt || user.status === 'DELETED') {
+      return errorResponse(res, 403, 'This account has been deleted.');
+    }
+
+    if (user.status === 'SUSPENDED' || user.status === 'INACTIVE' || user.status === 'REJECTED') {
+      return errorResponse(res, 403, 'This account is inactive or suspended.');
+    }
+
+    if (user.status === 'PENDING_VERIFICATION') {
+      return errorResponse(res, 403, 'This account is pending verification.');
+    }
+
     const session = await sessionService.createSession(user._id, req.ip, req.headers['user-agent']);
     
     const accessToken = jwtUtils.generateAccessToken(user, session._id);
@@ -134,8 +146,19 @@ exports.refresh = async (req, res, next) => {
     }
 
     const user = await User.findById(decoded.sub);
-    if (!user || user.deletedAt || user.status === 'SUSPENDED') {
+    if (!user || user.deletedAt || user.status === 'DELETED') {
+      res.clearCookie('jwt', { path: '/api/v1/auth' });
       return errorResponse(res, 403, 'Account inactive or suspended');
+    }
+
+    if (user.status === 'SUSPENDED' || user.status === 'INACTIVE' || user.status === 'REJECTED') {
+      res.clearCookie('jwt', { path: '/api/v1/auth' });
+      return errorResponse(res, 403, 'Account inactive or suspended');
+    }
+
+    if (user.status === 'PENDING_VERIFICATION') {
+      res.clearCookie('jwt', { path: '/api/v1/auth' });
+      return errorResponse(res, 403, 'This account is pending verification.');
     }
 
     // Rotate token

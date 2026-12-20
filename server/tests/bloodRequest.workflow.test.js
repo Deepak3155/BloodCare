@@ -29,7 +29,7 @@ const setupData = async () => {
   const hashedPassword = await bcrypt.hash('Password123', salt);
   
   const staff = await User.create({
-    firstName: 'Staff', lastName: 'One', email: 'staff1@test.com', phone: '0000000001', passwordHash: hashedPassword, role: 'HOSPITAL'
+    firstName: 'Staff', lastName: 'One', email: 'staff1@test.com', phone: '0000000001', passwordHash: hashedPassword, role: 'HOSPITAL', status: 'ACTIVE'
   });
   
   const adminRes = await request(app).post('/api/v1/auth/login').send({ email: 'staff1@test.com', password: 'Password123' });

@@ -1,5 +1,5 @@
 const transferService = require('../services/bloodTransfer.service');
-const { successResponse, errorResponse } = require('../utils/response');
+const { successResponse } = require('../utils/response');
 
 exports.requestTransfer = async (req, res, next) => {
   try {

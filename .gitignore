@@ -7,9 +7,13 @@ server/node_modules
 .env
 .env.*
 *.env
+*.backup
 *.pem
+*.key
+*.crt
 !.env.example
 !*.env.example
+!.env.production.example
 
 # Build artifacts
 dist
@@ -18,18 +22,26 @@ build
 coverage
 *.local
 
-# Logs and test artifacts
+# Logs, dumps, and test artifacts
 *.log
+npm-debug.log*
 logs
 playwright-report
 test-results
 env_dump.json
+server-source/
+audit_out.json
 *.7z
 *.zip
 *.pdf
+*.dump
+*.sql
+dump/
 
 # OS and Editor files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+*.swp
+*.swo

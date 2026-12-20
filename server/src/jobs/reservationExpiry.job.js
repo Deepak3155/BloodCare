@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
-const { BloodReservation, BloodComponent, BloodUnit, InventoryTransaction, BloodRequest } = require('../models');
-const { RESERVATION_STATUS, BLOOD_UNIT_STATUS, TRANSACTION_TYPES, REQUEST_STATUS } = require('../constants');
+const { BloodReservation, BloodComponent, BloodUnit, InventoryTransaction } = require('../models');
+const { RESERVATION_STATUS, BLOOD_UNIT_STATUS, TRANSACTION_TYPES } = require('../constants');
 const auditService = require('../services/audit.service');
 
 /**

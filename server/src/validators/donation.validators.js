@@ -4,6 +4,7 @@ exports.completeCollectionSchema = z.object({
   collectionVolume: z.number().min(100, 'Collection volume must be at least 100ml').max(500, 'Collection volume cannot exceed 500ml'),
   targetVolume: z.number().min(350).max(450).optional(),
   collectionUnit: z.string().default('ml'),
+  anticoagulant: z.string().optional(),
   donorWeight: z.number().min(30).max(250).optional(),
   collectionStartTime: z.string().datetime().default(() => new Date(Date.now() - 15 * 60000).toISOString()),
   collectionEndTime: z.string().datetime().default(() => new Date().toISOString()),

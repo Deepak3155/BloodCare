@@ -1,5 +1,4 @@
-﻿const mongoose = require('mongoose');
-const { Sequence } = require('../models');
+﻿const { Sequence } = require('../models');
 
 exports.generateCode = async (prefix, sequenceId, padLength = 6, session = null) => {
   const options = { new: true, upsert: true };

@@ -4,7 +4,7 @@ import useAuthStore from '../store/authStore';
 import { 
   LayoutDashboard, Users, Building, Activity, Shield, TestTube, 
   Thermometer, LogOut, FileText, Settings, Menu, X, Package,
-  HeartPulse
+  HeartPulse, MapPin
 } from 'lucide-react';
 import NotificationDropdown from '../components/notifications/NotificationDropdown';
 
@@ -30,9 +30,10 @@ const AdminLayout = () => {
         { name: 'Blood Banks', icon: Building, path: '/admin/blood-banks' },
         { name: 'Branches', icon: Building, path: '/admin/branches' },
         { name: 'Hospitals', icon: Building, path: '/admin/hospitals' },
+        { name: 'Network Map', icon: MapPin, path: '/network-map' },
         { name: 'Staff', icon: Shield, path: '/admin/staff' },
         { name: 'Donors', icon: Users, path: '/admin/donors' },
-        { name: 'Inventory', icon: Package, path: '/staff/inventory' },
+        { name: 'Inventory', icon: Package, path: '/admin/inventory' },
         { name: 'Blood Requests', icon: Activity, path: '/admin/requests' },
         { name: 'Reports', icon: FileText, path: '/admin/reports' },
         { name: 'Settings', icon: Settings, path: '/admin/settings' },
@@ -44,7 +45,7 @@ const AdminLayout = () => {
         { name: 'Branches', icon: Building, path: '/admin/branches' },
         { name: 'Staff', icon: Shield, path: '/admin/staff' },
         { name: 'Donors', icon: Users, path: '/admin/donors' },
-        { name: 'Inventory', icon: Package, path: '/staff/inventory' },
+        { name: 'Inventory', icon: Package, path: '/admin/inventory' },
         { name: 'Reports', icon: FileText, path: '/admin/reports' },
         { name: 'Settings', icon: Settings, path: '/admin/settings' },
       ];

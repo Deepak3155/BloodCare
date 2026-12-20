@@ -21,8 +21,13 @@ import {
   Lock, 
   Building2,
   SlidersHorizontal,
-  Clock
+  Clock,
+  Navigation,
+  Loader2,
+  Check,
+  AlertCircle
 } from 'lucide-react';
+import { detectCurrentLocation } from '../../services/locationService';
 
 const BLOOD_GROUPS = [
   { code: 'ALL', label: 'All Groups', value: '' },
@@ -86,6 +91,12 @@ const FindDonors = () => {
   const [availabilityFilter, setAvailabilityFilter] = useState('ALL');
   const [page, setPage] = useState(1);
   
+  // GPS Location States
+  const [detectingLocation, setDetectingLocation] = useState(false);
+  const [detectedCoords, setDetectedCoords] = useState(null); // { latitude, longitude, city, state, country }
+  const [locationError, setLocationError] = useState(null);
+  const [sortByDistance, setSortByDistance] = useState(false);
+
   const [results, setResults] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 1 });
   const [loading, setLoading] = useState(true);
@@ -106,6 +117,8 @@ const FindDonors = () => {
     const targetEmergency = overrides.emergencyOnly !== undefined ? overrides.emergencyOnly : emergencyOnly;
     const targetAvailability = overrides.availabilityFilter !== undefined ? overrides.availabilityFilter : availabilityFilter;
     const targetPage = overrides.page !== undefined ? overrides.page : page;
+    const targetCoords = overrides.coords !== undefined ? overrides.coords : detectedCoords;
+    const targetSortBy = overrides.sortBy !== undefined ? overrides.sortBy : (sortByDistance ? 'distance' : undefined);
 
     try {
       const cleanParams = { page: targetPage, limit: 20 };
@@ -113,6 +126,11 @@ const FindDonors = () => {
       if (targetCity?.trim()) cleanParams.city = targetCity.trim();
       if (targetEmergency) cleanParams.emergencyAvailability = true;
       if (targetAvailability && targetAvailability !== 'ALL') cleanParams.availabilityStatus = targetAvailability;
+      if (targetCoords?.latitude !== undefined && targetCoords?.longitude !== undefined) {
+        cleanParams.latitude = targetCoords.latitude;
+        cleanParams.longitude = targetCoords.longitude;
+        if (targetSortBy) cleanParams.sortBy = targetSortBy;
+      }
 
       const res = await searchDonors(cleanParams);
       if (requestId === activeRequestRef.current) {
@@ -134,7 +152,7 @@ const FindDonors = () => {
         setLoading(false);
       }
     }
-  }, [bloodGroup, cityInput, emergencyOnly, availabilityFilter, page]);
+  }, [bloodGroup, cityInput, emergencyOnly, availabilityFilter, page, detectedCoords, sortByDistance]);
 
   // Sync state with URL params on initial mount
   useEffect(() => {
@@ -196,12 +214,70 @@ const FindDonors = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Handle GPS detection using centralized location service
+  const handleDetectLocation = async () => {
+    setLocationError(null);
+    setDetectingLocation(true);
+
+    try {
+      const loc = await detectCurrentLocation();
+      const coords = {
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        city: loc.city || '',
+        state: loc.state || '',
+        country: loc.country || 'India'
+      };
+      setDetectedCoords(coords);
+      setSortByDistance(true);
+
+      const cityToUse = loc.city || cityInput;
+      if (loc.city) {
+        setCityInput(loc.city);
+      }
+
+      setPage(1);
+      const newParams = new URLSearchParams(searchParams);
+      if (bloodGroup) newParams.set('bloodGroup', bloodGroup);
+      if (cityToUse) newParams.set('city', cityToUse);
+      setSearchParams(newParams);
+
+      executeSearch({
+        city: cityToUse,
+        coords,
+        sortBy: 'distance',
+        page: 1
+      });
+    } catch (err) {
+      console.warn('Geolocation detection failure:', err.message);
+      setLocationError(err.message || 'Unable to detect location. Please enter your location manually.');
+    } finally {
+      setDetectingLocation(false);
+    }
+  };
+
+  // Clear GPS coordinates
+  const handleClearGps = () => {
+    setDetectedCoords(null);
+    setSortByDistance(false);
+    setLocationError(null);
+    setPage(1);
+    executeSearch({
+      coords: null,
+      sortBy: undefined,
+      page: 1
+    });
+  };
+
   // Reset all filters and pagination
   const handleResetFilters = () => {
     setBloodGroup('');
     setCityInput('');
     setEmergencyOnly(false);
     setAvailabilityFilter('ALL');
+    setDetectedCoords(null);
+    setSortByDistance(false);
+    setLocationError(null);
     setPage(1);
     setSearchParams(new URLSearchParams());
     executeSearch({ 
@@ -209,6 +285,8 @@ const FindDonors = () => {
       city: '', 
       emergencyOnly: false, 
       availabilityFilter: 'ALL', 
+      coords: null,
+      sortBy: undefined,
       page: 1 
     });
   };
@@ -318,11 +396,32 @@ const FindDonors = () => {
 
           {/* Location & Controls Form */}
           <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
-            {/* City / District Input */}
+            {/* City / District Input with GPS Detection */}
             <div className="md:col-span-5">
-              <label htmlFor="city-input" className="block text-xs font-bold uppercase tracking-wider text-[#64748B] mb-1.5">
-                City / District
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="city-input" className="block text-xs font-bold uppercase tracking-wider text-[#64748B]">
+                  City / District
+                </label>
+                <button
+                  type="button"
+                  onClick={handleDetectLocation}
+                  disabled={detectingLocation}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0D9488] hover:text-[#0b766c] cursor-pointer transition-colors disabled:opacity-60"
+                  title="Detect current location via browser GPS"
+                >
+                  {detectingLocation ? (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Detecting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Navigation className="w-3 h-3" />
+                      <span>Use My Location</span>
+                    </>
+                  )}
+                </button>
+              </div>
               <div className="relative">
                 <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
                 <input
@@ -350,6 +449,42 @@ const FindDonors = () => {
                   </button>
                 )}
               </div>
+
+              {/* Detected Location Confirmation & Status */}
+              {detectedCoords && (
+                <div className="mt-1.5 flex items-center justify-between text-[11px] bg-teal-50 text-teal-800 px-2.5 py-1 rounded-lg border border-teal-200">
+                  <span className="flex items-center gap-1 font-medium truncate">
+                    <Check className="w-3 h-3 text-[#0D9488] shrink-0" />
+                    <span>GPS Active: <strong>{detectedCoords.city}{detectedCoords.state ? `, ${detectedCoords.state}` : ''}</strong></span>
+                    <span className="text-teal-600">({detectedCoords.country || 'India'})</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleClearGps}
+                    className="text-teal-600 hover:text-teal-900 font-bold ml-2 cursor-pointer shrink-0"
+                    title="Clear GPS location"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+
+              {/* Geolocation Error / Manual Fallback Message */}
+              {locationError && (
+                <div className="mt-1.5 text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                    <span>{locationError}</span>
+                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => setLocationError(null)} 
+                    className="ml-2 text-amber-600 hover:text-amber-900 cursor-pointer shrink-0"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Availability Status Filter */}
@@ -410,11 +545,20 @@ const FindDonors = () => {
           </form>
 
           {/* Active Filters Display */}
-          {(bloodGroup || cityInput || emergencyOnly || availabilityFilter !== 'ALL') && (
+          {(bloodGroup || cityInput || emergencyOnly || availabilityFilter !== 'ALL' || detectedCoords) && (
             <div className="mt-4 pt-3.5 border-t border-[#E2E8F0] flex flex-wrap items-center gap-2 text-xs">
               <span className="text-[#64748B] font-semibold flex items-center gap-1">
                 <SlidersHorizontal className="w-3 h-3" /> Active Filters:
               </span>
+              {detectedCoords && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-100 text-[#0D9488] font-bold">
+                  <Navigation className="w-3 h-3" />
+                  GPS: Nearest First
+                  <button type="button" onClick={handleClearGps} className="cursor-pointer">
+                    <X className="w-3 h-3 hover:text-red-600" />
+                  </button>
+                </span>
+              )}
               {bloodGroup && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#142B4A]/10 text-[#142B4A] font-bold">
                   Group: {getDisplayGroup(bloodGroup)}
@@ -591,11 +735,16 @@ const FindDonors = () => {
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center text-xs text-[#64748B] font-medium mt-0.5">
-                              <MapPin className="w-3.5 h-3.5 text-[#0D9488] mr-1 shrink-0" />
-                              <span>
+                            <div className="flex items-center text-xs text-[#64748B] font-medium mt-0.5 flex-wrap gap-1">
+                              <span className="flex items-center">
+                                <MapPin className="w-3.5 h-3.5 text-[#0D9488] mr-1 shrink-0" />
                                 {donor.city ? `${donor.city}${donor.state ? `, ${donor.state}` : ''}` : 'Location on file'}
                               </span>
+                              {donor.approximateDistanceKm !== undefined && donor.approximateDistanceKm !== null && (
+                                <span className="text-[#0D9488] font-bold">
+                                  • ~{donor.approximateDistanceKm} km away
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -788,9 +937,16 @@ const FindDonors = () => {
                 </div>
                 <div>
                   <div className="font-bold text-xs text-[#172B4D]">{modalDonor.displayName}</div>
-                  <div className="text-[11px] text-[#64748B] flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#0D9488]" />
-                    {modalDonor.city ? `${modalDonor.city}${modalDonor.state ? `, ${modalDonor.state}` : ''}` : 'Location on file'}
+                  <div className="text-[11px] text-[#64748B] flex items-center gap-1 flex-wrap">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#0D9488]" />
+                      {modalDonor.city ? `${modalDonor.city}${modalDonor.state ? `, ${modalDonor.state}` : ''}` : 'Location on file'}
+                    </span>
+                    {modalDonor.approximateDistanceKm !== undefined && modalDonor.approximateDistanceKm !== null && (
+                      <span className="text-[#0D9488] font-bold">
+                        • ~{modalDonor.approximateDistanceKm} km away
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>

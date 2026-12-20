@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import { 
-  Home, User, Droplet, Calendar, Award, FileText, LogOut, Activity, DollarSign, Menu, X, HeartPulse 
+  Home, User, Droplet, Calendar, Award, FileText, LogOut, Activity, DollarSign, Menu, X, HeartPulse, Bell 
 } from 'lucide-react';
 import NotificationDropdown from '../components/notifications/NotificationDropdown';
 
@@ -26,6 +26,7 @@ const DonorLayout = () => {
     { name: 'Certificates', icon: FileText, path: '/donor/certificates', section: 'MY IMPACT' },
     { name: 'Fund Donation', icon: DollarSign, path: '/donor/fund-donation', section: 'SUPPORT' },
     { name: 'Blood Requests', icon: Activity, path: '/donor/requests', section: 'SUPPORT' },
+    { name: 'Notifications', icon: Bell, path: '/donor/notifications', section: 'ACCOUNT' },
     { name: 'My Profile', icon: User, path: '/donor/profile', section: 'ACCOUNT' }
   ];
 
@@ -95,11 +96,8 @@ const DonorLayout = () => {
               <HeartPulse className="h-5 w-5" strokeWidth={2.5} />
             </div>
             <div className="flex flex-col">
-              <div className="flex items-center space-x-1.5">
-                <span className="text-lg font-extrabold text-white tracking-tight">Blood<span className="text-[#0D9488]">Care</span></span>
-                <span className="px-1.5 py-0.2 text-[9px] font-bold text-teal-300 bg-teal-950/60 border border-[#0D9488]/30 rounded uppercase tracking-wider">Nexus</span>
-              </div>
-              <span className="text-[11px] font-medium text-slate-400">Nexus Donor</span>
+              <span className="text-lg font-extrabold text-white tracking-tight">Blood<span className="text-[#0D9488]">Care</span></span>
+              <span className="text-[11px] font-medium text-slate-400">Donor Portal</span>
             </div>
           </Link>
           

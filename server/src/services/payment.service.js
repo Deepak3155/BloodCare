@@ -4,7 +4,7 @@ const { generateCode } = require('./sequence.service');
 const auditService = require('./audit.service');
 const paymentProvider = require('./paymentProvider.service');
 const notificationService = require('./notification.service');
-const { PAYMENT_STATUS, MONETARY_DONATION_PURPOSE, NOTIFICATION_CHANNEL, NOTIFICATION_PRIORITY } = require('../constants');
+const { PAYMENT_STATUS, MONETARY_DONATION_PURPOSE } = require('../constants');
 
 exports.createMonetaryDonation = async (data, user) => {
   const session = await mongoose.startSession();

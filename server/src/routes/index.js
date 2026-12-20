@@ -34,6 +34,7 @@ router.use('/staff', require('./staff.routes'));
 router.use('/certificates', require('./certificate.routes'));
 router.use('/reports', require('./reporting.routes'));
 router.use('/settings', require('./settings.routes'));
+router.use('/geolocation', require('./geolocation.routes'));
 router.use('/', require('./payment.routes'));
 router.use('/', require('./achievement.routes'));
 

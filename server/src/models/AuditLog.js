@@ -8,6 +8,7 @@ const auditLogSchema = new mongoose.Schema({
   entityId: { type: mongoose.Schema.Types.ObjectId, required: true },
   oldValues: { type: mongoose.Schema.Types.Mixed },
   newValues: { type: mongoose.Schema.Types.Mixed },
+  details: { type: mongoose.Schema.Types.Mixed },
   ipAddress: { type: String },
   userAgent: { type: String },
   requestId: { type: String },

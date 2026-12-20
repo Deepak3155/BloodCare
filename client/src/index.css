@@ -61,3 +61,22 @@ body {
   background: #94a3b8;
 }
 
+/* Leaflet Clean Pin & Popup Customization */
+.leaflet-div-icon.custom-facility-pin {
+  background: transparent !important;
+  border: none !important;
+}
+
+.clean-facility-popup .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  box-shadow: 0 4px 16px -2px rgba(20, 43, 74, 0.12);
+  border: 1px solid #e2e8f0;
+  padding: 4px;
+}
+
+.clean-facility-popup .leaflet-popup-content {
+  margin: 8px 12px;
+  line-height: 1.4;
+}
+
+

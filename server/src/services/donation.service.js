@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { Donation, BloodUnit, InventoryTransaction, Appointment, Donor, DonorScreening } = require('../models');
 const { COLLECTION_STATUS, BLOOD_UNIT_STATUS, QUALITY_STATUS, APPOINTMENT_STATUS, TRANSACTION_TYPES } = require('../constants');
 const auditService = require('./audit.service');
+const { getComponentStorageAndShelfLife } = require('../utils/clinicalCompatibility');
 
 const generateUnitCode = async (session) => {
   const count = await BloodUnit.countDocuments({}, { session });
@@ -13,13 +14,28 @@ const generateTxCode = async (session) => {
   return `TX-${new Date().getFullYear()}-${(count + 1).toString().padStart(8, '0')}`;
 };
 
-exports.completeCollection = async (donationId, data, staffId) => {
+exports.completeCollection = async (donationId, data, staffId, user = null) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
     const donation = await Donation.findById(donationId).session(session);
     if (!donation) throw Object.assign(new Error('Donation not found'), { statusCode: 404 });
+
+    if (user && user.role === 'STAFF') {
+      if (!user.branchId || (donation.branchId && donation.branchId.toString() !== user.branchId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned branch'), { statusCode: 403 });
+      }
+      if (!user.bloodBankId || (donation.bloodBankId && donation.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
+    if (user && user.role === 'BLOOD_BANK_ADMIN') {
+      if (!user.bloodBankId || (donation.bloodBankId && donation.bloodBankId.toString() !== user.bloodBankId.toString())) {
+        throw Object.assign(new Error('Access denied: Blood bank admin restricted to assigned blood bank'), { statusCode: 403 });
+      }
+    }
+
     if (donation.collectionStatus === COLLECTION_STATUS.COLLECTED || donation.collectionStatus === COLLECTION_STATUS.PARTIALLY_COLLECTED) {
       throw Object.assign(new Error('Donation collection already completed or terminated'), { statusCode: 400 }); // Idempotency check
     }
@@ -115,9 +131,11 @@ exports.completeCollection = async (donationId, data, staffId) => {
       await Appointment.findByIdAndUpdate(donation.appointmentId, { status: APPOINTMENT_STATUS.COMPLETED }, { session });
     }
 
-    // Determine expiry (e.g., 35 days for Whole Blood)
+    // Determine expiry according to clinical policy (21 days for CPD, 35 days for CPDA-1 Whole Blood)
+    const anticoagulant = data.anticoagulant || donation.anticoagulant || 'CPDA-1';
+    const wbPolicy = getComponentStorageAndShelfLife('WHOLE_BLOOD', { anticoagulant });
     const expiry = new Date(endTime);
-    expiry.setDate(expiry.getDate() + 35); // Simplified rule for Phase 5
+    expiry.setDate(expiry.getDate() + wbPolicy.shelfLifeDays);
 
     // Create Blood Unit
     const unitCode = await generateUnitCode(session);
@@ -133,6 +151,7 @@ exports.completeCollection = async (donationId, data, staffId) => {
       collectionTime: endTime,
       volume: data.collectionVolume,
       volumeUnit: data.collectionUnit || 'ml',
+      anticoagulant,
       expiryDate: expiry,
       status: BLOOD_UNIT_STATUS.QUARANTINED,
       qualityStatus: isPartialCollection ? QUALITY_STATUS.FAILED : QUALITY_STATUS.PENDING,
@@ -160,10 +179,12 @@ exports.completeCollection = async (donationId, data, staffId) => {
         donor.totalDonations = (donor.totalDonations || 0) + 1;
       }
       donor.lastDonationDate = endTime;
-      // Next eligible date calculation
+      // Next eligible date calculation under Indian DGHS / NBTC Guidelines:
+      // Male interval: 90 days (3 months). Female interval: 120 days (4 months).
       const settingsService = require('./settings.service');
-      // Global setting, so bloodBankId is null, defaulting to 56 days
-      const intervalDays = await settingsService.getSettingValue('WHOLE_BLOOD_INTERVAL_DAYS', null, 56);
+      const defaultInterval = donor.gender === 'FEMALE' ? 120 : 90;
+      const intervalSettingKey = donor.gender === 'FEMALE' ? 'FEMALE_WHOLE_BLOOD_INTERVAL_DAYS' : 'MALE_WHOLE_BLOOD_INTERVAL_DAYS';
+      const intervalDays = await settingsService.getSettingValue(intervalSettingKey, null, defaultInterval);
       
       const nextEligible = new Date(endTime);
       nextEligible.setDate(nextEligible.getDate() + intervalDays);
@@ -199,13 +220,31 @@ exports.completeCollection = async (donationId, data, staffId) => {
   }
 };
 
-exports.getDonations = async (filters = {}, page = 1, limit = 50) => {
+exports.getDonations = async (filters = {}, page = 1, limit = 50, user = null) => {
   const skip = (page - 1) * limit;
   const query = {};
   if (filters.collectionStatus) query.collectionStatus = filters.collectionStatus;
   if (filters.branchId) query.branchId = filters.branchId;
   if (filters.bloodBankId) query.bloodBankId = filters.bloodBankId;
   if (filters.donorId) query.donorId = filters.donorId;
+
+  if (user) {
+    if (user.role === 'STAFF') {
+      if (!user.branchId) {
+        throw Object.assign(new Error('Access denied: Staff restricted to assigned branch'), { statusCode: 403 });
+      }
+      query.branchId = user.branchId;
+      if (user.bloodBankId) query.bloodBankId = user.bloodBankId;
+    } else if (user.role === 'BLOOD_BANK_ADMIN') {
+      if (!user.bloodBankId) {
+        throw Object.assign(new Error('Access denied: Blood bank admin restricted to assigned blood bank'), { statusCode: 403 });
+      }
+      query.bloodBankId = user.bloodBankId;
+    } else if (user.role === 'DONOR') {
+      const donor = await Donor.findOne({ userId: user.sub || user._id });
+      query.donorId = donor ? donor._id : new mongoose.Types.ObjectId();
+    }
+  }
 
   const [items, total] = await Promise.all([
     Donation.find(query)
@@ -221,6 +260,15 @@ exports.getDonations = async (filters = {}, page = 1, limit = 50) => {
       .lean(),
     Donation.countDocuments(query)
   ]);
+
+  const isOperationallyAuthorized = Boolean(user && user.isOperationallyAuthorized);
+  if (user && user.role === 'SUPER_ADMIN' && !isOperationallyAuthorized) {
+    items.forEach(item => {
+      if (item.donorId?.userId?.email) {
+        item.donorId.userId.email = item.donorId.userId.email.replace(/(^.{2})(.*)(?=@)/, (_, a, b) => a + '*'.repeat(Math.max(b.length, 3)));
+      }
+    });
+  }
 
   return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
 };

@@ -5,7 +5,7 @@ const { successResponse, errorResponse } = require('../utils/response');
 
 exports.getAvailability = async (req, res, next) => {
   try {
-    const result = await service.getAvailability(req.query);
+    const result = await service.getAvailability(req.query, req.user);
     return successResponse(res, 200, 'Inventory Availability', result);
   } catch (error) {
     next(error);
@@ -16,7 +16,7 @@ exports.getInventoryList = async (req, res, next) => {
   try {
     const { page, limit, ...filters } = req.query;
     const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
-    const result = await service.getInventoryList(filters, page, safeLimit);
+    const result = await service.getInventoryList(filters, page, safeLimit, req.user);
     return successResponse(res, 200, 'Inventory List', result);
   } catch (error) {
     next(error);
@@ -36,9 +36,10 @@ exports.reserveComponent = async (req, res, next) => {
 
 exports.issueComponent = async (req, res, next) => {
   try {
-    const result = await issueService.issueBlood(req.body, req.user.sub);
+    const result = await issueService.issueBlood(req.body, req.user.sub, req.user);
     return successResponse(res, 201, 'Blood Issued successfully', result);
   } catch (error) {
+    if (error.statusCode) return errorResponse(res, error.statusCode, error.message);
     next(error);
   }
 };
@@ -46,9 +47,10 @@ exports.issueComponent = async (req, res, next) => {
 exports.releaseReservation = async (req, res, next) => {
   try {
     const { reason } = req.body || {};
-    const result = await reservationService.releaseReservation(req.params.reservationId, req.user.sub, reason);
+    const result = await reservationService.releaseReservation(req.params.reservationId, req.user.sub, reason, req.user);
     return successResponse(res, 200, 'Reservation Released', result);
   } catch (error) {
+    if (error.statusCode) return errorResponse(res, error.statusCode, error.message);
     next(error);
   }
 };

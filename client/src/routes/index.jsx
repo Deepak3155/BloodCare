@@ -19,7 +19,9 @@ import Achievements from '../pages/donor/Achievements';
 import Certificates from '../pages/donor/Certificates';
 import MonetaryDonations from '../pages/donor/MonetaryDonations';
 import Requests from '../pages/donor/Requests';
+import NotificationCenter from '../pages/donor/NotificationCenter';
 import FindDonors from '../pages/public/FindDonors';
+import NetworkMap from '../pages/public/NetworkMap';
 
 import StaffDashboard from '../pages/staff/StaffDashboard';
 import AppointmentList from '../pages/staff/appointments/AppointmentList';
@@ -43,11 +45,13 @@ import DonorList from '../pages/admin/donors/DonorList';
 import DonorDetails from '../pages/admin/donors/DonorDetails';
 import StaffList from '../pages/admin/staff/StaffList';
 import HospitalList from '../pages/admin/hospitals/HospitalList';
+import BloodBankList from '../pages/admin/bloodbanks/BloodBankList';
+import BranchList from '../pages/admin/branches/BranchList';
+import AdminBloodRequestList from '../pages/admin/requests/AdminBloodRequestList';
 
-// Placeholder Pages
+// Public Home
 import Home from '../pages/public/Home';
 const Unauthorized = () => <div className="p-8 text-red-500"><h1>403 - Unauthorized</h1></div>;
-const Placeholder = ({ title }) => <div className="p-8 bg-white shadow rounded-lg m-6"><h1 className="text-xl font-bold">{title}</h1></div>;
 
 const router = createBrowserRouter([
   {
@@ -56,6 +60,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'find-donors', element: <FindDonors /> },
+      { path: 'network-map', element: <NetworkMap /> },
       { path: 'unauthorized', element: <Unauthorized /> }
     ],
   },
@@ -77,15 +82,17 @@ const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <AdminDashboard /> },
-      { path: 'requests', element: <Placeholder title="Admin Blood Requests" /> },
+      { path: 'requests', element: <AdminBloodRequestList /> },
+      { path: 'blood-requests', element: <AdminBloodRequestList /> },
       { path: 'reports', element: <Reports /> },
       { path: 'settings', element: <SystemSettings /> },
-      { path: 'blood-banks', element: <Placeholder title="Blood Banks Management" /> },
-      { path: 'branches', element: <Placeholder title="Branches Management" /> },
+      { path: 'blood-banks', element: <BloodBankList /> },
+      { path: 'branches', element: <BranchList /> },
       { path: 'hospitals', element: <HospitalList /> },
       { path: 'staff', element: <StaffList /> },
       { path: 'donors', element: <DonorList /> },
       { path: 'donors/:id', element: <DonorDetails /> },
+      { path: 'inventory', element: <InventoryDashboard /> },
     ],
   },
   {
@@ -104,7 +111,7 @@ const router = createBrowserRouter([
       { path: 'achievements', element: <Achievements /> },
       { path: 'certificates', element: <Certificates /> },
       { path: 'fund-donation', element: <MonetaryDonations /> },
-      { path: 'notifications', element: <Placeholder title="Notifications center" /> },
+      { path: 'notifications', element: <NotificationCenter /> },
     ],
   },
   {

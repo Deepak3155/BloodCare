@@ -30,10 +30,10 @@ const setupData = async () => {
   const hashedPassword = await bcrypt.hash('Password123', salt);
   
   await User.create({
-    firstName: 'Admin', lastName: 'One', email: 'admin1@test.com', phone: '0000000001', passwordHash: hashedPassword, role: 'SUPER_ADMIN'
+    firstName: 'Admin', lastName: 'One', email: 'admin1@test.com', phone: '0000000001', passwordHash: hashedPassword, role: 'SUPER_ADMIN', status: 'ACTIVE'
   });
   await User.create({
-    firstName: 'Admin', lastName: 'Two', email: 'admin2@test.com', phone: '0000000002', passwordHash: hashedPassword, role: 'SUPER_ADMIN'
+    firstName: 'Admin', lastName: 'Two', email: 'admin2@test.com', phone: '0000000002', passwordHash: hashedPassword, role: 'SUPER_ADMIN', status: 'ACTIVE'
   });
 
   const admin1Res = await request(app).post('/api/v1/auth/login').send({ email: 'admin1@test.com', password: 'Password123' });
@@ -104,8 +104,21 @@ describe('Laboratory Workflow API', () => {
       .set('Authorization', `Bearer ${authTokens.admin1}`)
       .send({ verificationStatus: VERIFICATION_STATUS.VERIFIED });
     
-    expect(res.status).toBe(500);
-    expect(res.body.message).toContain('Verifier must be different');
+    // Assert intended specific rejection status code and error message
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Verifier must be different from the person who recorded the results');
+
+    // Confirm that no unauthorized release occurred in the database
+    const unitAfterAttempt = await BloodUnit.findById(unitId);
+    expect(unitAfterAttempt.status).toBe(BLOOD_UNIT_STATUS.TESTING);
+    expect(unitAfterAttempt.status).not.toBe(BLOOD_UNIT_STATUS.AVAILABLE);
+
+    const labResultAfterAttempt = await LabResult.findOne({ bloodUnitId: unitId });
+    expect(labResultAfterAttempt.verificationStatus).toBe(VERIFICATION_STATUS.PENDING);
+    expect(labResultAfterAttempt.verificationStatus).not.toBe(VERIFICATION_STATUS.VERIFIED);
+
+    const txCount = await InventoryTransaction.countDocuments({ bloodUnitId: unitId });
+    expect(txCount).toBe(0);
   });
 
   it('8. Authorized verification releases unit and creates transactions', async () => {

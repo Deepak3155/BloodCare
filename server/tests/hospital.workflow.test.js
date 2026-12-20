@@ -191,7 +191,8 @@ describe('Hospital Registration and Management Engine (Phase 10)', () => {
 
   it('12. Verification audit exists', async () => {
     await request(app).patch(`/api/v1/hospitals/${hospitalA._id}/verify`).set('Authorization', `Bearer ${adminToken}`).send({
-      status: VERIFICATION_STATUS.REJECTED
+      status: VERIFICATION_STATUS.REJECTED,
+      rejectionReason: 'Invalid medical board registration documentation'
     });
     const audit = await AuditLog.findOne({ entityId: hospitalA._id, action: 'HOSPITAL_VERIFIED' });
     expect(audit).not.toBeNull();
@@ -200,7 +201,8 @@ describe('Hospital Registration and Management Engine (Phase 10)', () => {
 
   it('13. Suspended/deactivated hospital cannot perform protected operations', async () => {
     await request(app).patch(`/api/v1/hospitals/${hospitalA._id}/verify`).set('Authorization', `Bearer ${adminToken}`).send({
-      status: VERIFICATION_STATUS.REJECTED
+      status: VERIFICATION_STATUS.REJECTED,
+      rejectionReason: 'Suspended for regulatory non-compliance'
     });
     
     // Wait, `protect` middleware usually checks `user.status`

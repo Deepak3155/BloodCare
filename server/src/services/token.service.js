@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { RefreshToken, Token } = require('../models');
+const { RefreshToken } = require('../models');
 
 exports.hashToken = (token) => {
   return crypto.createHash('sha256').update(token).digest('hex');

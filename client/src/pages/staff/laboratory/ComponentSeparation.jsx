@@ -6,7 +6,7 @@ import { Input } from '../../../components/ui/Input';
 import { toast } from '../../../components/ui/Toast';
 import { 
   FlaskConical, CheckCircle2, ArrowLeft, Droplet, 
-  Layers, Package, ShieldCheck, ArrowRight
+  Layers, Package, ShieldCheck
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 

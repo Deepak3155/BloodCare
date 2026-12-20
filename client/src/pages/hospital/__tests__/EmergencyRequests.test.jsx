@@ -42,11 +42,11 @@ const mockEmergencies = {
           alertStatus: 'IN_PROGRESS',
           emergencyType: 'Trauma / Massive Hemorrhage',
           hospitalLocation: 'Trauma Bay 1',
-          doctorName: 'Dr. Sarah Connor',
+          doctorName: 'Dr. Arjun Singh',
           patientId: {
             _id: 'pat_1',
-            firstName: 'John',
-            lastName: 'Doe',
+            firstName: 'Amit',
+            lastName: 'Patel',
             patientCode: 'PAT-2026-001'
           },
           bloodRequestId: {
@@ -68,8 +68,8 @@ const mockPatients = {
         {
           _id: 'pat_1',
           patientCode: 'PAT-2026-001',
-          firstName: 'John',
-          lastName: 'Doe',
+          firstName: 'Amit',
+          lastName: 'Patel',
           bloodGroup: 'O_POSITIVE',
           rhFactor: 'POSITIVE',
           ward: 'ICU'
@@ -97,7 +97,7 @@ describe('EmergencyRequests Component', () => {
     await waitFor(() => {
       expect(screen.getByText('Emergency Requests')).toBeInTheDocument();
       expect(screen.getByText('EMR-2026-001')).toBeInTheDocument();
-      expect(screen.getByText('John Doe')).toBeInTheDocument();
+      expect(screen.getByText('Amit Patel')).toBeInTheDocument();
       expect(screen.getAllByText('3 u').length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText('CRITICAL').length).toBeGreaterThanOrEqual(1);
     });
