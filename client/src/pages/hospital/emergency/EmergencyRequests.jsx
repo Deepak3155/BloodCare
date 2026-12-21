@@ -12,7 +12,9 @@ import {
   FileText, 
   AlertTriangle,
   ArrowUpRight,
-  ShieldAlert
+  ShieldAlert,
+  Bell,
+  MapPin
 } from 'lucide-react';
 import { 
   getEmergencyRequests, 
@@ -20,7 +22,12 @@ import {
   escalateEmergencyRequest, 
   updateEmergencyRequestStatus 
 } from '../../../features/emergencyRequests/services/emergencyRequestApi';
+import { searchDonors } from '../../../features/donor/services/donorApi';
 import { getPatients } from '../../../features/patient/services/patientApi';
+import api from '../../../services/api';
+import { mlService } from '../../../services/ml.service';
+import DonorMatchBadge from '../../../components/DonorMatchBadge';
+import MlInsightsCard from '../../../components/MlInsightsCard';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
@@ -40,6 +47,17 @@ const BLOOD_GROUP_MAP = {
   AB_NEGATIVE: 'AB-'
 };
 
+const COMPATIBLE_DONORS = {
+  'O-': ['O-'],
+  'O+': ['O-', 'O+'],
+  'A-': ['O-', 'A-'],
+  'A+': ['O-', 'O+', 'A-', 'A+'],
+  'B-': ['O-', 'B-'],
+  'B+': ['O-', 'O+', 'B-', 'B+'],
+  'AB-': ['O-', 'A-', 'B-', 'AB-'],
+  'AB+': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
+};
+
 const COMPONENT_LABELS = {
   PRBC: 'Packed Red Blood Cells (PRBC)',
   WHOLE_BLOOD: 'Whole Blood',
@@ -47,6 +65,15 @@ const COMPONENT_LABELS = {
   PLASMA: 'Fresh Frozen Plasma (FFP)',
   CRYOPRECIPITATE: 'Cryoprecipitate',
   OTHER: 'Other Component'
+};
+
+const ML_COMPONENT_MAP = {
+  PRBC: 'PRBC',
+  WHOLE_BLOOD: 'Whole Blood',
+  PLATELETS: 'Platelets',
+  PLASMA: 'FFP',
+  CRYOPRECIPITATE: 'PRBC',
+  OTHER: 'PRBC',
 };
 
 const EMERGENCY_TYPES = [
@@ -59,6 +86,17 @@ const EMERGENCY_TYPES = [
   'Pediatric / Neonatal Emergency',
   'Other Critical Indication'
 ];
+
+const monthsSince = (dateValue, totalDonations) => {
+  if (dateValue) {
+    const months =
+      (Date.now() - new Date(dateValue).getTime()) / (1000 * 60 * 60 * 24 * 30.4375);
+    if (Number.isFinite(months) && months >= 0) {
+      return Number(months.toFixed(1));
+    }
+  }
+  return totalDonations > 0 ? 4.0 : 12.0;
+};
 
 export const EmergencyRequests = () => {
   const [requests, setRequests] = useState([]);
@@ -78,6 +116,12 @@ export const EmergencyRequests = () => {
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [actionInProgress, setActionInProgress] = useState(false);
+
+  // Matched donors & session-level alert queue state inside Dossier modal
+  const [matchedDonors, setMatchedDonors] = useState([]);
+  const [matchingLoading, setMatchingLoading] = useState(false);
+  const [matchingFallback, setMatchingFallback] = useState(false);
+  const [notifiedByRequest, setNotifiedByRequest] = useState({});
 
   const initialFormState = {
     patientId: '',
@@ -140,6 +184,159 @@ export const EmergencyRequests = () => {
     loadRequests();
     loadPatients();
   }, [loadRequests, loadPatients]);
+
+  // Fetch and ML-rank compatible available donors when Emergency Dossier opens
+  useEffect(() => {
+    let active = true;
+
+    async function loadMatchedDonors() {
+      if (!isDetailOpen || !selectedRequest) {
+        setMatchedDonors([]);
+        setMatchingFallback(false);
+        return;
+      }
+
+      setMatchingLoading(true);
+      try {
+        const recipientBg =
+          BLOOD_GROUP_MAP[selectedRequest.bloodGroup] ||
+          selectedRequest.bloodGroup?.replace('_POSITIVE', '+')?.replace('_NEGATIVE', '-') ||
+          'O+';
+        const compatibleGroups = COMPATIBLE_DONORS[recipientBg] || [recipientBg];
+
+        const searchRes = await searchDonors({
+          availabilityStatus: 'AVAILABLE',
+          limit: 20,
+        });
+        const items = searchRes?.data?.data?.items || [];
+
+        const compatibleCandidates = items.filter((d) => {
+          const donorBg =
+            BLOOD_GROUP_MAP[d.bloodGroup] ||
+            d.bloodGroup?.replace('_POSITIVE', '+')?.replace('_NEGATIVE', '-') ||
+            'O+';
+          return compatibleGroups.includes(donorBg);
+        });
+
+        if (!compatibleCandidates.length) {
+          if (!active) return;
+          setMatchedDonors([]);
+          setMatchingFallback(false);
+          return;
+        }
+
+        const payloadDonors = compatibleCandidates.map((donor) => {
+          const donorBg =
+            BLOOD_GROUP_MAP[donor.bloodGroup] ||
+            donor.bloodGroup?.replace('_POSITIVE', '+')?.replace('_NEGATIVE', '-') ||
+            'O+';
+          const totalDonations = Number(donor.totalDonations || 0);
+          return {
+            donor_id: String(donor.id || donor._id),
+            donor_blood_group: donorBg,
+            recipient_blood_group: recipientBg,
+            donor_age_years: Number(donor.age || 28),
+            hemoglobin_g_dl: Number(donor.hemoglobin || 14.0),
+            recency_months: monthsSince(donor.lastDonationDate, totalDonations),
+            frequency_total_donations: totalDonations,
+            distance_km:
+              typeof donor.approximateDistanceKm === 'number'
+                ? Number(donor.approximateDistanceKm)
+                : 5.0,
+            eligible_by_sample_rule: donor.availabilityStatus === 'AVAILABLE' ? 1 : 0,
+            blood_group_compatible: 1,
+          };
+        });
+
+        const maxDist = payloadDonors.reduce((m, d) => Math.max(m, d.distance_km || 0), 25);
+        const rankRes = await mlService.rankDonors(api, {
+          recipient_blood_group: recipientBg,
+          max_radius_km: Math.max(50, Math.ceil(maxDist) + 10),
+          top_k: Math.min(payloadDonors.length, 6),
+          donors: payloadDonors,
+        });
+
+        if (!active) return;
+
+        const rankedList =
+          rankRes?.data?.ranked_donors ||
+          rankRes?.data?.donors ||
+          rankRes?.data?.items ||
+          (Array.isArray(rankRes?.data) ? rankRes.data : []);
+
+        const scoreMap = new Map();
+        rankedList.forEach((item, idx) => {
+          const id = String(item.donor_id ?? item.id ?? item._id ?? '');
+          if (!id) return;
+          scoreMap.set(id, {
+            rank: idx + 1,
+            availabilityProbability:
+              typeof item.availability_probability === 'number'
+                ? item.availability_probability
+                : null,
+            combinedScore:
+              typeof item.combined_score === 'number' ? item.combined_score : null,
+          });
+        });
+
+        const merged = compatibleCandidates
+          .map((donor) => {
+            const id = String(donor.id || donor._id);
+            const score = scoreMap.get(id);
+            return {
+              ...donor,
+              _id: id,
+              bloodGroupLabel:
+                BLOOD_GROUP_MAP[donor.bloodGroup] ||
+                donor.bloodGroup?.replace('_POSITIVE', '+')?.replace('_NEGATIVE', '-') ||
+                'O+',
+              mlScore: score || null,
+            };
+          })
+          .sort((a, b) => {
+            const sA = a.mlScore?.combinedScore ?? a.mlScore?.availabilityProbability ?? -1;
+            const sB = b.mlScore?.combinedScore ?? b.mlScore?.availabilityProbability ?? -1;
+            return sB - sA;
+          })
+          .slice(0, 6);
+
+        setMatchedDonors(merged);
+        setMatchingFallback(Boolean(rankRes?.fallback));
+      } catch (err) {
+        console.error('Failed to rank matched emergency donors', err);
+        if (!active) return;
+        setMatchedDonors([]);
+        setMatchingFallback(true);
+      } finally {
+        if (active) setMatchingLoading(false);
+      }
+    }
+
+    loadMatchedDonors();
+    return () => {
+      active = false;
+    };
+  }, [isDetailOpen, selectedRequest]);
+
+  const handleQueueDonorAlert = (requestId, donorId, donorName) => {
+    setNotifiedByRequest((prev) => {
+      const current = prev[requestId] || [];
+      if (current.includes(donorId)) return prev;
+      return { ...prev, [requestId]: [...current, donorId] };
+    });
+    toast.info(`Queued coordinator dispatch note for ${donorName || 'donor'} (no external SMS/email gateway configured).`);
+  };
+
+  const handleQueueTopMatches = (requestId) => {
+    const topIds = matchedDonors.slice(0, 3).map((d) => d._id);
+    if (!topIds.length) return;
+    setNotifiedByRequest((prev) => {
+      const existing = new Set(prev[requestId] || []);
+      topIds.forEach((id) => existing.add(id));
+      return { ...prev, [requestId]: Array.from(existing) };
+    });
+    toast.info(`Queued top ${topIds.length} matched donors in session dispatch log.`);
+  };
 
   // Handle patient change in form
   const handlePatientSelect = (e) => {
@@ -285,6 +482,42 @@ export const EmergencyRequests = () => {
     };
   }, [requests]);
 
+  // Real-time ML shortage forecast context synced to highest-priority active STAT request
+  const priorityRequest = useMemo(() => {
+    return (
+      requests.find((r) => ['OPEN', 'MATCHING'].includes(r.status) && r.severity === 'CRITICAL') ||
+      requests.find((r) => ['OPEN', 'MATCHING'].includes(r.status)) ||
+      requests[0] ||
+      null
+    );
+  }, [requests]);
+
+  const priorityBg = priorityRequest?.bloodGroup;
+  const priorityComp = priorityRequest?.componentType;
+
+  const pageMlContext = useMemo(() => {
+    const now = new Date();
+    return {
+      blood_group: BLOOD_GROUP_MAP[priorityBg] || 'O+',
+      blood_component: ML_COMPONENT_MAP[priorityComp] || 'PRBC',
+      month: now.toLocaleString('en-US', { month: 'long' }),
+      dayofweek: (now.getDay() + 6) % 7,
+    };
+  }, [priorityBg, priorityComp]);
+
+  const selectedBg = selectedRequest?.bloodGroup;
+  const selectedComp = selectedRequest?.componentType;
+
+  const selectedMlContext = useMemo(() => {
+    const now = new Date();
+    return {
+      blood_group: BLOOD_GROUP_MAP[selectedBg] || 'O+',
+      blood_component: ML_COMPONENT_MAP[selectedComp] || 'PRBC',
+      month: now.toLocaleString('en-US', { month: 'long' }),
+      dayofweek: (now.getDay() + 6) % 7,
+    };
+  }, [selectedBg, selectedComp]);
+
   const renderStatusBadge = (status) => {
     switch (status) {
       case 'OPEN':
@@ -342,6 +575,10 @@ export const EmergencyRequests = () => {
       </span>
     );
   };
+
+  const queuedIdsForSelected = selectedRequest
+    ? notifiedByRequest[selectedRequest._id] || []
+    : [];
 
   return (
     <div className="space-y-6">
@@ -655,6 +892,20 @@ export const EmergencyRequests = () => {
         )}
       </div>
 
+      {/* Additive Real-Time ML Emergency Supply Forecast */}
+      <div data-testid="emergency-ml-insights">
+        <MlInsightsCard
+          apiClient={api}
+          title={
+            priorityRequest
+              ? `Regional Shortage Forecast (${priorityRequest.emergencyCode})`
+              : 'Regional Emergency Supply Forecast'
+          }
+          showModelTelemetry={false}
+          context={pageMlContext}
+        />
+      </div>
+
       {/* Modal: Create STAT Emergency Request */}
       <Modal
         isOpen={isCreateOpen}
@@ -877,8 +1128,8 @@ export const EmergencyRequests = () => {
             setSelectedRequest(null);
           }}
           title={`Emergency Dossier — ${selectedRequest.emergencyCode}`}
-          description="Verified clinical requisition and dispatch timeline."
-          className="max-w-lg"
+          description="Verified clinical requisition, ML-ranked donor matches, and dispatch timeline."
+          className="max-w-2xl"
         >
           <div className="space-y-4 pt-1 text-xs">
             {/* Status & Severity Row */}
@@ -943,6 +1194,105 @@ export const EmergencyRequests = () => {
                 )}
               </div>
             )}
+
+            {/* Matched Eligible Donors & Dispatch Queue */}
+            <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-extrabold text-[#142B4A]">
+                    Matched Compatible Donors (ML Ranked)
+                  </h4>
+                  <p className="text-[11px] text-[#64748B]">
+                    Eligible for {BLOOD_GROUP_MAP[selectedRequest.bloodGroup] || 'recipient'} transfusion • Session queue only (no SMS/email gateway wired)
+                  </p>
+                </div>
+                {matchedDonors.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleQueueTopMatches(selectedRequest._id)}
+                    className="text-[11px] h-7 px-2.5 gap-1 border-teal-200 text-[#0D9488] hover:bg-teal-50"
+                  >
+                    <Bell className="w-3 h-3" /> Queue Top {Math.min(matchedDonors.length, 3)}
+                  </Button>
+                )}
+              </div>
+
+              {matchingLoading ? (
+                <div className="py-4 text-center text-[11px] text-[#64748B]">
+                  Ranking compatible available donors...
+                </div>
+              ) : matchedDonors.length === 0 ? (
+                <div className="p-3 rounded-lg bg-slate-50 text-[11px] text-[#64748B]">
+                  No compatible available donors returned for this request. Use Escalate Alert to notify regional coordinators.
+                </div>
+              ) : (
+                <div className="divide-y divide-[#E2E8F0] max-h-52 overflow-y-auto">
+                  {matchedDonors.map((donor) => {
+                    const isQueued = queuedIdsForSelected.includes(donor._id);
+                    return (
+                      <div
+                        key={donor._id}
+                        className="py-2.5 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-[#142B4A] truncate">
+                              {donor.displayName || 'Voluntary Donor'}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]">
+                              {donor.bloodGroupLabel}
+                            </span>
+                            {donor.mlScore && (
+                              <DonorMatchBadge
+                                availabilityProbability={donor.mlScore.availabilityProbability}
+                                combinedScore={donor.mlScore.combinedScore}
+                                fallback={matchingFallback}
+                              />
+                            )}
+                          </div>
+                          <div className="text-[11px] text-[#64748B] flex items-center gap-2 mt-0.5">
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="w-3 h-3 text-[#0D9488]" />
+                              {donor.city || 'Location on file'}
+                            </span>
+                            <span>• {donor.totalDonations || 0} donations</span>
+                          </div>
+                        </div>
+
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={isQueued ? 'outline' : 'primary'}
+                          disabled={isQueued}
+                          onClick={() =>
+                            handleQueueDonorAlert(
+                              selectedRequest._id,
+                              donor._id,
+                              donor.displayName
+                            )
+                          }
+                          className="text-[11px] h-7 px-2.5 shrink-0"
+                        >
+                          {isQueued ? 'Queued' : 'Queue Alert'}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Additive Per-Request ML Shortage Check */}
+            <div data-testid="emergency-detail-ml-insights">
+              <MlInsightsCard
+                apiClient={api}
+                title="Live Supply Check for This STAT Request"
+                showModelTelemetry={false}
+                context={selectedMlContext}
+              />
+            </div>
 
             {/* Verified Timestamp */}
             <div className="text-[11px] text-[#64748B] flex items-center justify-between pt-1">

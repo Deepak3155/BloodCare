@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Building2, 
@@ -24,6 +24,8 @@ import { getDashboardSummary } from '../../features/reporting/services/reporting
 import { getBloodBanks } from '../../features/bloodBanks/services/bloodBankApi';
 import { toast } from '../../components/ui/Toast';
 import useAuthStore from '../../store/authStore';
+import api from '../../services/api';
+import MlInsightsCard from '../../components/MlInsightsCard';
 
 const AdminDashboard = () => {
   const { user } = useAuthStore();
@@ -169,6 +171,20 @@ const AdminDashboard = () => {
 
   const hospitalsList = stats?.hospitalsOverview || [];
   const recentLogs = stats?.recentActivity || [];
+
+  // Derive Control Tower ML context from active network facilities & current calendar window
+  const primaryHospitalCode = hospitalsList[0]?.hospitalCode || bloodBanks[0]?.registrationNumber;
+  const primaryArea = hospitalsList[0]?.city || bloodBanks[0]?.city;
+
+  const mlContext = useMemo(() => {
+    const now = new Date();
+    return {
+      ...(primaryHospitalCode ? { hospital_id: primaryHospitalCode } : {}),
+      ...(primaryArea ? { area: primaryArea } : {}),
+      month: now.toLocaleString('en-US', { month: 'long' }),
+      dayofweek: (now.getDay() + 6) % 7,
+    };
+  }, [primaryHospitalCode, primaryArea]);
 
   return (
     <div className="space-y-6 pb-12 font-sans">
@@ -830,6 +846,16 @@ const AdminDashboard = () => {
             <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition-all" />
           </Link>
         </div>
+      </div>
+
+      {/* 7. SECTION G: Additive ML Control Tower & Model Telemetry */}
+      <div data-testid="admin-ml-insights">
+        <MlInsightsCard
+          apiClient={api}
+          title="ML Operations Control Tower & Model Telemetry"
+          showModelTelemetry={true}
+          context={mlContext}
+        />
       </div>
     </div>
   );

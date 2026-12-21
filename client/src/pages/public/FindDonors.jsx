@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { searchDonors } from '../../features/donor/services/donorApi';
+import api from '../../services/api';
+import { mlService } from '../../services/ml.service';
+import useAuthStore from '../../store/authStore';
+import DonorMatchBadge from '../../components/DonorMatchBadge';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
@@ -25,7 +29,8 @@ import {
   Navigation,
   Loader2,
   Check,
-  AlertCircle
+  AlertCircle,
+  Sparkles
 } from 'lucide-react';
 import { detectCurrentLocation } from '../../services/locationService';
 
@@ -71,8 +76,34 @@ const FORMAT_BLOOD_GROUP = {
   'AB_NEGATIVE': 'AB-',
 };
 
+const COMPATIBLE_DONORS = {
+  'O-': ['O-'],
+  'O+': ['O-', 'O+'],
+  'A-': ['O-', 'A-'],
+  'A+': ['O-', 'O+', 'A-', 'A+'],
+  'B-': ['O-', 'B-'],
+  'B+': ['O-', 'O+', 'B-', 'B+'],
+  'AB-': ['O-', 'A-', 'B-', 'AB-'],
+  'AB+': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
+};
+
+const monthsSince = (dateValue, totalDonations) => {
+  if (dateValue) {
+    const months =
+      (Date.now() - new Date(dateValue).getTime()) / (1000 * 60 * 60 * 24 * 30.4375);
+    if (Number.isFinite(months) && months >= 0) {
+      return Number(months.toFixed(1));
+    }
+  }
+  return totalDonations > 0 ? 4.0 : 12.0;
+};
+
 const FindDonors = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const auth = useAuthStore();
+  const isAuthenticated = Boolean(
+    auth?.accessToken || auth?.token || auth?.isAuthenticated || auth?.user
+  );
 
   // Parse initial query params safely
   const initialParams = useMemo(() => {
@@ -102,6 +133,14 @@ const FindDonors = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [modalDonor, setModalDonor] = useState(null);
+
+  // ML Ranking State (authenticated sessions only)
+  const [mlRanking, setMlRanking] = useState({
+    loading: false,
+    fallback: false,
+    scoresById: {},
+  });
+  const [sortByMl, setSortByMl] = useState(false);
 
   // Active request ref to prevent race conditions from overlapping updates
   const activeRequestRef = useRef(0);
@@ -162,6 +201,123 @@ const FindDonors = () => {
     setPage(1);
     executeSearch({ bloodGroup: bg, city: ct, page: 1 });
   }, [initialParams, executeSearch]);
+
+  // Formatted blood group code helper
+  const getDisplayGroup = useCallback((groupCode) => {
+    return FORMAT_BLOOD_GROUP[groupCode] || groupCode?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') || '—';
+  }, []);
+
+  // Rank visible donors via ML proxy when user is authenticated
+  useEffect(() => {
+    let active = true;
+
+    async function rankResults() {
+      if (!isAuthenticated || !results.length) {
+        setMlRanking({ loading: false, fallback: false, scoresById: {} });
+        return;
+      }
+
+      setMlRanking((prev) => ({ ...prev, loading: true }));
+      try {
+        const selectedRecipientBg = bloodGroup ? getDisplayGroup(bloodGroup) : null;
+        const candidates = results.map((donor) => {
+          const donorBg = donor.bloodGroup ? getDisplayGroup(donor.bloodGroup) : 'O+';
+          const recipientBg = selectedRecipientBg || donorBg;
+          const totalDonations = Number(donor.totalDonations || 0);
+          const isCompatible = selectedRecipientBg
+            ? (COMPATIBLE_DONORS[recipientBg] || [recipientBg]).includes(donorBg)
+            : true;
+
+          return {
+            donor_id: String(donor.id || donor._id),
+            donor_blood_group: donorBg,
+            recipient_blood_group: recipientBg,
+            donor_age_years: Number(donor.age || 28),
+            hemoglobin_g_dl: Number(donor.hemoglobin || 14.0),
+            recency_months: monthsSince(donor.lastDonationDate, totalDonations),
+            frequency_total_donations: totalDonations,
+            distance_km:
+              typeof donor.approximateDistanceKm === 'number'
+                ? Number(donor.approximateDistanceKm)
+                : 5.0,
+            eligible_by_sample_rule: donor.availabilityStatus === 'AVAILABLE' ? 1 : 0,
+            blood_group_compatible: isCompatible ? 1 : 0,
+          };
+        });
+
+        const maxDist = candidates.reduce((m, c) => Math.max(m, c.distance_km || 0), 25);
+
+        const res = await mlService.rankDonors(api, {
+          max_radius_km: Math.max(50, Math.ceil(maxDist) + 10),
+          top_k: candidates.length,
+          donors: candidates,
+        });
+
+        if (!active) return;
+
+        const rankedList =
+          res?.data?.ranked_donors ||
+          res?.data?.donors ||
+          res?.data?.items ||
+          (Array.isArray(res?.data) ? res.data : []);
+
+        const scoresById = {};
+        rankedList.forEach((item) => {
+          const id = String(item.donor_id ?? item.id ?? item._id ?? '');
+          if (!id) return;
+          scoresById[id] = {
+            availabilityProbability:
+              typeof item.availability_probability === 'number'
+                ? item.availability_probability
+                : typeof item.availabilityProbability === 'number'
+                  ? item.availabilityProbability
+                  : typeof item.probability === 'number'
+                    ? item.probability
+                    : null,
+            combinedScore:
+              typeof item.combined_score === 'number'
+                ? item.combined_score
+                : typeof item.combinedScore === 'number'
+                  ? item.combinedScore
+                  : typeof item.score === 'number'
+                    ? item.score
+                    : null,
+          };
+        });
+
+        setMlRanking({
+          loading: false,
+          fallback: Boolean(res?.fallback),
+          scoresById,
+        });
+      } catch {
+        if (!active) return;
+        setMlRanking({ loading: false, fallback: true, scoresById: {} });
+      }
+    }
+
+    rankResults();
+    return () => {
+      active = false;
+    };
+  }, [results, bloodGroup, isAuthenticated, getDisplayGroup]);
+
+  const displayedResults = useMemo(() => {
+    if (!sortByMl || !isAuthenticated) return results;
+    return [...results].sort((a, b) => {
+      const scoreA =
+        mlRanking.scoresById[String(a.id || a._id)]?.combinedScore ??
+        mlRanking.scoresById[String(a.id || a._id)]?.availabilityProbability ??
+        -1;
+      const scoreB =
+        mlRanking.scoresById[String(b.id || b._id)]?.combinedScore ??
+        mlRanking.scoresById[String(b.id || b._id)]?.availabilityProbability ??
+        -1;
+      return scoreB - scoreA;
+    });
+  }, [results, sortByMl, isAuthenticated, mlRanking.scoresById]);
+
+  const hasMlScores = Object.keys(mlRanking.scoresById).length > 0;
 
   // Handle Blood Group Selection (resets to page 1)
   const handleBloodGroupSelect = (groupValue) => {
@@ -277,6 +433,7 @@ const FindDonors = () => {
     setAvailabilityFilter('ALL');
     setDetectedCoords(null);
     setSortByDistance(false);
+    setSortByMl(false);
     setLocationError(null);
     setPage(1);
     setSearchParams(new URLSearchParams());
@@ -301,11 +458,6 @@ const FindDonors = () => {
       availabilityFilter: 'ALL', 
       page: 1 
     });
-  };
-
-  // Formatted blood group code helper
-  const getDisplayGroup = (groupCode) => {
-    return FORMAT_BLOOD_GROUP[groupCode] || groupCode?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') || '—';
   };
 
   const hasAvailabilityFilters = emergencyOnly || availabilityFilter !== 'ALL';
@@ -617,7 +769,7 @@ const FindDonors = () => {
           )}
         </div>
 
-        {/* Results Header with Server-Side Count */}
+        {/* Results Header with Server-Side Count & Optional ML Match Toggle */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="text-sm font-bold text-[#172B4D]">
             {loading ? (
@@ -634,11 +786,27 @@ const FindDonors = () => {
               </span>
             )}
           </div>
-          {!loading && pagination.total > 0 && (
-            <span className="text-xs text-[#64748B] font-medium">
-              Showing {((pagination.page - 1) * pagination.limit) + 1}–{Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total}
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            {isAuthenticated && hasMlScores && !loading && (
+              <button
+                type="button"
+                onClick={() => setSortByMl((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                  sortByMl
+                    ? 'bg-[#0D9488] text-white border-[#0D9488]'
+                    : 'bg-white text-[#142B4A] border-[#E2E8F0] hover:bg-slate-50'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{sortByMl ? 'AI Match Ranked' : 'Rank by AI Match'}</span>
+              </button>
+            )}
+            {!loading && pagination.total > 0 && (
+              <span className="text-xs text-[#64748B] font-medium">
+                Showing {((pagination.page - 1) * pagination.limit) + 1}–{Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Results Grid / Loading / Error / Empty States */}
@@ -700,14 +868,15 @@ const FindDonors = () => {
         ) : (
           <div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {results.map((donor) => {
+              {displayedResults.map((donor) => {
                 const displayGroup = getDisplayGroup(donor.bloodGroup);
                 const isRhNegative = donor.bloodGroup?.includes('NEGATIVE');
                 const initial = donor.displayName?.charAt(0)?.toUpperCase() || 'D';
+                const mlScore = mlRanking.scoresById[String(donor.id || donor._id)];
 
                 return (
                   <div
-                    key={donor.id}
+                    key={donor.id || donor._id}
                     className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs hover:shadow-md hover:border-slate-300 transition-all p-5 flex flex-col justify-between relative overflow-hidden"
                   >
                     {/* Top Color Accent Line */}
@@ -784,6 +953,15 @@ const FindDonors = () => {
                           <Badge variant="teal" className="text-[10px] py-0.5">
                             Lab Verified
                           </Badge>
+                        )}
+
+                        {/* Additive ML Match Badge (logged-in sessions) */}
+                        {isAuthenticated && mlScore && (
+                          <DonorMatchBadge
+                            availabilityProbability={mlScore.availabilityProbability}
+                            combinedScore={mlScore.combinedScore}
+                            fallback={mlRanking.fallback}
+                          />
                         )}
                       </div>
                     </div>

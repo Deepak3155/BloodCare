@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const routes = require('./routes');
+const mlRoutes = require('./routes/ml.routes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -49,6 +50,7 @@ if (process.env.NODE_ENV === 'development') {
 
 // Routes
 app.use('/api/v1', routes);
+app.use('/api/v1/ml', mlRoutes);
 
 // Handle undefined routes
 app.use((req, res, next) => {
@@ -59,5 +61,4 @@ app.use((req, res, next) => {
 
 // Global Error Handler
 app.use(errorHandler);
-
 module.exports = app;

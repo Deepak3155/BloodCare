@@ -2,6 +2,8 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import * as donorApi from '../../features/donor/services/donorApi';
 import useAuthStore from '../../store/authStore';
+import defaultApiClient from '../../services/api';
+import MlInsightsCard from '../../components/MlInsightsCard';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
@@ -181,6 +183,11 @@ const Dashboard = () => {
     const last = user?.lastName?.charAt(0)?.toUpperCase() || '';
     return `${first}${last}`;
   }, [user]);
+
+  const mlApiClient = useMemo(
+    () => donorApi?.apiClient || donorApi?.api || donorApi?.default || defaultApiClient,
+    []
+  );
 
   if (loading) {
     return (
@@ -790,6 +797,11 @@ const Dashboard = () => {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* SECTION 4: Additive ML Insights Card (Legacy sections untouched) */}
+      <div data-testid="ml-insights-card">
+        <MlInsightsCard apiClient={mlApiClient} />
       </div>
     </div>
   );

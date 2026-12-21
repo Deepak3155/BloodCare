@@ -4,6 +4,8 @@ import useAuthStore from '../../store/authStore';
 import { getMyHospital } from '../../features/hospital/services/hospitalApi';
 import { getMyBloodRequests } from '../../features/bloodRequests/services/bloodRequestApi';
 import { getInventoryAvailability } from '../../features/inventory/services/inventoryApi';
+import api from '../../services/api';
+import MlInsightsCard from '../../components/MlInsightsCard';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
@@ -43,6 +45,16 @@ const COMPONENT_LABEL_MAP = {
   'FFP': 'Fresh Frozen Plasma',
   'CRYOPRECIPITATE': 'Cryoprecipitate',
   'PLASMA': 'Plasma'
+};
+
+const ML_COMPONENT_MAP = {
+  'WHOLE_BLOOD': 'Whole Blood',
+  'PRBC': 'PRBC',
+  'RED_BLOOD_CELLS': 'PRBC',
+  'PLATELETS': 'Platelets',
+  'FFP': 'FFP',
+  'PLASMA': 'FFP',
+  'CRYOPRECIPITATE': 'PRBC'
 };
 
 const HospitalDashboard = () => {
@@ -179,6 +191,74 @@ const HospitalDashboard = () => {
         };
       });
   }, [requests]);
+
+  // Derive real-time ML demand & shortage context from hospital profile, top active request, and live central bank stock
+  const focusRequest = useMemo(() => {
+    return (
+      metrics.activeEmergencyRequests[0] ||
+      requests.find(r => !['FULFILLED', 'CANCELLED', 'REJECTED'].includes(r.status)) ||
+      requests[0] ||
+      null
+    );
+  }, [metrics.activeEmergencyRequests, requests]);
+
+  const mlContext = useMemo(() => {
+    const targetGroupKey = focusRequest?.bloodGroup || 'O_POSITIVE';
+    const targetCompKey = focusRequest?.componentType || 'PRBC';
+    const bloodGroupLabel =
+      BLOOD_GROUP_MAP[targetGroupKey] ||
+      targetGroupKey?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') ||
+      'O+';
+
+    const matchesGroup = (entry) => {
+      const bg = entry?._id?.bloodGroup;
+      const rh = entry?._id?.rhFactor;
+      return bg === targetGroupKey || `${bg}_${rh}` === targetGroupKey;
+    };
+
+    const hasInventoryData = Boolean(
+      inventory?.statusBreakdown ||
+      (inventory?.units && inventory.units.length > 0) ||
+      (inventory?.components && inventory.components.length > 0)
+    );
+
+    let liveAvailableUnits;
+    if (hasInventoryData) {
+      if (targetCompKey === 'WHOLE_BLOOD') {
+        liveAvailableUnits = (inventory.units || [])
+          .filter(matchesGroup)
+          .reduce((acc, u) => acc + (u.count || 0), 0);
+      } else {
+        const compCount = (inventory.components || [])
+          .filter((c) => {
+            if (!matchesGroup(c)) return false;
+            const cType = c._id?.componentType;
+            if (targetCompKey === 'PRBC') return cType === 'PRBC' || cType === 'RED_BLOOD_CELLS';
+            if (targetCompKey === 'FFP' || targetCompKey === 'PLASMA') return cType === 'FFP' || cType === 'PLASMA';
+            return cType === targetCompKey;
+          })
+          .reduce((acc, c) => acc + (c.count || 0), 0);
+
+        const fallbackWholeBlood = (inventory.units || [])
+          .filter(matchesGroup)
+          .reduce((acc, u) => acc + (u.count || 0), 0);
+
+        liveAvailableUnits = compCount > 0 ? compCount : fallbackWholeBlood;
+      }
+    }
+
+    const now = new Date();
+    return {
+      ...(hospital?.hospitalCode ? { hospital_id: hospital.hospitalCode } : {}),
+      ...(hospital?.city ? { area: hospital.city } : {}),
+      blood_group: bloodGroupLabel,
+      blood_component: ML_COMPONENT_MAP[targetCompKey] || 'PRBC',
+      ...(liveAvailableUnits !== undefined ? { available_units: liveAvailableUnits } : {}),
+      ...(inventory?.statusBreakdown?.EXPIRED !== undefined ? { expiry_units: inventory.statusBreakdown.EXPIRED } : {}),
+      month: now.toLocaleString('en-US', { month: 'long' }),
+      dayofweek: (now.getDay() + 6) % 7,
+    };
+  }, [focusRequest, hospital?.hospitalCode, hospital?.city, inventory]);
 
   // Status badge styling helper
   const renderStatusBadge = (status) => {
@@ -880,6 +960,16 @@ const HospitalDashboard = () => {
 
         </div>
 
+      </div>
+
+      {/* 5. Additive Real-Time ML Hospital Supply & Demand Forecast */}
+      <div data-testid="hospital-ml-insights">
+        <MlInsightsCard
+          apiClient={api}
+          title="Regional Supply & Demand Forecast"
+          showModelTelemetry={false}
+          context={mlContext}
+        />
       </div>
 
     </div>

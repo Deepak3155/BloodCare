@@ -1,0 +1,802 @@
+hospital_id,date,blood_group,blood_component,area,month,previous_day_prediction,units_issued,units_consumed,emergency_requests,previous_week_demand,available_units,expiry_units,unit_required
+1493,01-08-2026,B+,Platelets,Kolkata,August,6,9,13,13,42,26,6,20
+1493,01-08-2026,B-,Platelets,Kolkata,August,2,4,3,0,14,19,1,29
+1493,02-08-2026,B+,Platelets,Kolkata,August,11,10,8,3,49,25,3,5
+1493,02-08-2026,B-,Platelets,Kolkata,August,4,4,3,5,15,17,3,21
+1493,03-08-2026,B+,Platelets,Kolkata,August,7,9,8,2,51,21,5,4
+1493,03-08-2026,B-,Platelets,Kanpur,August,1,2,3,3,16,15,1,24
+1493,04-08-2026,B+,Platelets,Kolkata,August,7,9,7,0,53,21,2,4
+1493,04-08-2026,B-,Platelets,kanpur,August,3,3,3,6,17,13,2,28
+1493,05-08-2026,B+,Platelets,Kolkata,August,6,10,8,3,54,19,4,4
+1493,05-08-2026,B-,Platelets,Basti,August,2,3,4,6,18,11,1,25
+1493,06-08-2026,B+,Platelets,Basti,August,8,12,9,4,56,21,1,3
+1493,06-08-2026,B-,Platelets,Basti,August,4,3,3,4,20,9,2,22
+1493,07-08-2026,B+,Platelets,Kolkata,August,7,10,10,5,59,18,3,4
+1493,07-08-2026,B-,Platelets,Prayraj,August,3,3,3,3,21,8,1,24
+1493,08-08-2026,B+,Platelets,Prayraj,August,10,9,10,4,63,16,1,5
+1493,08-08-2026,B-,Platelets,Prayraj,August,5,4,4,8,22,8,0,25
+1493,09-08-2026,B+,Platelets,Bnaras,August,12,14,8,6,60,21,1,5
+1493,09-08-2026,B-,Platelets,Bnaras,August,1,3,4,9,23,6,1,25
+1493,10-08-2026,B+,Platelets,Bnaras,August,9,8,8,2,60,20,1,4
+1493,10-08-2026,B-,Platelets,Kolkata,August,2,3,2,0,24,6,1,20
+1493,11-08-2026,B+,Platelets,Azamgarh,August,9,11,8,3,60,21,2,4
+1493,11-08-2026,B-,Platelets,Azamgarh,August,4,4,4,4,23,5,1,26
+1493,12-08-2026,B+,Platelets,Azamgarh,August,8,11,9,1,61,19,4,3
+1493,12-08-2026,B-,Platelets,Azamgarh,August,4,4,4,6,24,4,1,24
+1493,13-08-2026,B+,Platelets,Devariya,August,10,10,7,1,62,19,3,4
+1493,13-08-2026,B-,Platelets,Kolkata,August,4,4,3,4,24,5,0,22
+1493,14-08-2026,B+,Platelets,Kolkata,August,10,11,14,11,60,15,1,4
+1493,14-08-2026,B-,Platelets,Kolkata,August,1,5,4,3,24,5,1,26
+1493,15-08-2026,B+,Platelets,Kolkata,August,11,9,10,4,64,13,1,5
+1493,15-08-2026,B-,Platelets,Kolkata,August,4,4,3,5,25,5,1,32
+1493,16-08-2026,B+,Platelets,Kolkata,August,11,10,9,6,64,13,1,4
+1493,16-08-2026,B-,Platelets,Kolkata,August,3,4,4,6,24,4,1,25
+1493,17-08-2026,B+,Platelets,Kolkata,August,8,9,12,10,65,8,2,4
+1493,17-08-2026,B-,Platelets,Kolkata,August,5,3,3,4,24,3,1,26
+1493,18-08-2026,B+,Platelets,Kolkata,August,10,11,9,1,69,9,1,5
+1493,18-08-2026,B-,Platelets,Kolkata,August,4,3,3,5,25,3,0,27
+1493,19-08-2026,B+,Platelets,Kolkata,August,12,12,8,5,70,12,1,5
+1493,19-08-2026,B-,Platelets,Kolkata,August,4,4,3,1,24,4,0,20
+1493,20-08-2026,B+,Platelets,Kolkata,August,10,11,7,0,69,15,1,4
+1493,20-08-2026,B-,Platelets,Kolkata,August,3,4,2,0,23,6,0,26
+1493,21-08-2026,B+,Platelets,Kolkata,August,10,11,9,2,69,14,3,5
+1493,21-08-2026,B-,Platelets,Kolkata,August,1,3,3,2,22,6,0,29
+1493,22-08-2026,B+,Platelets,Kolkata,August,10,10,10,5,64,12,2,6
+1493,22-08-2026,B-,Platelets,Kolkata,August,4,3,3,5,21,5,1,27
+1493,23-08-2026,B+,Platelets,Kolkata,August,8,11,11,5,64,11,1,4
+1493,23-08-2026,B-,Platelets,Kolkata,August,5,4,4,5,21,5,0,23
+1493,24-08-2026,B+,Platelets,Kolkata,August,10,10,10,2,66,9,2,4
+1493,24-08-2026,B-,Platelets,Kolkata,August,1,3,3,2,21,5,0,30
+1493,25-08-2026,B+,Platelets,Kolkata,August,11,10,8,2,64,10,1,4
+1493,25-08-2026,B-,Platelets,Kolkata,August,6,4,2,2,21,6,1,21
+1493,26-08-2026,B+,Platelets,Kolkata,August,9,7,6,1,63,11,0,4
+1493,26-08-2026,B-,Platelets,Kolkata,August,2,3,2,2,20,6,1,26
+1493,27-08-2026,B+,Platelets,Kolkata,August,8,10,9,4,61,10,2,5
+1493,27-08-2026,B-,Platelets,Kolkata,August,2,3,3,1,19,5,1,25
+1493,28-08-2026,B+,Platelets,Kolkata,August,11,10,9,3,63,9,2,3
+1493,28-08-2026,B-,Platelets,Kolkata,August,2,3,3,0,20,4,1,25
+1493,29-08-2026,B+,Platelets,Kolkata,August,10,10,11,8,63,7,1,4
+1493,29-08-2026,B-,Platelets,Kolkata,August,4,3,3,2,20,3,1,27
+1493,30-08-2026,B+,Platelets,Kolkata,August,7,10,9,4,64,7,1,4
+1493,30-08-2026,B-,Platelets,Kolkata,August,4,3,3,2,20,3,0,22
+1493,31-08-2026,B+,Platelets,Kolkata,August,9,10,9,2,62,7,1,4
+1493,31-08-2026,B-,Platelets,Kolkata,August,3,3,3,4,19,3,0,26
+1493,01-09-2026,B+,Platelets,Kolkata,September,8,11,10,6,61,7,1,4
+1493,01-09-2026,B-,Platelets,Kolkata,September,3,2,3,3,19,2,0,24
+1493,02-09-2026,B+,Platelets,Kolkata,September,8,12,8,4,63,10,1,5
+1493,02-09-2026,B-,Platelets,Kolkata,September,5,4,3,1,20,3,0,28
+1493,03-09-2026,B+,Platelets,Kolkata,September,8,11,12,6,65,8,1,5
+1493,03-09-2026,B-,Platelets,Kolkata,September,4,3,3,1,21,3,0,27
+1493,04-09-2026,B+,Platelets,Kolkata,September,10,9,8,1,68,8,1,4
+1493,04-09-2026,B-,Platelets,Kolkata,September,3,3,3,2,21,3,0,31
+1493,05-09-2026,B+,Platelets,Kolkata,September,7,11,9,5,67,10,0,5
+1493,05-09-2026,B-,Platelets,Kolkata,September,4,4,3,5,21,3,1,32
+1493,06-09-2026,B+,Platelets,Kolkata,September,8,12,8,3,65,14,0,4
+1493,06-09-2026,B-,Platelets,Kolkata,September,4,3,3,3,21,3,0,20
+1493,07-09-2026,B+,Platelets,Kolkata,September,7,9,9,2,64,12,2,4
+1493,07-09-2026,B-,Platelets,Kolkata,September,4,3,3,0,21,2,1,22
+1493,08-09-2026,B+,Platelets,Kolkata,September,10,9,9,2,64,11,1,3
+1493,08-09-2026,B-,Platelets,Kolkata,September,4,3,4,4,21,1,0,26
+1493,09-09-2026,B+,Platelets,Kolkata,September,8,11,10,2,63,10,2,4
+1493,09-09-2026,B-,Platelets,Kolkata,September,3,4,3,3,22,2,0,23
+1493,10-09-2026,B+,Platelets,Kolkata,September,9,12,11,6,65,10,1,3
+1493,10-09-2026,B-,Platelets,Kolkata,September,2,3,3,1,22,2,0,24
+1493,11-09-2026,B+,Platelets,Kolkata,September,10,7,9,4,64,7,1,3
+1493,11-09-2026,B-,Platelets,Kolkata,September,4,3,3,1,22,2,0,25
+1493,12-09-2026,B+,Platelets,Kolkata,September,9,10,11,6,65,6,0,4
+1493,12-09-2026,B-,Platelets,Delhi,September,1,4,4,7,22,2,0,26
+1493,13-09-2026,B+,Platelets,Delhi,September,10,10,10,6,67,5,1,5
+1493,13-09-2026,B-,Platelets,Delhi,September,3,4,4,7,23,2,0,29
+1493,14-09-2026,B+,Platelets,Kolkata,September,10,12,9,4,69,8,0,3
+1493,14-09-2026,B-,Platelets,Basti,September,2,5,2,1,24,5,0,30
+1493,15-09-2026,B+,Platelets,Basti,September,8,9,8,1,69,8,1,4
+1493,15-09-2026,B-,Platelets,Bahraich,September,2,3,4,6,23,4,0,23
+1493,16-09-2026,B+,Platelets,Delhi,September,7,8,8,0,68,8,0,4
+1493,16-09-2026,B-,Platelets,Baheraich,September,5,3,3,4,23,3,1,25
+1493,17-09-2026,B+,Platelets,Bsti,September,11,10,9,4,66,8,1,4
+1493,17-09-2026,B-,Platelets,Mirzapur,September,6,4,3,1,23,3,1,24
+1493,18-09-2026,B+,Platelets,Mirzapur,September,7,13,8,2,64,13,0,4
+1493,18-09-2026,B-,Platelets,Kolkata,September,2,3,3,2,23,3,0,33
+1493,19-09-2026,B+,Platelets,Azamgarh,September,8,10,8,2,63,14,1,4
+1493,19-09-2026,B-,Platelets,Kolkata,September,4,4,3,3,23,4,0,30
+1734,01-08-2026,A-,Red Blood Cells,Delhi,August,4,6,6,0,28,33,1,5
+1734,01-08-2026,AB+,Red Blood Cells,Delhi,August,9,15,12,4,63,83,2,5
+1734,02-08-2026,A-,Red Blood Cells,Delhi,August,4,5,5,4,30,32,1,10
+1734,02-08-2026,AB+,Red Blood Cells,Delhi,August,11,13,13,5,66,82,1,5
+1734,03-08-2026,A-,Red Blood Cells,Delhi,August,4,8,6,2,31,34,0,9
+1734,03-08-2026,AB+,Red Blood Cells,Delhi,August,13,19,12,2,70,88,1,5
+1734,04-08-2026,A-,Red Blood Cells,Delhi,August,7,9,6,2,33,37,0,10
+1734,04-08-2026,AB+,Red Blood Cells,Delhi,August,9,14,12,0,73,88,2,5
+1734,05-08-2026,A-,Red Blood Cells,Delhi,August,5,6,7,1,35,36,0,8
+1734,05-08-2026,AB+,Red Blood Cells,Delhi,August,13,13,12,3,76,87,2,4
+1734,06-08-2026,A-,Red Blood Cells,Delhi,August,6,7,6,1,38,36,1,8
+1734,06-08-2026,AB+,Red Blood Cells,Delhi,August,11,13,12,3,79,86,2,5
+1734,07-08-2026,A-,Red Blood Cells,Delhi,August,8,8,6,4,40,37,1,9
+1734,07-08-2026,AB+,Red Blood Cells,Delhi,August,12,16,12,3,82,88,2,5
+1734,08-08-2026,A-,Red Blood Cells,Delhi,August,8,5,5,2,42,36,1,10
+1734,08-08-2026,AB+,Red Blood Cells,Delhi,August,14,12,12,2,85,88,0,8
+1734,09-08-2026,A-,Red Blood Cells,Delhi,August,8,8,7,4,41,36,1,10
+1734,09-08-2026,AB+,Red Blood Cells,Delhi,August,14,13,12,3,85,87,2,5
+1734,10-08-2026,A-,Red Blood Cells,Delhi,August,7,8,6,0,43,37,1,10
+1734,10-08-2026,AB+,Red Blood Cells,Delhi,August,12,17,13,3,84,90,1,5
+1734,11-08-2026,A-,Red Blood Cells,Delhi,August,7,6,5,2,43,37,1,10
+1734,11-08-2026,AB+,Red Blood Cells,Delhi,August,13,14,12,2,85,90,2,6
+1734,12-08-2026,A-,Red Blood Cells,Delhi,August,7,8,5,1,42,40,0,9
+1734,12-08-2026,AB+,Red Blood Cells,Delhi,August,12,14,14,3,85,88,2,4
+1734,13-08-2026,A-,Red Blood Cells,Delhi,August,5,8,6,0,40,41,1,11
+1734,13-08-2026,AB+,Red Blood Cells,Delhi,August,11,13,14,3,87,85,2,5
+1734,14-08-2026,A-,Red Blood Cells,Delhi,August,5,8,4,1,40,44,1,11
+1734,14-08-2026,AB+,Red Blood Cells,Delhi,August,13,13,10,1,89,87,1,6
+1734,15-08-2026,A-,Red Blood Cells,Delhi,August,5,6,6,6,38,43,1,11
+1734,15-08-2026,AB+,Red Blood Cells,Delhi,August,13,11,13,5,87,83,2,5
+1734,16-08-2026,A-,Red Blood Cells,Delhi,August,5,7,6,5,39,43,1,9
+1734,16-08-2026,AB+,Red Blood Cells,Delhi,August,12,16,14,5,88,84,1,4
+1734,17-08-2026,A-,Red Blood Cells,Delhi,August,4,7,6,5,38,43,1,11
+1734,17-08-2026,AB+,Red Blood Cells,Delhi,August,14,12,12,3,90,82,2,5
+1734,18-08-2026,A-,Red Blood Cells,Delhi,August,5,9,5,2,38,47,0,8
+1734,18-08-2026,AB+,Red Blood Cells,Delhi,August,11,11,12,4,89,80,1,5
+1734,19-08-2026,A-,Red Blood Cells,Delhi,August,4,8,6,3,38,48,1,10
+1734,19-08-2026,AB+,Red Blood Cells,Delhi,August,13,13,14,6,89,78,1,4
+1734,20-08-2026,A-,Red Blood Cells,Delhi,August,5,8,5,2,39,51,0,12
+1734,20-08-2026,AB+,Red Blood Cells,Delhi,August,14,12,11,3,89,77,2,5
+1734,21-08-2026,A-,Red Blood Cells,Delhi,August,5,7,6,2,38,51,1,9
+1734,21-08-2026,AB+,Red Blood Cells,Delhi,August,13,13,12,3,86,78,0,4
+1734,22-08-2026,A-,Red Blood Cells,Delhi,August,5,6,7,5,40,50,0,13
+1734,22-08-2026,AB+,Red Blood Cells,Delhi,August,13,16,11,1,88,83,0,5
+1734,23-08-2026,A-,Red Blood Cells,Delhi,August,8,7,6,5,41,50,1,9
+1734,23-08-2026,AB+,Red Blood Cells,Delhi,August,13,12,13,4,86,81,1,6
+1734,24-08-2026,A-,Red Blood Cells,Delhi,August,6,9,7,5,41,51,1,10
+1734,24-08-2026,AB+,Red Blood Cells,Delhi,August,14,12,11,0,85,80,2,5
+1734,25-08-2026,A-,Red Blood Cells,Delhi,August,5,9,6,1,42,53,1,9
+1734,25-08-2026,AB+,Red Blood Cells,Delhi,August,9,18,14,4,84,82,2,4
+1734,26-08-2026,A-,Red Blood Cells,Delhi,August,3,6,6,4,43,52,1,9
+1734,26-08-2026,AB+,Red Blood Cells,Delhi,August,11,14,11,3,86,84,1,5
+1734,27-08-2026,A-,Red Blood Cells,Delhi,August,6,7,5,1,43,53,1,8
+1734,27-08-2026,AB+,Red Blood Cells,Delhi,August,12,15,12,2,83,86,1,3
+1734,28-08-2026,A-,Red Blood Cells,Delhi,August,7,7,7,4,43,53,0,8
+1734,28-08-2026,AB+,Red Blood Cells,Delhi,August,13,13,11,1,84,87,1,5
+1734,29-08-2026,A-,Red Blood Cells,Delhi,August,8,7,7,4,44,52,1,9
+1734,29-08-2026,AB+,Red Blood Cells,Delhi,August,12,16,14,4,83,88,1,5
+1734,30-08-2026,A-,Red Blood Cells,Delhi,August,4,9,5,4,44,55,1,10
+1734,30-08-2026,AB+,Red Blood Cells,Delhi,August,13,13,15,5,86,85,1,5
+1734,31-08-2026,A-,Red Blood Cells,Delhi,August,6,5,5,2,43,54,1,11
+1734,31-08-2026,AB+,Red Blood Cells,Delhi,August,14,15,14,5,88,85,1,5
+1734,01-09-2026,A-,Red Blood Cells,Delhi,September,3,7,7,4,41,54,0,9
+1734,01-09-2026,AB+,Red Blood Cells,Delhi,September,14,13,13,5,91,84,1,6
+1734,02-09-2026,A-,Red Blood Cells,Delhi,September,5,9,6,3,42,56,1,9
+1734,02-09-2026,AB+,Red Blood Cells,Delhi,September,13,14,12,3,90,85,1,5
+1734,03-09-2026,A-,Red Blood Cells,Delhi,September,6,6,5,0,42,57,0,11
+1734,03-09-2026,AB+,Red Blood Cells,Delhi,September,14,17,11,4,91,89,2,5
+1734,04-09-2026,A-,Red Blood Cells,Delhi,September,5,10,6,2,42,60,1,7
+1734,04-09-2026,AB+,Red Blood Cells,Delhi,September,12,15,11,2,90,93,0,6
+1734,05-09-2026,A-,Red Blood Cells,Delhi,September,5,7,6,4,41,60,1,12
+1734,05-09-2026,AB+,Red Blood Cells,Delhi,September,11,16,13,6,90,94,2,5
+1734,06-09-2026,A-,Red Blood Cells,Delhi,September,6,9,7,7,40,61,1,11
+1734,06-09-2026,AB+,Red Blood Cells,Delhi,September,13,15,12,1,89,96,1,6
+1734,07-09-2026,A-,Red Blood Cells,Delhi,September,7,6,7,4,42,59,1,9
+1734,07-09-2026,AB+,Red Blood Cells,Delhi,September,11,22,16,8,86,101,1,6
+1734,08-09-2026,A-,Red Blood Cells,Delhi,September,7,7,7,3,44,58,1,10
+1734,08-09-2026,AB+,Red Blood Cells,Delhi,September,14,13,10,0,88,102,2,5
+1734,09-09-2026,A-,Red Blood Cells,Delhi,September,6,7,5,0,44,59,1,10
+1734,09-09-2026,AB+,Red Blood Cells,Delhi,September,11,16,18,5,85,99,1,5
+1734,10-09-2026,A-,Red Blood Cells,Delhi,September,6,7,7,4,43,58,1,10
+1734,10-09-2026,AB+,Red Blood Cells,Delhi,September,15,14,16,7,91,96,1,6
+1734,11-09-2026,A-,Red Blood Cells,Delhi,September,6,7,5,2,45,59,1,9
+1734,11-09-2026,AB+,Red Blood Cells,Delhi,September,17,13,11,3,96,96,2,6
+1734,12-09-2026,A-,Red Blood Cells,Delhi,September,5,8,7,6,44,59,1,9
+1734,12-09-2026,AB+,Red Blood Cells,Delhi,September,13,15,14,4,96,95,2,6
+1734,13-09-2026,A-,Red Blood Cells,Delhi,September,5,7,7,5,45,58,1,8
+1734,13-09-2026,AB+,Red Blood Cells,Delhi,September,15,14,15,5,97,92,2,4
+1734,14-09-2026,A-,Red Blood Cells,Delhi,September,7,6,6,4,45,57,1,11
+1734,14-09-2026,AB+,Red Blood Cells,Delhi,September,14,14,13,3,100,92,1,4
+1734,15-09-2026,A-,Red Blood Cells,Delhi,September,4,9,6,3,44,60,0,11
+1734,15-09-2026,AB+,Red Blood Cells,Delhi,September,13,14,10,4,97,95,1,6
+1734,16-09-2026,A-,Red Blood Cells,Delhi,September,6,7,6,3,43,60,1,8
+1734,16-09-2026,AB+,Red Blood Cells,Delhi,September,11,13,14,4,97,93,1,6
+1734,17-09-2026,A-,Red Blood Cells,Delhi,September,4,6,7,6,44,58,1,12
+1734,17-09-2026,AB+,Red Blood Cells,Delhi,September,12,12,11,0,93,93,1,5
+1734,18-09-2026,A-,Red Blood Cells,Delhi,September,7,7,6,3,44,59,0,7
+1734,18-09-2026,AB+,Red Blood Cells,Delhi,September,12,17,11,1,88,98,1,5
+1734,19-09-2026,A-,Red Blood Cells,Delhi,September,7,7,6,4,45,59,1,11
+1734,19-09-2026,AB+,Red Blood Cells,Delhi,September,11,17,14,6,88,100,1,6
+2527,01-08-2026,A+,Plasma,Bengaluru,August,14,29,14,1,98,88,0,10
+2527,01-08-2026,O+,Whole Blood,Bengaluru,August,12,15,22,10,84,66,1,19
+2527,02-08-2026,A+,Plasma,Bengaluru,August,13,22,22,5,98,88,0,27
+2527,02-08-2026,O+,Whole Blood,Bengaluru,August,17,19,18,4,94,65,2,20
+2527,03-08-2026,A+,Plasma,Bengaluru,August,18,19,21,3,106,86,0,28
+2527,03-08-2026,O+,Whole Blood,Bengaluru,August,16,18,14,2,100,67,2,16
+2527,04-08-2026,A+,Plasma,Bengaluru,August,20,23,19,4,113,90,0,22
+2527,04-08-2026,O+,Whole Blood,Bengaluru,August,13,16,16,3,102,65,2,20
+2527,05-08-2026,A+,Plasma,Bengaluru,August,18,19,15,0,118,94,0,26
+2527,05-08-2026,O+,Whole Blood,Bengaluru,August,14,29,14,0,106,79,1,20
+2527,06-08-2026,A+,Plasma,Bengaluru,August,18,19,16,2,119,97,0,24
+2527,06-08-2026,O+,Whole Blood,Bengaluru,August,15,18,21,5,108,75,1,20
+2527,07-08-2026,A+,Plasma,Bengaluru,August,18,18,17,2,121,98,0,25
+2527,07-08-2026,O+,Whole Blood,Bengaluru,August,18,16,14,0,117,76,1,21
+2527,08-08-2026,A+,Plasma,Bengaluru,August,18,19,22,6,124,95,0,26
+2527,08-08-2026,O+,Whole Blood,Bengaluru,August,14,16,11,0,119,80,1,20
+2527,09-08-2026,A+,Plasma,Bengaluru,August,21,19,23,7,132,91,0,25
+2527,09-08-2026,O+,Whole Blood,Bengaluru,August,14,20,18,5,108,80,2,19
+2527,10-08-2026,A+,Plasma,Bengaluru,August,23,24,16,4,133,99,0,24
+2527,10-08-2026,O+,Whole Blood,Bengaluru,August,17,18,20,5,108,76,2,21
+2527,11-08-2026,A+,Plasma,Bengaluru,August,19,23,16,3,128,106,0,23
+2527,11-08-2026,O+,Whole Blood,Bengaluru,August,18,17,13,1,114,78,2,20
+2527,12-08-2026,A+,Plasma,Bengaluru,August,18,21,19,4,125,108,0,20
+2527,12-08-2026,O+,Whole Blood,Bengaluru,August,17,19,18,4,111,78,1,17
+2527,13-08-2026,A+,Plasma,Bengaluru,August,21,22,16,3,129,114,0,23
+2527,13-08-2026,O+,Whole Blood,Bengaluru,August,16,15,17,4,115,74,2,18
+2527,14-08-2026,A+,Plasma,Bengaluru,August,18,22,16,0,129,120,0,23
+2527,14-08-2026,O+,Whole Blood,Bengaluru,August,18,18,19,6,111,73,0,21
+2527,15-08-2026,A+,Plasma,Bengaluru,August,17,21,22,5,128,119,0,31
+2527,15-08-2026,O+,Whole Blood,Bengaluru,August,17,16,19,6,116,68,2,24
+2527,16-08-2026,A+,Plasma,Bengaluru,August,21,21,20,6,128,120,0,23
+2527,16-08-2026,O+,Whole Blood,Bengaluru,August,19,22,19,5,124,69,2,20
+2527,17-08-2026,A+,Plasma,Bengaluru,August,17,19,19,2,125,120,0,22
+2527,17-08-2026,O+,Whole Blood,Bengaluru,August,21,29,17,3,125,79,2,16
+2527,18-08-2026,A+,Plasma,Bengaluru,August,19,31,21,2,128,130,0,24
+2527,18-08-2026,O+,Whole Blood,Bengaluru,August,18,16,16,3,122,77,2,21
+2527,19-08-2026,A+,Plasma,Bengaluru,August,21,37,17,2,133,150,0,19
+2527,19-08-2026,O+,Whole Blood,Bengaluru,August,15,25,14,2,125,86,2,16
+2527,20-08-2026,A+,Plasma,Bengaluru,August,18,24,17,1,131,156,1,21
+2527,20-08-2026,O+,Whole Blood,Bengaluru,August,17,17,16,3,121,85,2,19
+2527,21-08-2026,A+,Plasma,Bengaluru,August,18,17,19,3,132,153,1,22
+2527,21-08-2026,O+,Whole Blood,Bengaluru,August,17,15,15,2,120,84,1,18
+2527,22-08-2026,A+,Plasma,Bengaluru,August,18,23,22,7,135,154,0,28
+2527,22-08-2026,O+,Whole Blood,Bengaluru,August,18,16,15,5,116,83,2,22
+2527,23-08-2026,A+,Plasma,Bengaluru,August,21,23,20,5,135,157,0,38
+2527,23-08-2026,O+,Whole Blood,Bengaluru,August,16,18,18,5,112,81,2,18
+2527,24-08-2026,A+,Plasma,Bengaluru,August,18,28,18,1,135,167,0,24
+2527,24-08-2026,O+,Whole Blood,Bengaluru,August,17,16,13,2,111,83,1,21
+2527,25-08-2026,A+,Plasma,Bengaluru,August,19,19,16,3,134,170,0,30
+2527,25-08-2026,O+,Whole Blood,Bengaluru,August,15,17,16,3,107,81,3,23
+2527,26-08-2026,A+,Plasma,Bengaluru,August,17,31,20,5,129,181,0,23
+2527,26-08-2026,O+,Whole Blood,Bengaluru,August,14,21,12,0,107,87,3,17
+2527,27-08-2026,A+,Plasma,Bengaluru,August,17,18,22,6,132,176,1,22
+2527,27-08-2026,O+,Whole Blood,Bengaluru,August,15,11,17,3,105,79,2,19
+2527,28-08-2026,A+,Plasma,Bengaluru,August,21,18,18,2,137,175,1,23
+2527,28-08-2026,O+,Whole Blood,Bengaluru,August,16,22,18,4,106,82,1,18
+2527,29-08-2026,A+,Plasma,Bengaluru,August,18,18,21,5,136,171,1,36
+2527,29-08-2026,O+,Whole Blood,Bengaluru,August,15,17,15,3,109,81,3,24
+2527,30-08-2026,A+,Plasma,Bengaluru,August,21,21,18,4,135,174,0,31
+2527,30-08-2026,O+,Whole Blood,Bengaluru,August,15,17,13,2,109,84,1,22
+2527,31-08-2026,A+,Plasma,Bengaluru,August,19,21,15,3,133,179,1,23
+2527,31-08-2026,O+,Whole Blood,Bengaluru,August,13,16,14,1,104,84,2,20
+2527,01-09-2026,A+,Plasma,Bengaluru,September,17,20,20,2,130,178,1,25
+2527,01-09-2026,O+,Whole Blood,Bengaluru,September,14,17,15,2,105,84,2,21
+2527,02-09-2026,A+,Plasma,Bengaluru,September,18,23,14,0,134,186,1,23
+2527,02-09-2026,O+,Whole Blood,Bengaluru,September,14,18,19,2,104,81,2,20
+2527,03-09-2026,A+,Plasma,Bengaluru,September,18,26,24,7,128,187,1,23
+2527,03-09-2026,O+,Whole Blood,Bengaluru,September,14,19,15,1,111,82,3,17
+2527,04-09-2026,A+,Plasma,Bengaluru,September,24,20,23,4,130,184,0,23
+2527,04-09-2026,O+,Whole Blood,Bengaluru,September,18,20,20,4,109,81,1,22
+2527,05-09-2026,A+,Plasma,Bengaluru,September,20,21,18,1,135,187,0,32
+2527,05-09-2026,O+,Whole Blood,Bengaluru,September,19,21,19,4,111,82,1,22
+2527,06-09-2026,A+,Plasma,Bengaluru,September,19,36,21,3,132,201,1,33
+2527,06-09-2026,O+,Whole Blood,Bengaluru,September,17,19,18,6,115,82,1,21
+2527,07-09-2026,A+,Plasma,Bengaluru,September,20,21,14,0,135,208,0,19
+2527,07-09-2026,O+,Whole Blood,Bengaluru,September,17,18,16,2,120,82,2,19
+2527,08-09-2026,A+,Plasma,Bengaluru,September,17,23,19,0,134,211,1,22
+2527,08-09-2026,O+,Whole Blood,Bengaluru,September,15,17,16,4,122,82,1,20
+2527,09-09-2026,A+,Plasma,Bengaluru,September,19,25,20,1,133,215,1,25
+2527,09-09-2026,O+,Whole Blood,Bengaluru,September,15,18,18,3,123,81,1,18
+2527,10-09-2026,A+,Plasma,Bengaluru,September,18,23,19,3,139,218,1,25
+2527,10-09-2026,O+,Whole Blood,Bengaluru,September,15,19,16,0,122,82,2,20
+2527,11-09-2026,A+,Plasma,Bengaluru,September,20,21,21,2,134,217,1,22
+2527,11-09-2026,O+,Whole Blood,Bengaluru,September,17,19,14,0,123,85,2,24
+2527,12-09-2026,A+,Plasma,Bengaluru,September,19,24,18,3,132,223,0,32
+2527,12-09-2026,O+,Whole Blood,Bengaluru,September,16,18,18,5,117,84,1,21
+2527,13-09-2026,A+,Plasma,Bengaluru,September,18,22,22,7,132,223,0,28
+2527,13-09-2026,O+,Whole Blood,Bengaluru,September,14,19,19,2,116,82,2,15
+2527,14-09-2026,A+,Plasma,Bengaluru,September,22,18,18,0,133,223,0,25
+2527,14-09-2026,O+,Whole Blood,Bengaluru,September,18,21,16,1,117,85,2,22
+2527,15-09-2026,A+,Plasma,Bengaluru,September,20,18,19,3,137,221,1,20
+2527,15-09-2026,O+,Whole Blood,Bengaluru,September,16,19,18,5,117,85,1,15
+2527,16-09-2026,A+,Plasma,Bengaluru,September,20,21,19,4,137,222,1,21
+2527,16-09-2026,O+,Whole Blood,Bengaluru,September,19,18,21,6,119,81,1,22
+2527,17-09-2026,A+,Plasma,Bengaluru,September,18,22,19,2,136,224,1,29
+2527,17-09-2026,O+,Whole Blood,Bengaluru,September,19,22,17,0,122,85,1,19
+2527,18-09-2026,A+,Plasma,Bengaluru,September,21,26,20,2,136,229,1,23
+2527,18-09-2026,O+,Whole Blood,Bengaluru,September,17,17,17,3,123,83,2,39
+2527,19-09-2026,A+,Plasma,Bengaluru,September,18,19,17,4,135,230,1,24
+2527,19-09-2026,O+,Whole Blood,Bengaluru,September,16,12,21,6,126,72,2,26
+4290,01-08-2026,A-,Platelets,Kolkata,August,2,3,3,4,14,12,1,32
+4290,01-08-2026,AB+,Whole Blood,Kolkata,August,7,8,12,5,49,39,0,6
+4290,02-08-2026,A-,Platelets,Kolkata,August,2,4,4,15,15,11,1,12
+4290,02-08-2026,AB+,Whole Blood,Kolkata,August,11,10,11,5,54,38,0,5
+4290,03-08-2026,A-,Platelets,Kolkata,August,3,2,2,0,17,9,2,11
+4290,03-08-2026,AB+,Whole Blood,Kolkata,August,11,12,8,0,58,42,0,5
+4290,04-08-2026,A-,Platelets,Kolkata,August,1,4,3,2,17,9,1,11
+4290,04-08-2026,AB+,Whole Blood,Kolkata,August,8,10,9,2,59,42,1,4
+4290,05-08-2026,A-,Platelets,Kolkata,August,1,4,3,8,18,9,1,11
+4290,05-08-2026,AB+,Whole Blood,Kolkata,August,9,13,9,2,61,45,1,4
+4290,06-08-2026,A-,Platelets,Kolkata,August,1,4,3,5,19,9,1,8
+4290,06-08-2026,AB+,Whole Blood,Kolkata,August,7,12,10,3,63,47,0,5
+4290,07-08-2026,A-,Platelets,Kolkata,August,3,4,3,4,20,8,2,10
+4290,07-08-2026,AB+,Whole Blood,Kolkata,August,11,10,8,1,66,48,1,6
+4290,08-08-2026,A-,Platelets,Kolkata,August,4,3,3,4,21,8,0,13
+4290,08-08-2026,AB+,Whole Blood,Kolkata,August,10,9,10,3,67,47,0,5
+4290,09-08-2026,A-,Platelets,Kolkata,August,4,4,3,4,21,9,0,12
+4290,09-08-2026,AB+,Whole Blood,Kolkata,August,10,11,9,4,65,48,1,8
+4290,10-08-2026,A-,Platelets,Kolkata,August,4,4,2,1,20,9,2,12
+4290,10-08-2026,AB+,Whole Blood,Kolkata,August,10,14,11,4,63,51,0,4
+4290,11-08-2026,A-,Platelets,Kolkata,August,4,3,3,5,20,8,1,12
+4290,11-08-2026,AB+,Whole Blood,Kolkata,August,11,9,11,3,66,47,2,6
+4290,12-08-2026,A-,Platelets,Kolkata,August,1,3,3,2,20,7,1,11
+4290,12-08-2026,AB+,Whole Blood,Kolkata,August,11,9,9,4,68,45,2,4
+4290,13-08-2026,A-,Platelets,Kolkata,August,2,2,2,2,20,7,0,11
+4290,13-08-2026,AB+,Whole Blood,Kolkata,August,11,9,11,3,68,42,1,5
+4290,14-08-2026,A-,Platelets,Kolkata,August,2,3,2,1,19,8,0,10
+4290,14-08-2026,AB+,Whole Blood,Kolkata,August,11,14,11,4,69,44,1,5
+4290,15-08-2026,A-,Platelets,Kolkata,August,2,3,2,2,18,8,1,13
+4290,15-08-2026,AB+,Whole Blood,Kolkata,August,10,12,9,3,72,46,1,6
+4290,16-08-2026,A-,Platelets,Kolkata,August,2,4,3,5,17,9,0,9
+4290,16-08-2026,AB+,Whole Blood,Kolkata,August,7,12,11,3,71,46,1,5
+4290,17-08-2026,A-,Platelets,Kolkata,August,2,3,2,0,17,9,1,9
+4290,17-08-2026,AB+,Whole Blood,Kolkata,August,11,18,11,3,73,52,1,5
+4290,18-08-2026,A-,Platelets,Kolkata,August,1,4,3,3,17,9,1,10
+4290,18-08-2026,AB+,Whole Blood,Kolkata,August,11,11,12,6,73,50,1,4
+4290,19-08-2026,A-,Platelets,Kolkata,August,4,3,3,5,17,8,1,9
+4290,19-08-2026,AB+,Whole Blood,Kolkata,August,12,11,12,5,74,49,0,5
+4290,20-08-2026,A-,Platelets,Kolkata,August,4,3,2,2,17,8,1,9
+4290,20-08-2026,AB+,Whole Blood,Kolkata,August,11,15,10,2,77,53,1,6
+4290,21-08-2026,A-,Platelets,Kolkata,August,2,3,2,0,17,8,1,10
+4290,21-08-2026,AB+,Whole Blood,Kolkata,August,11,11,16,12,76,46,2,5
+4290,22-08-2026,A-,Platelets,Kolkata,August,0,3,3,4,17,6,2,11
+4290,22-08-2026,AB+,Whole Blood,Kolkata,August,13,10,9,1,81,46,1,5
+4290,23-08-2026,A-,Platelets,Kolkata,August,3,3,3,6,18,5,1,12
+4290,23-08-2026,AB+,Whole Blood,Kolkata,August,10,11,9,2,81,47,1,4
+4290,24-08-2026,A-,Platelets,Kolkata,August,3,3,3,2,18,5,0,10
+4290,24-08-2026,AB+,Whole Blood,Kolkata,August,11,12,11,3,79,47,1,4
+4290,25-08-2026,A-,Platelets,Kolkata,August,3,4,2,0,19,6,1,10
+4290,25-08-2026,AB+,Whole Blood,Kolkata,August,10,9,9,1,79,47,0,4
+4290,26-08-2026,A-,Platelets,Kolkata,August,2,3,2,2,18,6,1,9
+4290,26-08-2026,AB+,Whole Blood,Kolkata,August,13,14,11,4,76,50,0,4
+4290,27-08-2026,A-,Platelets,Kolkata,August,3,5,3,0,17,8,0,9
+4290,27-08-2026,AB+,Whole Blood,Kolkata,August,11,13,10,4,75,52,1,4
+4290,28-08-2026,A-,Platelets,Kolkata,August,2,3,2,0,18,8,1,10
+4290,28-08-2026,AB+,Whole Blood,Kolkata,August,11,15,13,4,75,53,1,5
+4290,29-08-2026,A-,Platelets,Kolkata,August,0,3,3,7,18,7,1,12
+4290,29-08-2026,AB+,Whole Blood,Kolkata,August,13,12,10,2,72,54,1,6
+4290,30-08-2026,A-,Platelets,Kolkata,August,3,5,2,5,18,9,1,12
+4290,30-08-2026,AB+,Whole Blood,Kolkata,August,10,8,10,2,73,51,1,3
+4290,31-08-2026,A-,Platelets,Kolkata,August,1,2,2,1,17,8,1,13
+4290,31-08-2026,AB+,Whole Blood,Kolkata,August,11,13,10,2,74,53,1,5
+4290,01-09-2026,A-,Platelets,Kolkata,September,3,3,3,4,16,7,1,9
+4290,01-09-2026,AB+,Whole Blood,Kolkata,September,11,18,11,4,73,59,1,5
+4290,02-09-2026,A-,Platelets,Kolkata,September,4,3,3,2,17,6,1,13
+4290,02-09-2026,AB+,Whole Blood,Kolkata,September,12,18,11,1,75,65,1,5
+4290,03-09-2026,A-,Platelets,Kolkata,September,4,3,3,4,18,5,1,9
+4290,03-09-2026,AB+,Whole Blood,Kolkata,September,8,12,9,3,75,67,1,5
+4290,04-09-2026,A-,Platelets,Kolkata,September,1,3,3,1,18,4,1,11
+4290,04-09-2026,AB+,Whole Blood,Kolkata,September,10,12,10,5,74,67,2,7
+4290,05-09-2026,A-,Platelets,Kolkata,September,4,4,3,4,19,5,0,11
+4290,05-09-2026,AB+,Whole Blood,Kolkata,September,11,9,12,5,71,62,2,6
+4290,06-09-2026,A-,Platelets,Kolkata,September,3,2,3,4,19,4,0,11
+4290,06-09-2026,AB+,Whole Blood,Kolkata,September,11,11,12,6,73,59,2,4
+4290,07-09-2026,A-,Platelets,Kolkata,September,3,4,2,2,20,6,0,11
+4290,07-09-2026,AB+,Whole Blood,Kolkata,September,11,12,11,4,75,59,1,6
+4290,08-09-2026,A-,Platelets,Kolkata,September,4,3,2,1,20,6,1,10
+4290,08-09-2026,AB+,Whole Blood,Kolkata,September,12,14,9,3,76,62,2,4
+4290,09-09-2026,A-,Platelets,Kolkata,September,2,4,2,3,19,7,1,9
+4290,09-09-2026,AB+,Whole Blood,Kolkata,September,8,11,10,3,74,61,2,6
+4290,10-09-2026,A-,Platelets,Kolkata,September,4,3,2,1,18,7,1,12
+4290,10-09-2026,AB+,Whole Blood,Kolkata,September,11,12,10,1,73,62,1,6
+4290,11-09-2026,A-,Platelets,Kolkata,September,3,3,3,5,17,6,1,8
+4290,11-09-2026,AB+,Whole Blood,Kolkata,September,7,12,11,2,74,61,2,5
+4290,12-09-2026,A-,Platelets,Kolkata,September,2,5,3,5,17,7,1,12
+4290,12-09-2026,AB+,Whole Blood,Kolkata,September,10,13,13,6,75,60,1,5
+4290,13-09-2026,A-,Platelets,Kolkata,September,0,3,3,3,17,7,0,13
+4290,13-09-2026,AB+,Whole Blood,Kolkata,September,12,9,11,4,76,57,1,4
+4290,14-09-2026,A-,Platelets,Kolkata,September,5,2,4,10,17,4,1,13
+4290,14-09-2026,AB+,Whole Blood,Kolkata,September,11,13,9,1,75,59,2,5
+4290,15-09-2026,A-,Platelets,Kolkata,September,4,4,3,4,19,5,0,10
+4290,15-09-2026,AB+,Whole Blood,Kolkata,September,9,12,11,4,73,58,2,4
+4290,16-09-2026,A-,Platelets,Kolkata,September,2,3,3,5,20,4,1,14
+4290,16-09-2026,AB+,Whole Blood,Kolkata,September,8,10,7,1,75,60,1,4
+4290,17-09-2026,A-,Platelets,Kolkata,September,5,3,3,3,21,3,1,8
+4290,17-09-2026,AB+,Whole Blood,Kolkata,September,9,12,12,2,72,59,1,5
+4290,18-09-2026,A-,Platelets,Kolkata,September,2,3,2,2,22,4,0,12
+4290,18-09-2026,AB+,Whole Blood,Kolkata,September,11,12,11,2,74,58,2,5
+4290,19-09-2026,A-,Platelets,Kolkata,September,5,3,3,5,21,4,0,12
+4290,19-09-2026,AB+,Whole Blood,Kolkata,September,11,17,10,1,74,63,2,7
+5034,01-08-2026,AB-,Whole Blood,Chandigarh,August,3,4,3,4,21,24,0,12
+5034,01-08-2026,O+,Red Blood Cells,Chandigarh,August,27,50,39,5,189,200,3,10
+5034,02-08-2026,AB-,Whole Blood,Chandigarh,August,3,4,4,4,21,24,0,35
+5034,02-08-2026,O+,Red Blood Cells,Chandigarh,August,33,39,37,6,201,198,4,11
+5034,03-08-2026,AB-,Whole Blood,Chandigarh,August,4,6,4,1,22,26,0,26
+5034,03-08-2026,O+,Red Blood Cells,Chandigarh,August,34,40,47,6,211,188,3,8
+5034,04-08-2026,AB-,Whole Blood,Chandigarh,August,2,5,4,5,23,27,0,31
+5034,04-08-2026,O+,Red Blood Cells,Chandigarh,August,39,35,41,1,231,180,2,11
+5034,05-08-2026,AB-,Whole Blood,Chandigarh,August,4,4,3,2,24,28,0,24
+5034,05-08-2026,O+,Red Blood Cells,Chandigarh,August,36,44,40,4,245,181,3,9
+5034,06-08-2026,AB-,Whole Blood,Chandigarh,August,3,4,4,4,24,27,1,28
+5034,06-08-2026,O+,Red Blood Cells,Chandigarh,August,37,35,35,3,258,176,5,8
+5034,07-08-2026,AB-,Whole Blood,Chandigarh,August,5,5,4,3,25,28,0,27
+5034,07-08-2026,O+,Red Blood Cells,Chandigarh,August,35,40,47,6,266,167,2,11
+5034,08-08-2026,AB-,Whole Blood,Chandigarh,August,5,4,5,7,26,26,1,28
+5034,08-08-2026,O+,Red Blood Cells,Chandigarh,August,44,46,50,8,286,159,4,10
+5034,09-08-2026,AB-,Whole Blood,Chandigarh,August,5,5,4,3,28,26,1,23
+5034,09-08-2026,O+,Red Blood Cells,Chandigarh,August,46,41,36,2,297,163,1,10
+5034,10-08-2026,AB-,Whole Blood,Chandigarh,August,1,4,4,3,28,26,0,27
+5034,10-08-2026,O+,Red Blood Cells,Chandigarh,August,38,40,28,0,296,173,2,11
+5034,11-08-2026,AB-,Whole Blood,Chandigarh,August,4,5,4,3,28,27,0,30
+5034,11-08-2026,O+,Red Blood Cells,Chandigarh,August,34,44,34,1,277,180,3,11
+5034,12-08-2026,AB-,Whole Blood,Chandigarh,August,1,3,3,1,28,26,1,23
+5034,12-08-2026,O+,Red Blood Cells,Chandigarh,August,38,43,37,3,270,183,3,9
+5034,13-08-2026,AB-,Whole Blood,Chandigarh,August,4,4,4,2,28,25,1,24
+5034,13-08-2026,O+,Red Blood Cells,Chandigarh,August,37,44,35,3,267,189,3,11
+5034,14-08-2026,AB-,Whole Blood,Chandigarh,August,5,5,3,1,28,26,1,30
+5034,14-08-2026,O+,Red Blood Cells,Chandigarh,August,37,41,38,1,267,190,2,11
+5034,15-08-2026,AB-,Whole Blood,Chandigarh,August,1,4,4,5,27,26,0,28
+5034,15-08-2026,O+,Red Blood Cells,Chandigarh,August,39,34,44,6,258,176,4,10
+5034,16-08-2026,AB-,Whole Blood,Chandigarh,August,3,5,5,7,26,26,0,26
+5034,16-08-2026,O+,Red Blood Cells,Chandigarh,August,43,45,41,4,252,179,1,12
+5034,17-08-2026,AB-,Whole Blood,Chandigarh,August,4,4,4,2,27,26,0,31
+5034,17-08-2026,O+,Red Blood Cells,Chandigarh,August,40,36,37,3,257,175,3,10
+5034,18-08-2026,AB-,Whole Blood,Chandigarh,August,5,5,3,2,27,27,1,21
+5034,18-08-2026,O+,Red Blood Cells,Chandigarh,August,36,32,36,2,266,170,1,11
+5034,19-08-2026,AB-,Whole Blood,Chandigarh,August,4,5,4,4,26,28,0,26
+5034,19-08-2026,O+,Red Blood Cells,Chandigarh,August,37,38,32,0,268,172,4,9
+5034,20-08-2026,AB-,Whole Blood,Chandigarh,August,4,3,3,4,27,28,0,31
+5034,20-08-2026,O+,Red Blood Cells,Chandigarh,August,34,46,38,3,263,176,4,13
+5034,21-08-2026,AB-,Whole Blood,Chandigarh,August,2,7,5,5,26,30,0,30
+5034,21-08-2026,O+,Red Blood Cells,Chandigarh,August,39,65,36,2,266,203,2,11
+5034,22-08-2026,AB-,Whole Blood,Chandigarh,August,4,3,5,7,28,28,0,30
+5034,22-08-2026,O+,Red Blood Cells,Chandigarh,August,37,70,33,4,264,237,3,10
+5034,23-08-2026,AB-,Whole Blood,Chandigarh,August,3,4,5,7,29,27,0,25
+5034,23-08-2026,O+,Red Blood Cells,Chandigarh,August,36,43,41,6,253,234,5,9
+5034,24-08-2026,AB-,Whole Blood,Chandigarh,August,4,4,4,1,29,26,1,30
+5034,24-08-2026,O+,Red Blood Cells,Chandigarh,August,37,50,36,2,253,246,2,11
+5034,25-08-2026,AB-,Whole Blood,Chandigarh,August,5,4,4,3,29,26,0,28
+5034,25-08-2026,O+,Red Blood Cells,Chandigarh,August,36,48,33,3,252,258,3,9
+5034,26-08-2026,AB-,Whole Blood,Chandigarh,August,4,5,3,2,30,27,1,23
+5034,26-08-2026,O+,Red Blood Cells,Chandigarh,August,33,42,41,5,249,255,4,10
+5034,27-08-2026,AB-,Whole Blood,Chandigarh,August,4,4,4,4,29,27,0,29
+5034,27-08-2026,O+,Red Blood Cells,Chandigarh,August,39,47,40,2,258,257,5,9
+5034,28-08-2026,AB-,Whole Blood,Chandigarh,August,5,5,4,0,30,28,0,21
+5034,28-08-2026,O+,Red Blood Cells,Chandigarh,August,38,36,34,2,260,254,5,11
+5034,29-08-2026,AB-,Whole Blood,Chandigarh,August,2,4,3,0,29,29,0,27
+5034,29-08-2026,O+,Red Blood Cells,Chandigarh,August,35,74,42,8,258,281,5,10
+5034,30-08-2026,AB-,Whole Blood,Chandigarh,August,4,5,4,4,27,29,1,31
+5034,30-08-2026,O+,Red Blood Cells,Chandigarh,August,40,52,35,3,267,293,5,10
+5034,31-08-2026,AB-,Whole Blood,Chandigarh,August,4,5,3,3,26,31,0,21
+5034,31-08-2026,O+,Red Blood Cells,Chandigarh,August,36,49,41,1,261,299,2,10
+5034,01-09-2026,AB-,Whole Blood,Chandigarh,September,2,3,4,2,25,29,1,28
+5034,01-09-2026,O+,Red Blood Cells,Chandigarh,September,42,44,40,4,266,300,3,9
+5034,02-09-2026,AB-,Whole Blood,Chandigarh,September,3,5,4,2,25,29,1,21
+5034,02-09-2026,O+,Red Blood Cells,Chandigarh,September,38,38,36,3,273,297,5,11
+5034,03-09-2026,AB-,Whole Blood,Chandigarh,September,5,5,5,4,26,28,1,22
+5034,03-09-2026,O+,Red Blood Cells,Chandigarh,September,36,41,46,9,268,285,7,11
+5034,04-09-2026,AB-,Whole Blood,Chandigarh,September,6,4,4,3,27,28,0,37
+5034,04-09-2026,O+,Red Blood Cells,Chandigarh,September,43,45,39,1,274,290,1,11
+5034,05-09-2026,AB-,Whole Blood,Chandigarh,September,4,4,5,6,27,27,0,28
+5034,05-09-2026,O+,Red Blood Cells,Chandigarh,September,38,45,44,4,279,285,6,11
+5034,06-09-2026,AB-,Whole Blood,Chandigarh,September,4,4,4,4,29,27,0,33
+5034,06-09-2026,O+,Red Blood Cells,Chandigarh,September,42,49,38,6,281,291,5,11
+5034,07-09-2026,AB-,Whole Blood,Chandigarh,September,4,5,5,3,29,26,1,27
+5034,07-09-2026,O+,Red Blood Cells,Chandigarh,September,37,44,39,4,284,290,6,8
+5034,08-09-2026,AB-,Whole Blood,Chandigarh,September,5,5,5,3,31,25,1,21
+5034,08-09-2026,O+,Red Blood Cells,Chandigarh,September,39,40,40,4,282,287,3,10
+5034,09-09-2026,AB-,Whole Blood,Chandigarh,September,5,5,4,3,32,26,0,31
+5034,09-09-2026,O+,Red Blood Cells,Chandigarh,September,40,47,33,3,282,298,3,12
+5034,10-09-2026,AB-,Whole Blood,Chandigarh,September,5,5,4,2,32,27,0,32
+5034,10-09-2026,O+,Red Blood Cells,Chandigarh,September,35,36,30,0,279,301,3,10
+5034,11-09-2026,AB-,Whole Blood,Chandigarh,September,4,5,4,1,31,27,1,27
+5034,11-09-2026,O+,Red Blood Cells,Chandigarh,September,35,38,41,3,263,293,5,10
+5034,12-09-2026,AB-,Whole Blood,Chandigarh,September,3,4,4,4,31,27,0,35
+5034,12-09-2026,O+,Red Blood Cells,Chandigarh,September,39,50,43,5,265,294,6,12
+5034,13-09-2026,AB-,Whole Blood,Chandigarh,September,2,3,5,5,30,24,1,31
+5034,13-09-2026,O+,Red Blood Cells,Chandigarh,September,41,45,48,6,264,284,7,9
+5034,14-09-2026,AB-,Whole Blood,Chandigarh,September,5,4,4,0,31,24,0,39
+5034,14-09-2026,O+,Red Blood Cells,Chandigarh,September,43,44,38,4,274,283,7,8
+5034,15-09-2026,AB-,Whole Blood,Chandigarh,September,5,4,4,2,30,23,1,20
+5034,15-09-2026,O+,Red Blood Cells,Chandigarh,September,37,47,33,3,273,295,2,9
+5034,16-09-2026,AB-,Whole Blood,Chandigarh,September,5,5,4,4,29,23,1,26
+5034,16-09-2026,O+,Red Blood Cells,Chandigarh,September,36,30,39,3,266,279,7,10
+5034,17-09-2026,AB-,Whole Blood,Chandigarh,September,5,5,4,2,29,23,1,25
+5034,17-09-2026,O+,Red Blood Cells,Chandigarh,September,39,48,44,5,272,278,5,8
+5034,18-09-2026,AB-,Whole Blood,Chandigarh,September,2,8,4,3,29,27,0,27
+5034,18-09-2026,O+,Red Blood Cells,Chandigarh,September,41,40,27,0,286,284,7,13
+5034,19-09-2026,AB-,Whole Blood,Chandigarh,September,5,4,5,7,29,25,1,22
+5034,19-09-2026,O+,Red Blood Cells,Chandigarh,September,34,50,56,12,272,277,1,11
+6476,01-08-2026,AB-,Platelets,Delhi,August,2,4,5,13,14,17,3,28
+6476,01-08-2026,O-,Whole Blood,Delhi,August,5,8,7,6,35,37,1,7
+6476,02-08-2026,AB-,Platelets,Delhi,August,4,4,3,5,17,16,2,8
+6476,02-08-2026,O-,Whole Blood,Delhi,August,4,8,8,5,37,36,1,7
+6476,03-08-2026,AB-,Platelets,Delhi,August,2,4,3,0,18,14,3,11
+6476,03-08-2026,O-,Whole Blood,Delhi,August,6,6,6,1,40,36,0,6
+6476,04-08-2026,AB-,Platelets,Delhi,August,4,3,3,3,19,13,1,10
+6476,04-08-2026,O-,Whole Blood,Delhi,August,6,9,7,1,41,37,1,7
+6476,05-08-2026,AB-,Platelets,Delhi,August,4,3,3,2,20,12,1,8
+6476,05-08-2026,O-,Whole Blood,Delhi,August,9,8,8,7,43,36,1,6
+6476,06-08-2026,AB-,Platelets,Delhi,August,3,4,4,11,21,10,2,7
+6476,06-08-2026,O-,Whole Blood,Delhi,August,7,7,6,2,46,36,1,6
+6476,07-08-2026,AB-,Platelets,Delhi,August,5,4,3,4,23,9,2,10
+6476,07-08-2026,O-,Whole Blood,Delhi,August,8,7,7,5,47,35,1,7
+6476,08-08-2026,AB-,Platelets,Delhi,August,4,4,3,0,24,10,0,10
+6476,08-08-2026,O-,Whole Blood,Delhi,August,6,8,6,4,49,36,1,8
+6476,09-08-2026,AB-,Platelets,Delhi,August,3,4,4,6,22,9,1,10
+6476,09-08-2026,O-,Whole Blood,Delhi,August,6,7,7,5,48,35,1,5
+6476,10-08-2026,AB-,Platelets,Delhi,August,5,3,3,4,23,8,1,9
+6476,10-08-2026,O-,Whole Blood,Delhi,August,7,7,5,1,47,37,0,7
+6476,11-08-2026,AB-,Platelets,Delhi,August,5,3,3,4,23,8,0,9
+6476,11-08-2026,O-,Whole Blood,Delhi,August,4,7,7,4,46,36,1,6
+6476,12-08-2026,AB-,Platelets,Delhi,August,3,3,3,4,23,7,1,10
+6476,12-08-2026,O-,Whole Blood,Delhi,August,7,12,7,4,46,40,1,8
+6476,13-08-2026,AB-,Platelets,Delhi,August,3,3,3,3,23,7,0,9
+6476,13-08-2026,O-,Whole Blood,Delhi,August,8,7,9,6,45,37,1,9
+6476,14-08-2026,AB-,Platelets,Delhi,August,4,4,3,1,22,7,1,6
+6476,14-08-2026,O-,Whole Blood,Delhi,August,8,8,6,0,48,38,1,7
+6476,15-08-2026,AB-,Platelets,Delhi,August,5,6,3,5,22,9,1,12
+6476,15-08-2026,O-,Whole Blood,Delhi,August,6,11,7,4,47,41,1,8
+6476,16-08-2026,AB-,Platelets,Delhi,August,6,4,3,4,22,9,1,9
+6476,16-08-2026,O-,Whole Blood,Delhi,August,6,7,6,3,48,41,1,7
+6476,17-08-2026,AB-,Platelets,Delhi,August,5,4,4,2,21,8,1,8
+6476,17-08-2026,O-,Whole Blood,Delhi,August,6,6,7,2,47,40,0,6
+6476,18-08-2026,AB-,Platelets,Delhi,August,5,4,3,2,22,8,1,9
+6476,18-08-2026,O-,Whole Blood,Delhi,August,6,7,6,0,49,41,0,6
+6476,19-08-2026,AB-,Platelets,Delhi,August,4,4,3,0,22,8,1,11
+6476,19-08-2026,O-,Whole Blood,Delhi,August,6,8,6,1,48,43,0,6
+6476,20-08-2026,AB-,Platelets,Delhi,August,4,5,3,0,22,9,1,8
+6476,20-08-2026,O-,Whole Blood,Delhi,August,6,8,6,1,47,44,1,7
+6476,21-08-2026,AB-,Platelets,Delhi,August,3,4,5,13,22,6,2,8
+6476,21-08-2026,O-,Whole Blood,Delhi,August,8,8,6,0,44,46,0,6
+6476,22-08-2026,AB-,Platelets,Delhi,August,3,6,4,6,24,7,1,10
+6476,22-08-2026,O-,Whole Blood,Delhi,August,7,7,7,4,44,45,1,6
+6476,23-08-2026,AB-,Platelets,Delhi,August,3,4,3,4,25,8,0,11
+6476,23-08-2026,O-,Whole Blood,Delhi,August,8,9,8,5,44,45,1,5
+6476,24-08-2026,AB-,Platelets,Delhi,August,3,4,3,2,25,8,1,10
+6476,24-08-2026,O-,Whole Blood,Delhi,August,6,7,7,3,46,44,1,7
+6476,25-08-2026,AB-,Platelets,Delhi,August,4,4,4,2,24,7,1,8
+6476,25-08-2026,O-,Whole Blood,Delhi,August,6,7,7,4,46,43,1,8
+6476,26-08-2026,AB-,Platelets,Delhi,August,4,4,4,2,25,6,1,9
+6476,26-08-2026,O-,Whole Blood,Delhi,August,5,9,8,4,47,44,0,7
+6476,27-08-2026,AB-,Platelets,Delhi,August,4,4,3,0,26,6,1,10
+6476,27-08-2026,O-,Whole Blood,Delhi,August,9,6,7,3,49,42,1,6
+6476,28-08-2026,AB-,Platelets,Delhi,August,2,4,3,1,26,7,0,8
+6476,28-08-2026,O-,Whole Blood,Delhi,August,3,7,7,2,50,42,0,7
+6476,29-08-2026,AB-,Platelets,Delhi,August,1,4,3,4,24,7,1,9
+6476,29-08-2026,O-,Whole Blood,Delhi,August,6,8,8,7,51,41,1,7
+6476,30-08-2026,AB-,Platelets,Delhi,August,3,4,3,4,23,8,0,9
+6476,30-08-2026,O-,Whole Blood,Delhi,August,8,7,8,5,52,39,1,8
+6476,31-08-2026,AB-,Platelets,Delhi,August,2,3,3,1,23,6,2,8
+6476,31-08-2026,O-,Whole Blood,Delhi,August,10,7,6,2,52,39,1,6
+6476,01-09-2026,AB-,Platelets,Delhi,September,3,4,3,0,23,6,1,9
+6476,01-09-2026,O-,Whole Blood,Delhi,September,5,8,7,3,51,40,0,7
+6476,02-09-2026,AB-,Platelets,Delhi,September,2,3,4,4,22,5,0,9
+6476,02-09-2026,O-,Whole Blood,Delhi,September,8,7,5,0,51,41,1,7
+6476,03-09-2026,AB-,Platelets,Delhi,September,5,4,3,2,22,5,1,10
+6476,03-09-2026,O-,Whole Blood,Delhi,September,8,7,9,8,48,38,1,7
+6476,04-09-2026,AB-,Platelets,Delhi,September,2,5,3,2,22,6,1,9
+6476,04-09-2026,O-,Whole Blood,Delhi,September,8,8,6,2,50,40,0,7
+6476,05-09-2026,AB-,Platelets,Delhi,September,1,4,3,5,22,6,1,10
+6476,05-09-2026,O-,Whole Blood,Delhi,September,7,9,7,5,49,41,1,8
+6476,06-09-2026,AB-,Platelets,Delhi,September,4,4,3,3,22,7,0,11
+6476,06-09-2026,O-,Whole Blood,Delhi,September,5,8,8,6,48,40,1,8
+6476,07-09-2026,AB-,Platelets,Delhi,September,4,3,3,1,22,6,1,9
+6476,07-09-2026,O-,Whole Blood,Delhi,September,6,5,8,3,48,36,1,8
+6476,08-09-2026,AB-,Platelets,Delhi,September,4,6,4,7,22,7,1,11
+6476,08-09-2026,O-,Whole Blood,Delhi,September,6,8,9,9,50,35,0,6
+6476,09-09-2026,AB-,Platelets,Delhi,September,2,4,4,3,23,6,1,10
+6476,09-09-2026,O-,Whole Blood,Delhi,September,9,8,6,3,52,36,1,6
+6476,10-09-2026,AB-,Platelets,Delhi,September,5,4,3,1,23,6,1,8
+6476,10-09-2026,O-,Whole Blood,Delhi,September,9,8,7,1,53,36,1,7
+6476,11-09-2026,AB-,Platelets,Delhi,September,2,4,3,2,23,7,0,7
+6476,11-09-2026,O-,Whole Blood,Delhi,September,6,7,8,3,51,34,1,7
+6476,12-09-2026,AB-,Platelets,Delhi,September,3,4,4,4,23,6,1,11
+6476,12-09-2026,O-,Whole Blood,Delhi,September,9,7,8,5,53,32,1,8
+6476,13-09-2026,AB-,Platelets,Delhi,September,5,4,3,5,24,7,0,9
+6476,13-09-2026,O-,Whole Blood,Delhi,September,6,13,7,4,54,37,1,6
+6476,14-09-2026,AB-,Platelets,Delhi,September,3,5,3,1,24,8,1,9
+6476,14-09-2026,O-,Whole Blood,Delhi,September,7,9,8,6,53,37,1,7
+6476,15-09-2026,AB-,Platelets,Delhi,September,4,5,3,4,24,9,1,9
+6476,15-09-2026,O-,Whole Blood,Delhi,September,9,7,6,1,53,37,1,7
+6476,16-09-2026,AB-,Platelets,Delhi,September,3,4,3,0,23,8,2,9
+6476,16-09-2026,O-,Whole Blood,Delhi,September,4,8,7,4,50,38,0,7
+6476,17-09-2026,AB-,Platelets,Delhi,September,4,4,3,0,22,8,1,8
+6476,17-09-2026,O-,Whole Blood,Delhi,September,7,9,8,2,51,38,1,7
+6476,18-09-2026,AB-,Platelets,Delhi,September,3,4,3,3,22,8,1,8
+6476,18-09-2026,O-,Whole Blood,Delhi,September,6,9,8,4,52,38,1,7
+6476,19-09-2026,AB-,Platelets,Delhi,September,3,4,3,2,22,8,1,11
+6476,19-09-2026,O-,Whole Blood,Delhi,September,7,8,9,10,52,37,0,7
+7609,01-08-2026,A+,Platelets,Jaipur,August,8,14,10,3,56,49,7,10
+7609,01-08-2026,O-,Plasma,Jaipur,August,4,6,6,8,28,21,0,24
+7609,02-08-2026,A+,Platelets,Jaipur,August,9,10,11,6,58,45,3,7
+7609,02-08-2026,O-,Plasma,Jaipur,August,6,5,5,2,30,21,0,19
+7609,03-08-2026,A+,Platelets,Jaipur,August,10,13,11,2,61,38,9,6
+7609,03-08-2026,O-,Plasma,Jaipur,August,5,6,5,4,31,22,0,15
+7609,04-08-2026,A+,Platelets,Jaipur,August,11,12,11,3,64,32,7,5
+7609,04-08-2026,O-,Plasma,Jaipur,August,6,5,5,3,32,22,0,21
+7609,05-08-2026,A+,Platelets,Jaipur,August,10,11,10,4,67,30,3,5
+7609,05-08-2026,O-,Plasma,Jaipur,August,3,5,5,4,33,22,0,18
+7609,06-08-2026,A+,Platelets,Jaipur,August,9,13,10,1,69,30,3,6
+7609,06-08-2026,O-,Plasma,Jaipur,August,5,7,6,4,34,23,0,22
+7609,07-08-2026,A+,Platelets,Jaipur,August,10,13,9,0,71,31,3,5
+7609,07-08-2026,O-,Plasma,Jaipur,August,5,7,5,0,36,25,0,25
+7609,08-08-2026,A+,Platelets,Jaipur,August,10,14,13,8,72,27,5,6
+7609,08-08-2026,O-,Plasma,Jaipur,August,5,5,4,2,37,26,0,25
+7609,09-08-2026,A+,Platelets,Jaipur,August,11,8,13,7,75,19,3,6
+7609,09-08-2026,O-,Plasma,Jaipur,August,4,6,4,0,35,28,0,20
+7609,10-08-2026,A+,Platelets,Jaipur,August,11,13,9,2,77,20,3,6
+7609,10-08-2026,O-,Plasma,Jaipur,August,5,6,5,3,34,29,0,17
+7609,11-08-2026,A+,Platelets,Jaipur,August,10,10,10,2,75,17,3,6
+7609,11-08-2026,O-,Plasma,Jaipur,August,3,6,5,3,34,30,0,21
+7609,12-08-2026,A+,Platelets,Jaipur,August,10,13,9,1,74,20,1,6
+7609,12-08-2026,O-,Plasma,Jaipur,August,4,5,5,2,34,30,0,21
+7609,13-08-2026,A+,Platelets,Jaipur,August,9,12,10,3,73,19,3,6
+7609,13-08-2026,O-,Plasma,Jaipur,August,6,5,6,6,34,29,0,21
+7609,14-08-2026,A+,Platelets,Jaipur,August,12,11,12,3,73,16,2,6
+7609,14-08-2026,O-,Plasma,Jaipur,August,6,7,7,7,34,29,0,21
+7609,15-08-2026,A+,Platelets,Jaipur,August,11,11,13,6,76,13,1,5
+7609,15-08-2026,O-,Plasma,Jaipur,August,5,6,4,1,36,31,0,22
+7609,16-08-2026,A+,Platelets,Jaipur,August,10,11,13,7,76,8,3,9
+7609,16-08-2026,O-,Plasma,Jaipur,August,6,6,6,5,36,31,0,17
+7609,17-08-2026,A+,Platelets,Jaipur,August,12,13,8,0,76,12,1,6
+7609,17-08-2026,O-,Plasma,Jaipur,August,5,5,5,2,38,31,0,21
+7609,18-08-2026,A+,Platelets,Jaipur,August,10,11,12,5,75,9,2,6
+7609,18-08-2026,O-,Plasma,Jaipur,August,5,6,5,1,38,32,0,19
+7609,19-08-2026,A+,Platelets,Jaipur,August,10,12,7,0,77,13,1,6
+7609,19-08-2026,O-,Plasma,Jaipur,August,4,9,6,3,38,35,0,20
+7609,20-08-2026,A+,Platelets,Jaipur,August,8,13,11,1,75,13,2,5
+7609,20-08-2026,O-,Plasma,Jaipur,August,5,6,5,2,39,36,0,21
+7609,21-08-2026,A+,Platelets,Jaipur,August,12,13,11,5,76,13,2,6
+7609,21-08-2026,O-,Plasma,Jaipur,August,6,4,5,3,38,35,0,24
+7609,22-08-2026,A+,Platelets,Jaipur,August,12,12,15,8,75,8,2,6
+7609,22-08-2026,O-,Plasma,Jaipur,August,7,7,6,7,36,36,0,19
+7609,23-08-2026,A+,Platelets,Jaipur,August,14,12,13,8,77,5,2,8
+7609,23-08-2026,O-,Plasma,Jaipur,August,7,5,6,6,38,35,0,20
+7609,24-08-2026,A+,Platelets,Jaipur,August,13,12,10,4,77,6,1,6
+7609,24-08-2026,O-,Plasma,Jaipur,August,5,6,6,4,38,35,0,19
+7609,25-08-2026,A+,Platelets,Jaipur,August,15,11,14,7,79,2,1,6
+7609,25-08-2026,O-,Plasma,Jaipur,August,5,7,4,1,39,38,0,19
+7609,26-08-2026,A+,Platelets,Jaipur,August,13,14,12,5,81,4,0,5
+7609,26-08-2026,O-,Plasma,Jaipur,August,7,5,5,2,38,38,0,18
+7609,27-08-2026,A+,Platelets,Jaipur,August,9,10,10,1,86,4,0,5
+7609,27-08-2026,O-,Plasma,Jaipur,August,5,6,5,2,37,39,0,20
+7609,28-08-2026,A+,Platelets,Jaipur,August,12,12,12,4,85,4,0,6
+7609,28-08-2026,O-,Plasma,Jaipur,August,6,6,4,3,37,41,0,18
+7609,29-08-2026,A+,Platelets,Jaipur,August,11,12,12,6,86,3,1,6
+7609,29-08-2026,O-,Plasma,Jaipur,August,5,6,5,4,36,42,0,22
+7609,30-08-2026,A+,Platelets,Jaipur,August,13,11,10,3,83,3,1,6
+7609,30-08-2026,O-,Plasma,Jaipur,August,4,7,6,3,35,43,0,19
+7609,31-08-2026,A+,Platelets,Jaipur,August,11,11,10,1,80,3,1,6
+7609,31-08-2026,O-,Plasma,Jaipur,August,4,6,5,3,35,44,0,22
+7609,01-09-2026,A+,Platelets,Jaipur,September,8,15,11,3,80,6,1,5
+7609,01-09-2026,O-,Plasma,Jaipur,September,6,5,6,2,34,43,0,20
+7609,02-09-2026,A+,Platelets,Jaipur,September,12,14,13,3,77,6,1,6
+7609,02-09-2026,O-,Plasma,Jaipur,September,5,10,5,0,36,48,0,20
+7609,03-09-2026,A+,Platelets,Jaipur,September,12,11,10,3,78,6,1,6
+7609,03-09-2026,O-,Plasma,Jaipur,September,3,9,6,6,36,51,0,20
+7609,04-09-2026,A+,Platelets,Jaipur,September,12,14,11,5,78,9,0,9
+7609,04-09-2026,O-,Plasma,Jaipur,September,6,6,6,3,37,51,0,23
+7609,05-09-2026,A+,Platelets,Jaipur,September,7,10,14,6,77,3,2,8
+7609,05-09-2026,O-,Plasma,Jaipur,September,5,4,6,5,39,49,0,22
+7609,06-09-2026,A+,Platelets,Jaipur,September,14,10,11,4,79,1,1,7
+7609,06-09-2026,O-,Plasma,Jaipur,September,7,7,5,4,40,51,0,16
+7609,07-09-2026,A+,Platelets,Jaipur,September,10,12,12,4,80,1,0,5
+7609,07-09-2026,O-,Plasma,Jaipur,September,6,7,4,0,39,54,0,24
+7609,08-09-2026,A+,Platelets,Jaipur,September,13,13,12,5,82,2,0,6
+7609,08-09-2026,O-,Plasma,Jaipur,September,5,5,6,2,38,53,0,17
+7609,09-09-2026,A+,Platelets,Jaipur,September,11,12,11,4,83,3,0,7
+7609,09-09-2026,O-,Plasma,Jaipur,September,5,7,5,1,38,55,0,22
+7609,10-09-2026,A+,Platelets,Jaipur,September,12,13,10,0,81,6,0,5
+7609,10-09-2026,O-,Plasma,Jaipur,September,7,7,6,3,38,56,0,23
+7609,11-09-2026,A+,Platelets,Jaipur,September,11,10,11,3,81,5,0,7
+7609,11-09-2026,O-,Plasma,Jaipur,September,5,6,5,3,38,57,0,26
+7609,12-09-2026,A+,Platelets,Jaipur,September,10,13,16,10,81,1,1,7
+7609,12-09-2026,O-,Plasma,Jaipur,September,4,6,7,6,37,56,0,25
+7609,13-09-2026,A+,Platelets,Jaipur,September,15,14,10,3,83,5,0,6
+7609,13-09-2026,O-,Plasma,Jaipur,September,4,9,6,4,38,59,0,22
+7609,14-09-2026,A+,Platelets,Jaipur,September,11,12,9,1,82,8,0,6
+7609,14-09-2026,O-,Plasma,Jaipur,September,6,6,5,2,39,60,0,20
+7609,15-09-2026,A+,Platelets,Jaipur,September,12,17,11,5,79,13,1,5
+7609,15-09-2026,O-,Plasma,Jaipur,September,6,6,7,8,40,59,0,24
+7609,16-09-2026,A+,Platelets,Jaipur,September,10,15,11,3,78,16,1,6
+7609,16-09-2026,O-,Plasma,Jaipur,September,3,6,6,4,41,59,0,20
+7609,17-09-2026,A+,Platelets,Jaipur,September,12,11,9,0,78,15,3,7
+7609,17-09-2026,O-,Plasma,Jaipur,September,6,6,4,1,42,61,0,22
+7609,18-09-2026,A+,Platelets,Jaipur,September,9,11,12,2,77,11,3,7
+7609,18-09-2026,O-,Plasma,Jaipur,September,6,7,6,6,40,62,0,26
+7609,19-09-2026,A+,Platelets,Jaipur,September,13,12,11,3,78,11,1,6
+7609,19-09-2026,O-,Plasma,Jaipur,September,7,6,6,5,41,62,0,18
+932,01-08-2026,B+,Red Blood Cells,Mumbai,August,16,22,21,4,112,139,4,7
+932,01-08-2026,B-,Platelets,Mumbai,August,4,7,5,2,28,19,4,13
+932,02-08-2026,B+,Red Blood Cells,Mumbai,August,19,31,18,0,117,150,2,7
+932,02-08-2026,B-,Platelets,Mumbai,August,7,4,7,5,29,12,4,12
+932,03-08-2026,B+,Red Blood Cells,Mumbai,August,18,29,21,0,119,155,3,5
+932,03-08-2026,B-,Platelets,Mumbai,August,7,6,6,3,32,11,1,12
+932,04-08-2026,B+,Red Blood Cells,Mumbai,August,19,29,24,4,124,157,3,7
+932,04-08-2026,B-,Platelets,Mumbai,August,5,5,7,8,34,8,1,13
+932,05-08-2026,B+,Red Blood Cells,Mumbai,August,21,25,17,2,132,164,1,8
+932,05-08-2026,B-,Platelets,Mumbai,August,5,6,5,1,37,8,1,15
+932,06-08-2026,B+,Red Blood Cells,Mumbai,August,19,22,21,2,133,164,1,7
+932,06-08-2026,B-,Platelets,Mumbai,August,4,7,4,2,38,10,1,15
+932,07-08-2026,B+,Red Blood Cells,Mumbai,August,19,26,20,2,138,167,3,6
+932,07-08-2026,B-,Platelets,Mumbai,August,6,6,5,1,38,9,2,15
+932,08-08-2026,B+,Red Blood Cells,Mumbai,August,19,27,21,3,142,169,4,9
+932,08-08-2026,B-,Platelets,Mumbai,August,4,5,5,4,39,9,0,14
+932,09-08-2026,B+,Red Blood Cells,Mumbai,August,23,25,22,4,142,170,2,8
+932,09-08-2026,B-,Platelets,Mumbai,August,4,8,6,6,39,9,2,12
+932,10-08-2026,B+,Red Blood Cells,Mumbai,August,23,27,22,4,146,173,2,9
+932,10-08-2026,B-,Platelets,Mumbai,August,6,7,6,4,38,9,1,15
+932,11-08-2026,AB+,Red Blood Cells,Mumbai,August,21,20,22,2,147,167,4,7
+932,11-08-2026,B-,Platelets,Mumbai,August,4,6,5,3,38,9,1,8
+932,12-08-2026,O+,Red Blood Cells,Mumbai,August,23,22,25,3,145,162,2,8
+932,12-08-2026,B-,Platelets,Mumbai,August,5,7,6,2,36,9,1,13
+932,13-08-2026,A+,Red Blood Cells,Mumbai,August,24,19,25,4,153,153,3,8
+932,13-08-2026,A+,Platelets,Mumbai,August,5,7,5,3,37,10,1,14
+932,14-08-2026,B+,Red Blood Cells,Mumbai,August,25,20,18,1,157,153,2,5
+932,14-08-2026,B-,Platelets,Mumbai,August,4,6,6,4,38,9,1,16
+932,15-08-2026,B+,Red Blood Cells,Mumbai,August,20,41,26,5,155,166,2,8
+932,15-08-2026,B-,Platelets,Mumbai,August,3,6,6,4,39,8,1,15
+932,16-08-2026,B+,Red Blood Cells,Mumbai,August,25,26,19,4,160,172,1,8
+932,16-08-2026,B-,Platelets,Mumbai,August,6,5,5,5,40,7,1,12
+932,17-08-2026,B+,Red Blood Cells,Mumbai,August,20,21,19,3,157,171,3,9
+932,17-08-2026,B-,Platelets,Mumbai,August,4,7,5,2,39,8,1,14
+932,18-08-2026,B+,Red Blood Cells,Mumbai,August,18,35,25,4,154,178,3,7
+932,18-08-2026,B-,Platelets,Mumbai,August,4,9,5,0,38,11,1,11
+932,19-08-2026,B+,Red Blood Cells,Mumbai,August,22,25,20,1,157,180,3,8
+932,19-08-2026,B-,Platelets,Mumbai,August,5,7,6,3,38,10,2,13
+932,20-08-2026,B+,Red Blood Cells,Mumbai,August,21,29,19,2,152,186,4,7
+932,20-08-2026,B-,Platelets,Mumbai,August,9,5,5,3,38,8,2,16
+932,21-08-2026,B+,Red Blood Cells,Mumbai,August,20,31,20,1,146,195,2,8
+932,21-08-2026,B-,Platelets,Mumbai,August,7,6,4,2,38,9,1,12
+932,22-08-2026,B+,Red Blood Cells,Mumbai,August,20,18,23,5,148,189,1,8
+932,22-08-2026,B-,Platelets,Mumbai,August,7,6,6,4,36,9,0,12
+932,23-08-2026,B+,Red Blood Cells,Mumbai,August,21,31,23,5,145,195,2,7
+932,23-08-2026,B-,Platelets,Mumbai,August,5,6,6,3,36,8,1,16
+932,24-08-2026,B+,Red Blood Cells,Mumbai,August,22,25,18,0,149,201,1,6
+932,24-08-2026,B-,Platelets,Mumbai,August,4,8,6,5,37,9,1,11
+932,25-08-2026,AB-,Red Blood Cells,Mumbai,August,22,31,22,2,148,209,1,9
+932,25-08-2026,AB+,Platelets,Mumbai,August,7,6,5,0,38,8,2,14
+932,26-08-2026,AB+,Red Blood Cells,Mumbai,August,21,28,25,4,145,211,1,8
+932,26-08-2026,B-,Platelets,Mumbai,August,4,8,5,2,38,11,0,16
+932,27-08-2026,O-,Red Blood Cells,Mumbai,August,25,24,18,0,150,215,2,6
+932,27-08-2026,B-,Platelets,Mumbai,August,7,9,5,5,37,13,2,15
+932,28-08-2026,B+,Red Blood Cells,Mumbai,August,19,34,21,2,149,226,2,7
+932,28-08-2026,B-,Platelets,Mumbai,August,5,7,5,4,37,13,2,13
+932,29-08-2026,B+,Red Blood Cells,Mumbai,August,23,26,23,4,150,227,2,9
+932,29-08-2026,AB+,Platelets,Mumbai,August,7,5,6,4,38,11,1,15
+932,30-08-2026,B-,Red Blood Cells,Mumbai,August,22,23,22,5,150,224,4,7
+932,30-08-2026,B-,Platelets,Mumbai,August,5,5,6,6,38,8,2,13
+932,31-08-2026,O-,Red Blood Cells,Mumbai,August,22,21,21,3,149,221,3,10
+932,31-08-2026,O+,Platelets,Mumbai,August,7,8,5,0,38,9,2,18
+932,01-09-2026,B+,Red Blood Cells,Mumbai,September,20,25,16,0,152,227,3,7
+932,01-09-2026,B-,Platelets,Mumbai,September,7,7,5,2,37,10,1,13
+932,02-09-2026,AB-,Red Blood Cells,Mumbai,September,19,26,25,5,146,223,5,7
+932,02-09-2026,O-,Platelets,Mumbai,September,3,5,6,3,37,8,1,13
+932,03-09-2026,B+,Red Blood Cells,Mumbai,September,23,23,19,0,146,222,5,6
+932,03-09-2026,B-,Platelets,Mumbai,September,6,6,5,3,38,8,1,13
+932,04-09-2026,B+,Red Blood Cells,Mumbai,September,19,24,16,1,147,227,3,7
+932,04-09-2026,B-,Platelets,Mumbai,September,2,6,6,1,38,8,0,16
+932,05-09-2026,AB-,Red Blood Cells,Mumbai,September,18,27,22,4,142,227,5,8
+932,05-09-2026,A-,Platelets,Mumbai,September,5,7,7,5,39,6,2,16
+932,06-09-2026,AB+,Red Blood Cells,Mumbai,September,21,25,33,7,141,215,4,8
+932,06-09-2026,B-,Platelets,Mumbai,September,6,6,7,5,40,4,1,16
+932,07-09-2026,O+,Red Blood Cells,Mumbai,September,26,23,23,1,152,212,3,9
+932,07-09-2026,B-,Platelets,Mumbai,September,8,5,8,11,41,0,1,16
+932,08-09-2026,B-,Red Blood Cells,Mumbai,September,24,26,24,6,154,211,3,8
+932,08-09-2026,A-,Platelets,Mumbai,September,5,6,6,3,44,0,0,12
+932,09-09-2026,O+,Red Blood Cells,Mumbai,September,23,25,24,4,162,208,4,7
+932,09-09-2026,B-,Platelets,Mumbai,September,4,7,6,2,45,1,0,15
+932,10-09-2026,B+,Red Blood Cells,Mumbai,September,23,19,25,4,161,198,4,7
+932,10-09-2026,B-,Platelets,Mumbai,September,7,7,5,3,45,3,0,15
+932,11-09-2026,AB+,Red Blood Cells,Mumbai,September,25,39,24,4,167,212,1,7
+932,11-09-2026,B-,Platelets,Mumbai,September,5,11,5,2,45,9,0,15
+932,12-09-2026,B-,Red Blood Cells,Mumbai,September,23,21,27,4,175,202,4,7
+932,12-09-2026,B-,Platelets,Mumbai,September,5,7,6,3,44,9,1,15
+932,13-09-2026,B+,Red Blood Cells,Mumbai,September,26,23,21,4,180,200,4,7
+932,13-09-2026,B-,Platelets,Mumbai,September,7,7,8,10,43,7,1,11
+932,14-09-2026,O+,Red Blood Cells,Mumbai,September,25,24,22,3,168,197,5,7
+932,14-09-2026,O+,Platelets,Mumbai,September,7,7,6,3,44,7,1,21
+932,15-09-2026,B+,Red Blood Cells,Mumbai,September,25,27,17,2,167,204,3,8
+932,15-09-2026,B-,Platelets,Mumbai,September,6,6,6,4,42,6,1,13
+932,16-09-2026,O-,Red Blood Cells,Mumbai,September,20,27,21,2,160,207,3,7
+932,16-09-2026,O+,Platelets,Mumbai,September,8,5,6,4,42,4,1,14
+932,17-09-2026,B+,Red Blood Cells,Mumbai,September,21,19,22,3,157,200,4,9
+932,17-09-2026,A+,Platelets,Mumbai,September,6,8,5,2,42,7,0,14
+932,18-09-2026,B+,Red Blood Cells,Mumbai,September,20,29,20,3,154,207,2,8
+932,18-09-2026,AB+,Platelets,Mumbai,September,5,6,6,3,42,7,0,15
+932,19-09-2026,B+,Red Blood Cells,Mumbai,September,23,44,23,5,150,226,2,8
+932,19-09-2026,B-,Platelets,Mumbai,September,5,7,5,1,43,8,1,14
+,,,,,,,,,,,,,7
