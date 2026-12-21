@@ -84,6 +84,76 @@ exports.registerHospital = async (data) => {
   }
 };
 
+exports.createHospital = async (data, userContext) => {
+  let scopedBloodBankId = data.bloodBankId || undefined;
+
+  if (userContext?.role === USER_ROLES.BLOOD_BANK_ADMIN) {
+    if (!userContext.bloodBankId) {
+      const error = new Error('Blood Bank Admin is not assigned to a blood bank');
+      error.statusCode = 403;
+      throw error;
+    }
+    if (data.bloodBankId && String(data.bloodBankId) !== String(userContext.bloodBankId)) {
+      const error = new Error('Not authorized to create a hospital for another blood bank');
+      error.statusCode = 403;
+      throw error;
+    }
+    scopedBloodBankId = userContext.bloodBankId;
+  }
+
+  const hospitalCode = data.hospitalCode.trim().toUpperCase();
+  const registrationNumber = data.registrationNumber.trim();
+
+  const existingHospital = await Hospital.findOne({
+    $or: [{ hospitalCode }, { registrationNumber }]
+  });
+  if (existingHospital) {
+    const error = new Error('Hospital code or registration number already in use');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const hospital = await Hospital.create({
+    legalName: data.legalName.trim(),
+    displayName: data.displayName || undefined,
+    hospitalCode,
+    registrationNumber,
+    licenseNumber: data.licenseNumber || undefined,
+    authorizedContact: data.authorizedContact || undefined,
+    email: data.email.trim().toLowerCase(),
+    phone: data.phone.trim(),
+    emergencyPhone: data.emergencyPhone || undefined,
+    website: data.website || undefined,
+    emergencyDepartment: Boolean(data.emergencyDepartment),
+    address: data.address.trim(),
+    city: data.city.trim(),
+    state: data.state.trim(),
+    country: (data.country || 'India').trim(),
+    postalCode: data.postalCode.trim(),
+    latitude: data.latitude ?? undefined,
+    longitude: data.longitude ?? undefined,
+    status: data.status || 'ACTIVE',
+    bloodBankId: scopedBloodBankId,
+    verificationStatus: VERIFICATION_STATUS.PENDING
+  });
+
+  await auditService.createAuditLog({
+    action: 'HOSPITAL_CREATED',
+    actorUserId: userContext.sub,
+    entityType: 'Hospital',
+    entityId: hospital._id,
+    newValues: {
+      hospitalCode,
+      registrationNumber,
+      legalName: hospital.legalName,
+      bloodBankId: scopedBloodBankId || null,
+      verificationStatus: VERIFICATION_STATUS.PENDING
+    }
+  });
+
+  return hospital;
+};
+
 exports.verifyHospital = async (hospitalId, verificationData, userContext) => {
   const { status, notes, rejectionReason } = verificationData; // status can be VERIFIED, REJECTED
   
@@ -126,11 +196,13 @@ exports.verifyHospital = async (hospitalId, verificationData, userContext) => {
     if (status === VERIFICATION_STATUS.REJECTED) newStatus = USER_STATUS.REJECTED;
     if (status === VERIFICATION_STATUS.SUSPENDED) newStatus = USER_STATUS.SUSPENDED;
 
-    await User.findByIdAndUpdate(
-      hospital.userId,
-      { status: newStatus },
-      { session }
-    );
+    if (hospital.userId) {
+      await User.findByIdAndUpdate(
+        hospital.userId,
+        { status: newStatus },
+        { session }
+      );
+    }
 
     await auditService.createAuditLog({
       action: 'HOSPITAL_VERIFIED',

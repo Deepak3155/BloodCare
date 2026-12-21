@@ -71,7 +71,7 @@ This document outlines the required configuration for deploying the BloodCare sy
 
 ## 12. Production Seed Restriction
 - The database seeder (`server/src/scripts/seed.js`) is strictly hard-blocked in production. 
-- If executed when `NODE_ENV=production`, it will refuse to run to prevent accidental wipes of production data.
+- If executed when `NODE_ENV=production`, it will refuse to run to prevent demonstration records or seeded accounts from being created in a production database. In development, it is idempotent and preserves existing users, passwords, roles, profiles, and linked records (skipping any new designated account whose password environment variable is not set).
 
 ## 13. Local vs Production Differences
 - **Development**: Relies on standalone MongoDB, unsecure cookies (HTTP allowed), relaxed CORS, proxy-based API routing, and dummy payment credentials.

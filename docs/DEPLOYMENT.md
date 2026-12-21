@@ -50,6 +50,6 @@ GET /api/v1/health
 3. **Webhooks**: Perform a test transaction via Razorpay. Ensure Razorpay successfully reaches your `POST /api/v1/payments/webhooks/razorpay` endpoint and receives a `200 OK` response.
 
 ## 4. SECURITY & MAINTENANCE
-- **Seed Script Protection**: The development database seed script (`server/src/scripts/seed.js`) is hard-blocked in production (`NODE_ENV=production`) to prevent accidental data wipes and primary admin resets.
+- **Seed Script Protection**: The development database seed script (`server/src/scripts/seed.js`) is hard-blocked in production (`NODE_ENV=production`) to prevent demonstration records or seeded accounts from being created in a production database. In development, it is idempotent and preserves existing users, passwords, roles, profiles, and linked records (skipping any new designated account whose password environment variable is not set).
 - **Rate Limiting**: Global API routes are restricted to 1000 requests / 15 minutes. Authentication routes are strictly limited to 10 requests / 15 minutes to mitigate brute-force attacks.
 - **CORS**: Ensure your backend `CLIENT_URL` exactly matches your frontend's deployed origin.

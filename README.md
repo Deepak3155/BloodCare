@@ -77,7 +77,7 @@ blood-donation-management-system/
 
 ## 4. Prerequisites
 
-- **Node.js**: v18.x or newer
+- **Node.js**: v20.19.0 or newer (v22.12.0+ recommended; Vite 8.4.4 requires `^20.19.0` or `>=22.12.0`)
 - **npm**: v9.x or newer
 - **MongoDB**:
   - **Development:** Local MongoDB standalone or Replica Set (`127.0.0.1:27017`)
@@ -90,8 +90,8 @@ blood-donation-management-system/
 ### 5.1 Clone & Install Dependencies
 
 ```bash
-git clone <your-github-repo-url>
-cd blood-donation-management-system
+git clone https://github.com/Deepak3155/BloodCare.git
+cd BloodCare
 npm run install:all
 ```
 
@@ -131,7 +131,11 @@ cd server
 npm run seed
 ```
 
-> **Note:** The seed script clears existing sample records for the demo emails and refuses to run if `NODE_ENV=production`. You can customize seeded account passwords using `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD`, `SEED_DONOR_PASSWORD`, `SEED_HOSPITAL_PASSWORD`, and `SEED_DEMO_PASSWORD` environment variables. Demo passwords are intentionally omitted from this public README.
+> **Note:** The seed script is idempotent and **preserves existing users, passwords, roles, profiles, and linked records** - it does not clear or delete existing data. It refuses to run if `NODE_ENV=production`. No default passwords are hardcoded; if a password environment variable is not set, creating that new designated account is skipped with a warning.
+>
+> Seed password environment variables (set locally in `server/.env` as needed):
+> - **Private `SUPER_ADMIN` credential** (kept strictly separate from demo credentials): `SEED_ADMIN_PASSWORD` (required to create `admin@example.com` if absent; never shared with demo accounts).
+> - **Demo account credentials** (`bloodbank@example.com`, `staff@example.com`, `hospital@example.com`, `donor@example.com`): `SEED_BLOOD_BANK_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD`, `SEED_HOSPITAL_PASSWORD`, `SEED_DONOR_PASSWORD`, with `SEED_DEMO_PASSWORD` as an optional shared fallback for those four demo accounts only.
 
 ### 5.4 Run Development Servers
 

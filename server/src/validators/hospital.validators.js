@@ -38,6 +38,29 @@ exports.updateHospitalProfileSchema = z.object({
   authorizedContact: z.string().optional(),
 }).strict();
 
+exports.createHospitalSchema = z.object({
+  legalName: z.string().trim().min(2, 'Hospital name is required'),
+  displayName: z.string().trim().optional(),
+  hospitalCode: z.string().trim().min(2, 'Hospital code is required'),
+  registrationNumber: z.string().trim().min(2, 'Registration number is required'),
+  licenseNumber: z.string().trim().optional(),
+  authorizedContact: z.string().trim().optional(),
+  email: z.string().trim().email('Invalid email format'),
+  phone: z.string().trim().min(10, 'Phone number must be at least 10 characters'),
+  emergencyPhone: z.string().trim().optional(),
+  website: z.string().trim().optional(),
+  emergencyDepartment: z.boolean().optional(),
+  address: z.string().trim().min(5, 'Complete address is required'),
+  city: z.string().trim().min(2, 'City is required'),
+  state: z.string().trim().min(2, 'State is required'),
+  country: z.string().trim().min(2, 'Country is required').default('India'),
+  postalCode: z.string().trim().min(2, 'PIN / Postal code is required'),
+  latitude: z.number().min(-90).max(90).nullable().optional(),
+  longitude: z.number().min(-180).max(180).nullable().optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'SUSPENDED']).optional(),
+  bloodBankId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid blood bank ID').optional()
+});
+
 exports.verifyHospitalSchema = z.object({
   status: z.enum(Object.values(VERIFICATION_STATUS)),
   notes: z.string().optional(),

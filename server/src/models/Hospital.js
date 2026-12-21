@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 const { VERIFICATION_STATUS } = require('../constants');
 
 const hospitalSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: false },
+  bloodBankId: { type: mongoose.Schema.Types.ObjectId, ref: 'BloodBank', required: false },
   hospitalCode: { type: String, required: true, unique: true },
   legalName: { type: String, required: true },
   displayName: { type: String },

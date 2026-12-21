@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { 
-  Building, Search, Eye, CheckCircle, XCircle, RefreshCw, 
-  MapPin, Phone, Mail, Check, X, ExternalLink, Compass
+  Building,Search,Plus,Eye,CheckCircle,XCircle,RefreshCw,
+  MapPin,Phone,Mail,Check,X,ExternalLink,Compass
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getHospitals, verifyHospital } from '../../../features/hospital/services/hospitalApi';
+import { getHospitals, createHospital, verifyHospital } from '../../../features/hospital/services/hospitalApi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Badge } from '../../../components/ui/Badge';
@@ -12,6 +12,27 @@ import { Modal } from '../../../components/ui/Modal';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { toast } from '../../../components/ui/Toast';
+import LocationPicker from '../../../components/common/LocationPicker';
+
+const INITIAL_FORM_STATE = {
+  legalName: '',
+  hospitalCode: '',
+  registrationNumber: '',
+  licenseNumber: '',
+  authorizedContact: '',
+  email: '',
+  phone: '',
+  emergencyPhone: '',
+  address: '',
+  city: '',
+  state: '',
+  country: 'India',
+  postalCode: '',
+  latitude: null,
+  longitude: null,
+  emergencyDepartment: false,
+  status: 'ACTIVE'
+};
 
 export default function HospitalList() {
   const [hospitals, setHospitals] = useState([]);
@@ -24,6 +45,9 @@ export default function HospitalList() {
   // Modals state
   const [selectedHospital, setSelectedHospital] = useState(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [formData, setFormData] = useState(INITIAL_FORM_STATE);
+  const [formError, setFormError] = useState('');
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [reviewAction, setReviewAction] = useState('VERIFIED'); // 'VERIFIED' | 'REJECTED'
   const [reviewNotes, setReviewNotes] = useState('');
@@ -58,6 +82,69 @@ export default function HospitalList() {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     fetchHospitals(1, searchTerm, verificationFilter, statusFilter);
+  };
+
+  const handleOpenCreate = () => {
+    setFormData(INITIAL_FORM_STATE);
+    setFormError('');
+    setCreateModalOpen(true);
+  };
+
+  const handleCreateSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+
+    if (
+      !formData.legalName.trim() ||
+      !formData.hospitalCode.trim() ||
+      !formData.registrationNumber.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.address.trim() ||
+      !formData.city.trim() ||
+      !formData.state.trim() ||
+      !formData.postalCode.trim()
+    ) {
+      setFormError('Please fill in all required fields marked with *.');
+      return;
+    }
+
+    if (formData.phone.trim().length < 10) {
+      setFormError('Phone number must be at least 10 characters.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const payload = {
+        ...formData,
+        legalName: formData.legalName.trim(),
+        hospitalCode: formData.hospitalCode.trim().toUpperCase(),
+        registrationNumber: formData.registrationNumber.trim(),
+        licenseNumber: formData.licenseNumber.trim() || undefined,
+        authorizedContact: formData.authorizedContact.trim() || undefined,
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        emergencyPhone: formData.emergencyPhone.trim() || undefined,
+        address: formData.address.trim(),
+        city: formData.city.trim(),
+        state: formData.state.trim(),
+        country: formData.country.trim() || 'India',
+        postalCode: formData.postalCode.trim()
+      };
+      await createHospital(payload);
+      toast.success(`Hospital ${payload.legalName} created successfully`);
+      setCreateModalOpen(false);
+      setFormData(INITIAL_FORM_STATE);
+      fetchHospitals(1, searchTerm, verificationFilter, statusFilter);
+    } catch (err) {
+      console.error(err);
+      const msg = err.response?.data?.message || err.response?.data?.error || 'Hospital creation failed';
+      setFormError(typeof msg === 'string' ? msg : 'Hospital creation validation failed');
+      toast.error(typeof msg === 'string' ? msg : 'Hospital creation failed');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleOpenReview = (hospital, action) => {
@@ -127,13 +214,19 @@ export default function HospitalList() {
             Clinical network verification, accreditation review, and emergency requisition authorization.
           </p>
         </div>
-        <div>
+        <div className="flex items-center gap-2">
           <Button 
             variant="outline" 
             onClick={() => fetchHospitals(pagination.page)}
             className="border-[#E2E8F0] text-[#172B4D] hover:bg-slate-50"
           >
             <RefreshCw className="w-4 h-4 mr-2" /> Refresh Directory
+          </Button>
+          <Button
+            onClick={handleOpenCreate}
+            className="bg-[#0D9488] hover:bg-[#0b7a6f] text-white"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Create Hospital
           </Button>
         </div>
       </div>
@@ -336,6 +429,224 @@ export default function HospitalList() {
         )}
       </div>
 
+      {/* Create Hospital Modal */}
+      <Modal
+        isOpen={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        title="Create Hospital Facility"
+        size="lg"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setCreateModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="create-hospital-form"
+              isLoading={submitting}
+              className="bg-[#0D9488] hover:bg-[#0b7a6f] text-white"
+            >
+              Create Hospital
+            </Button>
+          </div>
+        }
+      >
+        <form id="create-hospital-form" onSubmit={handleCreateSubmit} className="space-y-4 pb-2 text-sm">
+          {formError && (
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+              {formError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Hospital Name *</label>
+              <Input
+                required
+                value={formData.legalName}
+                onChange={(e) => setFormData({ ...formData, legalName: e.target.value })}
+                placeholder="e.g., Apollo Multispeciality Hospital"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Hospital Code *</label>
+              <Input
+                required
+                value={formData.hospitalCode}
+                onChange={(e) => setFormData({ ...formData, hospitalCode: e.target.value })}
+                placeholder="e.g., HOSP-DEL-101"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Registration Number *</label>
+              <Input
+                required
+                value={formData.registrationNumber}
+                onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
+                placeholder="e.g., HREG-DL-2026-101"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">License Number</label>
+              <Input
+                value={formData.licenseNumber}
+                onChange={(e) => setFormData({ ...formData, licenseNumber: e.target.value })}
+                placeholder="Optional license number"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Authorized Contact Person</label>
+              <Input
+                value={formData.authorizedContact}
+                onChange={(e) => setFormData({ ...formData, authorizedContact: e.target.value })}
+                placeholder="e.g., Dr. Ananya Iyer"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Email Address *</label>
+              <Input
+                type="email"
+                required
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                placeholder="e.g., bloodbank@hospital.in"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Phone Number *</label>
+              <Input
+                required
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                placeholder="e.g., +91 98765 43210"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Emergency Phone</label>
+              <Input
+                value={formData.emergencyPhone}
+                onChange={(e) => setFormData({ ...formData, emergencyPhone: e.target.value })}
+                placeholder="Optional 24x7 desk number"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 pt-5">
+              <input
+                id="create-hosp-emergency-dept"
+                type="checkbox"
+                checked={formData.emergencyDepartment}
+                onChange={(e) => setFormData({ ...formData, emergencyDepartment: e.target.checked })}
+                className="h-4 w-4 rounded border-[#E2E8F0] text-[#0D9488] focus:ring-[#0D9488]"
+              />
+              <label htmlFor="create-hosp-emergency-dept" className="text-xs font-semibold text-[#172B4D]">
+                Has 24x7 Emergency Department
+              </label>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Complete Address *</label>
+              <Input
+                required
+                value={formData.address}
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                placeholder="Street address, area, landmark"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">City *</label>
+              <Input
+                required
+                value={formData.city}
+                onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                placeholder="e.g., New Delhi"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">State *</label>
+              <Input
+                required
+                value={formData.state}
+                onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                placeholder="e.g., Delhi"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">PIN / Postal Code *</label>
+              <Input
+                required
+                value={formData.postalCode}
+                onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
+                placeholder="e.g., 110001"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Country *</label>
+              <Input
+                required
+                value={formData.country}
+                onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                placeholder="India"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Operating Status</label>
+              <select
+                value={formData.status}
+                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                className="w-full h-10 px-3 py-2 text-sm bg-white border border-[#E2E8F0] rounded-md focus:outline-none focus:ring-2 focus:ring-[#0D9488]"
+              >
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="SUSPENDED">Suspended</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Verification Status</label>
+              <div className="w-full h-10 px-3 py-2 text-sm bg-[#F5F7FA] border border-[#E2E8F0] rounded-md text-[#64748B] flex items-center">
+                Pending Review (verify after creation)
+              </div>
+            </div>
+
+            <div className="sm:col-span-2">
+              <LocationPicker
+                buttonLabel="Detect Hospital Location"
+                helperText="Optional: capture hospital GPS coordinates for nearby blood-bank coordination."
+                initialLocation={
+                  formData.latitude != null && formData.longitude != null
+                    ? { latitude: formData.latitude, longitude: formData.longitude, city: formData.city, state: formData.state, country: formData.country, postalCode: formData.postalCode, address: formData.address }
+                    : null
+                }
+                onLocationConfirmed={(loc) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    latitude: loc.latitude,
+                    longitude: loc.longitude,
+                    address: loc.address || prev.address,
+                    city: loc.city || prev.city,
+                    state: loc.state || prev.state,
+                    country: loc.country || prev.country,
+                    postalCode: loc.postalCode || prev.postalCode
+                  }));
+                }}
+              />
+            </div>
+          </div>
+        </form>
+      </Modal>
+
       {/* Hospital Details Dossier Modal */}
       {selectedHospital && (
         <Modal
@@ -379,7 +690,9 @@ export default function HospitalList() {
                 <p className="text-xs text-[#172B4D]">Phone: {selectedHospital.phone || 'N/A'}</p>
                 <p className="text-xs text-[#172B4D]">Official Email: {selectedHospital.email || selectedHospital.userId?.email || 'N/A'}</p>
                 <p className="text-xs text-[#64748B]">
-                  Liaison User: {selectedHospital.userId?.firstName} {selectedHospital.userId?.lastName} ({selectedHospital.userId?.status || 'Active'})
+                  Liaison User: {selectedHospital.userId
+                    ? `${selectedHospital.userId.firstName || ''} ${selectedHospital.userId.lastName || ''} (${selectedHospital.userId.status || 'Active'})`.trim()
+                    : 'No linked login account'}
                 </p>
               </div>
             </div>

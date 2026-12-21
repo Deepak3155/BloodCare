@@ -1,7 +1,16 @@
 const bloodBankService = require('../services/bloodBank.service');
 const { createBloodBankSchema, updateBloodBankSchema } = require('../validators/bloodBank.validators');
 const { createBranchSchema, updateBranchSchema } = require('../validators/branch.validators');
-const { successResponse } = require('../utils/response');
+const { successResponse, errorResponse } = require('../utils/response');
+
+const ensureBloodBankAdminScope = (req, targetBloodBankId) => {
+  if (req.user?.role === 'BLOOD_BANK_ADMIN') {
+    if (!req.user.bloodBankId || String(targetBloodBankId) !== String(req.user.bloodBankId)) {
+      return false;
+    }
+  }
+  return true;
+};
 
 exports.createBloodBank = async (req, res, next) => {
   try {
@@ -29,6 +38,12 @@ exports.getBloodBanks = async (req, res, next) => {
     if (req.query.status) {
       filter.status = req.query.status;
     }
+    if (req.user?.role === 'BLOOD_BANK_ADMIN') {
+      if (!req.user.bloodBankId) {
+        return errorResponse(res, 403, 'Blood Bank Admin is not assigned to a blood bank');
+      }
+      filter._id = req.user.bloodBankId;
+    }
     const result = await bloodBankService.getBloodBanks(filter, page, limit);
     return successResponse(res, 200, 'Blood Banks retrieved successfully', result);
   } catch (error) {
@@ -38,6 +53,9 @@ exports.getBloodBanks = async (req, res, next) => {
 
 exports.getBloodBankById = async (req, res, next) => {
   try {
+    if (!ensureBloodBankAdminScope(req, req.params.id)) {
+      return errorResponse(res, 403, 'Not authorized to access this blood bank');
+    }
     const result = await bloodBankService.getBloodBankById(req.params.id);
     return successResponse(res, 200, 'Blood Bank retrieved successfully', result);
   } catch (error) {
@@ -95,6 +113,9 @@ exports.getAllBranches = async (req, res, next) => {
 
 exports.getBranches = async (req, res, next) => {
   try {
+    if (!ensureBloodBankAdminScope(req, req.params.bloodBankId)) {
+      return errorResponse(res, 403, 'Not authorized to access branches for this blood bank');
+    }
     const page = parseInt(req.query.page, 10) || 1;
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
     const result = await bloodBankService.getBranches(req.params.bloodBankId, {}, page, limit);
