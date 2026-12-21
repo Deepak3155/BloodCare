@@ -1,12 +1,22 @@
 const hospitalService = require('../services/hospital.service');
-const { registerHospitalSchema, updateHospitalProfileSchema, verifyHospitalSchema } = require('../validators/hospital.validators');
-const { successResponse } = require('../utils/response');
+const { registerHospitalSchema, createHospitalSchema, updateHospitalProfileSchema, verifyHospitalSchema } = require('../validators/hospital.validators');
+const { successResponse, errorResponse } = require('../utils/response');
 
 exports.registerHospital = async (req, res, next) => {
   try {
     const validatedData = registerHospitalSchema.parse(req.body);
     const result = await hospitalService.registerHospital(validatedData);
     return successResponse(res, 201, 'Hospital registered successfully', result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.createHospital = async (req, res, next) => {
+  try {
+    const validatedData = createHospitalSchema.parse(req.body);
+    const result = await hospitalService.createHospital(validatedData, req.user);
+    return successResponse(res, 201, 'Hospital created successfully', result);
   } catch (error) {
     next(error);
   }
@@ -61,6 +71,12 @@ exports.listHospitals = async (req, res, next) => {
     if (req.query.status) {
       filter.status = req.query.status;
     }
+    if (req.user?.role === 'BLOOD_BANK_ADMIN') {
+      if (!req.user.bloodBankId) {
+        return errorResponse(res, 403, 'Blood Bank Admin is not assigned to a blood bank');
+      }
+      filter.bloodBankId = req.user.bloodBankId;
+    }
     const result = await hospitalService.listHospitals(filter, page, limit);
     return successResponse(res, 200, 'Hospitals retrieved successfully', result);
   } catch (error) {
@@ -70,7 +86,16 @@ exports.listHospitals = async (req, res, next) => {
 
 exports.getHospital = async (req, res, next) => {
   try {
+    if (req.user?.role === 'BLOOD_BANK_ADMIN' && !req.user.bloodBankId) {
+      return errorResponse(res, 403, 'Blood Bank Admin is not assigned to a blood bank');
+    }
     const result = await hospitalService.getHospitalById(req.params.id);
+    if (
+      req.user?.role === 'BLOOD_BANK_ADMIN' &&
+      (!result.bloodBankId || String(result.bloodBankId) !== String(req.user.bloodBankId))
+    ) {
+      return errorResponse(res, 403, 'Not authorized to access this hospital');
+    }
     return successResponse(res, 200, 'Hospital retrieved successfully', result);
   } catch (error) {
     next(error);
