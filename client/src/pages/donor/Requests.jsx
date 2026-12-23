@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import * as donorApi from '../../features/donor/services/donorApi';
+import useAuthStore from '../../store/authStore';
+import DonorLiveTrackingCard from '../../components/DonorLiveTrackingCard';
 import { 
   Activity, 
   HeartPulse, 
@@ -27,6 +29,7 @@ const FORMAT_BLOOD_GROUP = {
 };
 
 const Requests = () => {
+  const { token } = useAuthStore();
   const [requests, setRequests] = useState([]);
   const [stats, setStats] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -81,8 +84,23 @@ const Requests = () => {
   }, [requests]);
 
   const activeRequestsCount = useMemo(() => {
-    return requests.filter(r => !['FULFILLED', 'REJECTED', 'CANCELLED'].includes(r.status)).length;
+    return requests.filter(r => !['FULFILLED', 'REJECTED', 'CANCELLED', 'EXPIRED', 'CLOSED'].includes(r.status)).length;
   }, [requests]);
+
+  const activeEmergencyDispatch = useMemo(() => {
+    if (stats?.activeEmergencyDispatch) return stats.activeEmergencyDispatch;
+    if (profile?.activeEmergencyDispatch) return profile.activeEmergencyDispatch;
+    return requests.find(
+      (r) =>
+        (r.urgency === 'CRITICAL' || r.urgency === 'EMERGENCY' || r.isEmergency) &&
+        !['FULFILLED', 'REJECTED', 'CANCELLED', 'EXPIRED', 'CLOSED'].includes(r.status)
+    ) || null;
+  }, [stats, profile, requests]);
+
+  const getAuthHeaders = useCallback(() => {
+    const activeToken = token || localStorage.getItem('accessToken') || localStorage.getItem('token');
+    return activeToken ? { Authorization: `Bearer ${activeToken}` } : {};
+  }, [token]);
 
   if (loading) {
     return (
@@ -131,9 +149,16 @@ const Requests = () => {
         </div>
       </div>
 
+      {/* Additive Opt-In Live Tracking Card for active emergency dispatch */}
+      {activeEmergencyDispatch && (
+        <DonorLiveTrackingCard
+          emergency={activeEmergencyDispatch}
+          getAuthHeaders={getAuthHeaders}
+        />
+      )}
+
       {/* 2. Four Bento Metric Cards matching Dashboard */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* Metric 1: Active Requests */}
         <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Active Requests</span>
@@ -156,7 +181,6 @@ const Requests = () => {
           </div>
         </div>
 
-        {/* Metric 2: Total Units */}
         <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Units Requested</span>
@@ -177,7 +201,6 @@ const Requests = () => {
           </div>
         </div>
 
-        {/* Metric 3: Emergency Broadcast Subscription */}
         <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Urgent Alerts</span>
@@ -201,7 +224,6 @@ const Requests = () => {
           </div>
         </div>
 
-        {/* Metric 4: Triage Protocol */}
         <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Triage Protocol</span>
@@ -304,7 +326,6 @@ const Requests = () => {
 
       {/* 4. SECONDARY: Clinical Protocol & Emergency Readiness Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
-        {/* Protocol Policy (2 cols) */}
         <div className="md:col-span-2 bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-col justify-between shadow-xs">
           <div>
             <div className="flex items-center gap-2.5 mb-2 text-[#142B4A]">
@@ -328,7 +349,6 @@ const Requests = () => {
           </div>
         </div>
 
-        {/* Donor Alert Status (1 col) */}
         <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-col justify-between shadow-xs">
           <div>
             <div className="flex items-center justify-between mb-2.5">

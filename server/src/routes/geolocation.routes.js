@@ -3,18 +3,60 @@ const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const { reverseGeocode, validateCoordinates, calculateDistanceKm } = require('../utils/geolocation');
 const { successResponse, errorResponse } = require('../utils/response');
+const {
+  pingLiveLocation,
+  stopLiveTracking,
+} = require('../controllers/geolocation.controller');
 
 const router = express.Router();
 
-// Public rate limiter to prevent abuse and excessive geocoding calls
+let authMiddleware = null;
+try {
+  const authModule = require('../middleware/auth.middleware');
+  authMiddleware = authModule.authenticate || authModule.protect || authModule;
+} catch (_err) {
+  try {
+    const authModule = require('../middleware/auth');
+    authMiddleware = authModule.authenticate || authModule.protect || authModule;
+  } catch (_err2) {
+    authMiddleware = null;
+  }
+}
+
+const requireDonorRole = (req, res, next) => {
+  if (!req.user) {
+    return errorResponse(res, 401, 'Authentication required for live donor tracking');
+  }
+  const role = String(req.user.role || '').toUpperCase();
+  if (role !== 'DONOR') {
+    return errorResponse(res, 403, 'Only donors can update scoped live tracking');
+  }
+  return next();
+};
+
+const liveTrackingGuards = authMiddleware
+  ? [authMiddleware, requireDonorRole]
+  : [requireDonorRole];
+
 const geolocationLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 60, // 60 requests per 15 minutes per IP
+  windowMs: 15 * 60 * 1000,
+  max: 60,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     success: false,
     message: 'Rate limit exceeded: too many geolocation requests. Please try again later or enter your address manually.'
+  }
+});
+
+const livePingLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Live tracking rate limit exceeded. Please slow down location updates.'
   }
 });
 
@@ -32,11 +74,9 @@ const distanceSchema = z.object({
   lon2: z.number().min(-180).max(180)
 });
 
-/**
- * POST /api/v1/geolocation/reverse-geocode
- * Converts coordinates to readable address (city, state, country, postalCode).
- * Publicly accessible so donor/hospital registration can use it without prior auth.
- */
+router.post('/live/ping', livePingLimiter, ...liveTrackingGuards, pingLiveLocation);
+router.post('/live/stop', ...liveTrackingGuards, stopLiveTracking);
+
 router.post('/reverse-geocode', async (req, res, next) => {
   try {
     const parseResult = reverseGeocodeSchema.safeParse(req.body);
@@ -53,10 +93,6 @@ router.post('/reverse-geocode', async (req, res, next) => {
   }
 });
 
-/**
- * GET /api/v1/geolocation/reverse-geocode?latitude=...&longitude=...
- * Query string variant for convenient lookups.
- */
 router.get('/reverse-geocode', async (req, res, next) => {
   try {
     const lat = parseFloat(req.query.latitude);
@@ -73,10 +109,6 @@ router.get('/reverse-geocode', async (req, res, next) => {
   }
 });
 
-/**
- * POST /api/v1/geolocation/distance
- * Calculates great-circle distance between two coordinate pairs in km.
- */
 router.post('/distance', (req, res, next) => {
   try {
     const parseResult = distanceSchema.safeParse(req.body);
@@ -99,11 +131,6 @@ router.post('/distance', (req, res, next) => {
   }
 });
 
-/**
- * GET /api/v1/geolocation/network-facilities
- * Public endpoint to list verified blood banks and hospitals with valid GPS coordinates across India.
- * Strict Privacy: Never includes private donor information.
- */
 router.get('/network-facilities', async (req, res, next) => {
   try {
     const mongoose = require('mongoose');
@@ -186,8 +213,7 @@ router.get('/network-facilities', async (req, res, next) => {
       }
     }
 
-    // Fallback demonstration facilities if database is offline or empty (guarantees offline and test demo availability)
-    if (facilities.length === 0 && (!isDbConnected || !state && !city)) {
+    if (facilities.length === 0 && (!isDbConnected || (!state && !city && !type))) {
       const defaultDemonstrationFacilities = [
         {
           id: 'fac-bb-01',

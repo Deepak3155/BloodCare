@@ -3,7 +3,7 @@ const http = require('http');
 const mongoose = require('mongoose');
 const app = require('./app');
 const { connectDatabase } = require('./config/database');
-const { Server } = require('socket.io');
+const { initTrackingSocket } = require('./sockets/trackingSocket');
 
 // Startup Validation
 const requiredEnvVars = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET', 'MONGODB_URI'];
@@ -21,18 +21,17 @@ connectDatabase();
 
 const server = http.createServer(app);
 
-// Initialize Socket.io
-const io = new Server(server, {
-  cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
-    methods: ['GET', 'POST'],
-    credentials: true,
-  },
-});
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  'http://localhost:5173',
+].filter(Boolean);
+
+// Initialize Socket.io + BloodCare emergency tracking rooms
+const io = initTrackingSocket(server, allowedOrigins);
 
 io.on('connection', (socket) => {
-  console.log(`Socket connected: ${socket.id}`);
-  
+  console.log(`Socket connected: ${socket.id} (user=${socket.user?.id || 'unknown'})`);
+
   socket.on('disconnect', () => {
     console.log(`Socket disconnected: ${socket.id}`);
   });
@@ -50,7 +49,11 @@ const gracefulShutdown = (signal) => {
   if (isShuttingDown) return;
   isShuttingDown = true;
   console.log(`${signal} received. Shutting down gracefully...`);
-  
+
+  io.close(() => {
+    console.log('Socket.IO server closed.');
+  });
+
   serverInstance.close(async () => {
     console.log('HTTP server closed.');
     try {
@@ -74,7 +77,7 @@ process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 // Handle uncaught exceptions
-process.on('uncaughtException', err => {
+process.on('uncaughtException', (err) => {
   console.error('UNCAUGHT EXCEPTION! Shutting down...');
   console.error(err.name, err.message, err.stack);
   if (!isShuttingDown) {
@@ -85,7 +88,7 @@ process.on('uncaughtException', err => {
 });
 
 // Handle unhandled promise rejections
-process.on('unhandledRejection', err => {
+process.on('unhandledRejection', (err) => {
   console.error('UNHANDLED REJECTION! Shutting down...');
   console.error(err.name, err.message);
   if (!isShuttingDown) {

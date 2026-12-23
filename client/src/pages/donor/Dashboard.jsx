@@ -4,6 +4,7 @@ import * as donorApi from '../../features/donor/services/donorApi';
 import useAuthStore from '../../store/authStore';
 import defaultApiClient from '../../services/api';
 import MlInsightsCard from '../../components/MlInsightsCard';
+import DonorLiveTrackingCard from '../../components/DonorLiveTrackingCard';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
@@ -49,7 +50,7 @@ const RBC_COMPATIBILITY = {
 };
 
 const Dashboard = () => {
-  const { user } = useAuthStore();
+  const { user, token } = useAuthStore();
   const [stats, setStats] = useState(null);
   const [profile, setProfile] = useState(null);
   const [recentDonations, setRecentDonations] = useState([]);
@@ -65,7 +66,6 @@ const Dashboard = () => {
       setStats(loadedStats);
       setEmergencyOn(loadedStats?.emergencyAvailability || false);
 
-      // Concurrently load optional profile, appointments, donations safely
       const safeInvoke = (fnName) => {
         try {
           const fn = donorApi[fnName];
@@ -123,30 +123,25 @@ const Dashboard = () => {
 
   const [now] = useState(() => Date.now());
 
-  // Derive eligibility based on backend eligibility service evaluation and nextEligibleDate
   const isEligible = useMemo(() => {
-    // If backend provided detailed eligibility evaluation on profile, respect it directly
     if (profile?.eligibility) {
       return Boolean(profile.eligibility.eligible);
     }
-    // If nextEligibleDate is null: could be permanent deferral, suspension, or brand new donor
     if (!stats?.nextEligibleDate) {
       if (stats?.currentAvailability === 'DEFERRED' || stats?.currentAvailability === 'UNAVAILABLE') {
         return false;
       }
-      return true; // First-time or active donor with no recorded deferral
+      return true;
     }
     return new Date(stats.nextEligibleDate).getTime() <= now;
   }, [profile, stats, now]);
 
-  // Calculate days remaining in recovery interval
   const recoveryDaysRemaining = useMemo(() => {
     if (!stats?.nextEligibleDate) return 0;
     const diff = new Date(stats.nextEligibleDate).getTime() - now;
     return diff > 0 ? Math.ceil(diff / (1000 * 60 * 60 * 24)) : 0;
   }, [stats, now]);
 
-  // Derive effective blood group without silently assuming O+ if unknown
   const effectiveBloodGroup = useMemo(() => {
     return profile?.bloodGroup || user?.bloodGroup || stats?.bloodGroup || null;
   }, [profile, user, stats]);
@@ -163,11 +158,10 @@ const Dashboard = () => {
     return RBC_COMPATIBILITY[effectiveBloodGroup] || { give: 'Compatible Recipients', receive: 'Compatible Donors' };
   }, [effectiveBloodGroup]);
 
-  // Find next upcoming active appointment (only BOOKED, CONFIRMED, or CHECKED_IN scheduled for today or future)
   const nextAppointment = useMemo(() => {
     if (!upcomingAppointments || !upcomingAppointments.length) return null;
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const current = new Date();
+    const startOfToday = new Date(current.getFullYear(), current.getMonth(), current.getDate()).getTime();
     const active = upcomingAppointments.filter(apt => {
       const isStatusActive = ['BOOKED', 'CONFIRMED', 'CHECKED_IN'].includes(apt.status);
       const aptTime = new Date(apt.appointmentDate).getTime();
@@ -177,17 +171,32 @@ const Dashboard = () => {
     return active.sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate))[0];
   }, [upcomingAppointments]);
 
-  // Monogram initials
   const initials = useMemo(() => {
     const first = user?.firstName?.charAt(0)?.toUpperCase() || 'D';
     const last = user?.lastName?.charAt(0)?.toUpperCase() || '';
     return `${first}${last}`;
   }, [user]);
 
-  const mlApiClient = useMemo(
-    () => donorApi?.apiClient || donorApi?.api || donorApi?.default || defaultApiClient,
-    []
-  );
+  const mlApiClient = useMemo(() => {
+    for (const key of ['apiClient', 'api', 'default']) {
+      try {
+        const candidate = donorApi[key];
+        if (candidate) return candidate;
+      } catch {
+        // Vitest mock proxy throws on undeclared export access
+      }
+    }
+    return defaultApiClient;
+  }, []);
+
+  const getAuthHeaders = useCallback(() => {
+    const activeToken = token || localStorage.getItem('accessToken') || localStorage.getItem('token');
+    return activeToken ? { Authorization: `Bearer ${activeToken}` } : {};
+  }, [token]);
+
+  const activeLiveEmergency = useMemo(() => {
+    return stats?.activeEmergencyDispatch || profile?.activeEmergencyDispatch || null;
+  }, [stats, profile]);
 
   if (loading) {
     return (
@@ -219,7 +228,6 @@ const Dashboard = () => {
       {/* SECTION 1: Google Stitch Donor Profile Overview Card */}
       <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-xs">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-          {/* Left: Donor Identity & Clinical Registration */}
           <div className="flex items-start sm:items-center gap-4 min-w-0">
             <div className="relative shrink-0">
               <div className="w-16 h-16 rounded-2xl bg-[#142B4A] flex items-center justify-center text-white font-extrabold text-xl shadow-xs">
@@ -266,9 +274,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* Center / Right: Blood Group & Quick Action CTA */}
           <div className="flex flex-wrap items-center gap-4 shrink-0">
-            {/* Prominent Blood Group Badge */}
             <div className="flex items-center gap-3 p-3 rounded-xl bg-red-50/60 border border-red-100">
               <div className="w-10 h-10 rounded-xl bg-[#F06464] text-white flex items-center justify-center shadow-xs shrink-0">
                 <Droplet className="w-5 h-5 fill-white" />
@@ -283,7 +289,6 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Book Appointment Shortcut */}
             <Link to="/donor/appointments">
               <Button variant="teal" size="md" className="gap-2 shadow-xs whitespace-nowrap">
                 <Calendar className="w-4 h-4" /> Book Appointment
@@ -295,7 +300,6 @@ const Dashboard = () => {
 
       {/* SECTION 2: 4-Column Bento Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: Total Donations */}
         <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Total Donations</span>
@@ -316,7 +320,6 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Metric 2: Blood Group Profile */}
         <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Blood Group</span>
@@ -343,7 +346,6 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Metric 3: Next Scheduled Session */}
         <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Next Session</span>
@@ -376,7 +378,6 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Metric 4: Readiness & Eligibility */}
         <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Readiness Metric</span>
@@ -407,7 +408,6 @@ const Dashboard = () => {
 
       {/* SECTION 3: Main Two-Column Workflow Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* LEFT COLUMN: 8 of 12 columns (~66%) */}
         <div className="lg:col-span-8 space-y-5">
           {/* Card A: Donation Eligibility & Status Card */}
           <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs">
@@ -431,7 +431,6 @@ const Dashboard = () => {
               </Badge>
             </div>
 
-            {/* 3 Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-4">
               <div className="p-3.5 rounded-xl bg-[#F8F9FF] border border-[#E2E8F0] flex flex-col justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Last Donation</span>
@@ -642,6 +641,14 @@ const Dashboard = () => {
 
         {/* RIGHT COLUMN: 4 of 12 columns (~33%) */}
         <div className="lg:col-span-4 space-y-5">
+          {/* Additive Opt-In Live Tracking Card (shown only when an active emergency dispatch exists) */}
+          {activeLiveEmergency && (
+            <DonorLiveTrackingCard
+              emergency={activeLiveEmergency}
+              getAuthHeaders={getAuthHeaders}
+            />
+          )}
+
           {/* Widget 1: Quick Actions */}
           <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs">
             <h2 className="text-sm font-bold text-[#172B4D] mb-3">Quick Actions</h2>
@@ -727,7 +734,6 @@ const Dashboard = () => {
                 <HeartPulse className="w-4.5 h-4.5" />
               </div>
 
-              {/* Accessible Toggle Button matching test spec */}
               <button 
                 type="button"
                 onClick={handleEmergencyToggle}

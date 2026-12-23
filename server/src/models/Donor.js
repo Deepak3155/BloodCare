@@ -20,6 +20,9 @@ const donorSchema = new mongoose.Schema({
   donorStatus: { type: String, enum: Object.values(DONOR_STATUS), default: DONOR_STATUS.ACTIVE },
   availabilityStatus: { type: String, enum: Object.values(DONOR_AVAILABILITY), default: DONOR_AVAILABILITY.AVAILABLE },
   emergencyAvailability: { type: Boolean, default: false },
+  isLiveSharing: { type: Boolean, default: false },
+  lastLocationPingAt: { type: Date, default: null },
+  cooldownUntil: { type: Date, default: null },
   totalDonations: { type: Number, default: 0 },
   totalPoints: { type: Number, default: 0 },
   lastDonationDate: { type: Date },
@@ -41,5 +44,6 @@ donorSchema.index({ city: 1, state: 1 });
 donorSchema.index({ availabilityStatus: 1 });
 donorSchema.index({ emergencyAvailability: 1 });
 donorSchema.index({ nextEligibleDate: 1 });
+donorSchema.index({ cooldownUntil: 1 });
 
 module.exports = mongoose.model('Donor', donorSchema);

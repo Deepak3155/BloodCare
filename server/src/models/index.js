@@ -31,6 +31,7 @@ const Session = require('./Session');
 const Token = require('./Token');
 const SystemSetting = require('./SystemSetting');
 const WebhookEvent = require('./WebhookEvent');
+const DonorTelemetry = require('./donorTelemetry.model');
 
 const DonorScreening = require('./DonorScreening');
 const ComponentConfiguration = require('./ComponentConfiguration');
@@ -43,6 +44,7 @@ module.exports = {
   ComponentConfiguration,
   SystemSetting,
   WebhookEvent,
+  DonorTelemetry,
   User, BloodBank, BloodBankBranch, Donor, Hospital, Staff, Patient,
   Donation, Deferral, BloodUnit, LabResult, BloodComponent,
   StorageLocation, InventoryTransaction, BloodRequest, EmergencyRequest,

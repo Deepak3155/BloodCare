@@ -3,10 +3,11 @@ import { ToastProvider } from './components/ui/Toast';
 import { useEffect } from 'react';
 import router from './routes';
 import useAuthStore from './store/authStore';
+import BloodCareChatbot from './components/BloodCareChatbot';
 
 function App() {
   const { initialize } = useAuthStore();
-  
+
   useEffect(() => {
     initialize();
   }, [initialize]);
@@ -15,6 +16,7 @@ function App() {
     <>
       <ToastProvider />
       <RouterProvider router={router} />
+      <BloodCareChatbot />
     </>
   );
 }
