@@ -89,10 +89,13 @@ router.post('/chat', async (req, res) => {
       for (const model of FALLBACK_MODEL_CHAIN) {
         try {
           const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
             {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+              },
               body: JSON.stringify({
                 systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
                 contents,
@@ -103,7 +106,10 @@ router.post('/chat', async (req, res) => {
 
           if (response.ok) {
             const data = await response.json();
-            const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            const reply = data?.candidates?.[0]?.content?.parts
+              ?.map((part) => part?.text || '')
+              .join('')
+              .trim();
             if (reply) {
               return res.json({ success: true, reply, source: model });
             }
