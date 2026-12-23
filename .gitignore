@@ -45,3 +45,8 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Python bytecode & cache
+**/__pycache__/
+*.py[cod]
+
