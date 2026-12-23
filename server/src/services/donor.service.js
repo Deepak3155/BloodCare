@@ -1,8 +1,80 @@
 const { Donor, User, Donation, Deferral, Appointment, DonorAchievement, Certificate, BloodRequest, BloodBank, BloodBankBranch } = require('../models');
+const EmergencyRequest = require('../models/EmergencyRequest');
 const { USER_ROLES, DONOR_STATUS, DONOR_AVAILABILITY, VERIFICATION_STATUS } = require('../constants');
 const eligibilityService = require('./donorEligibility.service');
 const auditService = require('./audit.service');
 const { calculateDistanceKm, validateCoordinates } = require('../utils/geolocation');
+
+const CLOSED_EMERGENCY_STATUSES = ['FULFILLED', 'CANCELLED', 'EXPIRED', 'CLOSED', 'REJECTED'];
+
+const COMPATIBLE_RECIPIENT_GROUPS = {
+  O_NEGATIVE: ['O_NEGATIVE', 'O_POSITIVE', 'A_NEGATIVE', 'A_POSITIVE', 'B_NEGATIVE', 'B_POSITIVE', 'AB_NEGATIVE', 'AB_POSITIVE'],
+  O_POSITIVE: ['O_POSITIVE', 'A_POSITIVE', 'B_POSITIVE', 'AB_POSITIVE'],
+  A_NEGATIVE: ['A_NEGATIVE', 'A_POSITIVE', 'AB_NEGATIVE', 'AB_POSITIVE'],
+  A_POSITIVE: ['A_POSITIVE', 'AB_POSITIVE'],
+  B_NEGATIVE: ['B_NEGATIVE', 'B_POSITIVE', 'AB_NEGATIVE', 'AB_POSITIVE'],
+  B_POSITIVE: ['B_POSITIVE', 'AB_POSITIVE'],
+  AB_NEGATIVE: ['AB_NEGATIVE', 'AB_POSITIVE'],
+  AB_POSITIVE: ['AB_POSITIVE'],
+  'O-': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
+  'O+': ['O+', 'A+', 'B+', 'AB+'],
+  'A-': ['A-', 'A+', 'AB-', 'AB+'],
+  'A+': ['A+', 'AB+'],
+  'B-': ['B-', 'B+', 'AB-', 'AB+'],
+  'B+': ['B+', 'AB+'],
+  'AB-': ['AB-', 'AB+'],
+  'AB+': ['AB+'],
+};
+
+const findActiveEmergencyDispatchForDonor = async (donor, eligibility = null) => {
+  try {
+    if (!donor) return null;
+    if (donor.donorStatus !== DONOR_STATUS.ACTIVE) return null;
+    if (donor.availabilityStatus !== DONOR_AVAILABILITY.AVAILABLE) return null;
+    if (!donor.emergencyAvailability) return null;
+    if (donor.cooldownUntil && new Date(donor.cooldownUntil) > new Date()) return null;
+    if (eligibility && eligibility.eligible === false) return null;
+
+    const compatibleGroups =
+      COMPATIBLE_RECIPIENT_GROUPS[donor.bloodGroup] ||
+      (donor.bloodGroup ? [donor.bloodGroup] : []);
+    if (!compatibleGroups.length) return null;
+
+    const emergency = await EmergencyRequest.findOne({
+      status: { $nin: CLOSED_EMERGENCY_STATUSES },
+      bloodGroup: { $in: compatibleGroups },
+    })
+      .populate('hospitalId', 'displayName legalName address city state latitude longitude')
+      .sort({ requiredImmediately: -1, createdAt: -1 })
+      .lean();
+
+    if (!emergency) return null;
+
+    const hospital = emergency.hospitalId || {};
+
+    return {
+      _id: emergency._id,
+      id: emergency._id,
+      code: emergency.emergencyCode,
+      emergencyCode: emergency.emergencyCode,
+      bloodGroup: emergency.bloodGroup,
+      rhFactor: emergency.rhFactor,
+      componentType: emergency.componentType,
+      unitsRequired: emergency.unitsRequired,
+      severity: emergency.severity,
+      status: emergency.status,
+      hospitalLocation: emergency.hospitalLocation || hospital.address || null,
+      hospitalName: hospital.displayName || hospital.legalName || null,
+      hospitalCity: hospital.city || null,
+      hospitalLatitude: typeof hospital.latitude === 'number' ? hospital.latitude : null,
+      hospitalLongitude: typeof hospital.longitude === 'number' ? hospital.longitude : null,
+      createdAt: emergency.createdAt,
+    };
+  } catch (err) {
+    console.error('Error finding active emergency dispatch for donor:', err.message);
+    return null;
+  }
+};
 
 // DTO Mappers
 const toPublicDTO = (donor, user, distanceKm = null) => {
@@ -82,12 +154,20 @@ exports.getMyProfile = async (userId) => {
   const donor = await Donor.findOne({ userId });
   if (!donor) throw Object.assign(new Error('Donor profile not found'), { statusCode: 404 });
   const eligibility = await eligibilityService.evaluateDonorEligibility(donor);
-  return toPrivateDTO(donor, user, eligibility, null, true);
+  const activeEmergencyDispatch = await findActiveEmergencyDispatchForDonor(donor, eligibility);
+
+  return {
+    ...toPrivateDTO(donor, user, eligibility, null, true),
+    donorConsent: Boolean(donor.donorConsent),
+    privacyConsent: Boolean(donor.privacyConsent),
+    isLiveSharing: Boolean(donor.isLiveSharing),
+    activeEmergencyDispatch,
+  };
 };
 
 exports.updateMyProfile = async (userId, updateData) => {
   const { firstName, lastName, phone, avatar, ...donorData } = updateData;
-  
+
   if (firstName || lastName || phone || avatar) {
     const userUpdates = {};
     if (firstName) userUpdates.firstName = firstName;
@@ -98,7 +178,7 @@ exports.updateMyProfile = async (userId, updateData) => {
   }
 
   const donor = await Donor.findOneAndUpdate({ userId }, donorData, { new: true });
-  
+
   await auditService.createAuditLog({
     actorUserId: userId,
     action: 'DONOR_UPDATED',
@@ -111,11 +191,11 @@ exports.updateMyProfile = async (userId, updateData) => {
 
 exports.updateAvailability = async (userId, availabilityStatus) => {
   const donor = await Donor.findOneAndUpdate(
-    { userId }, 
-    { availabilityStatus }, 
+    { userId },
+    { availabilityStatus },
     { new: true }
   );
-  
+
   await auditService.createAuditLog({
     actorUserId: userId,
     action: 'DONOR_AVAILABILITY_CHANGED',
@@ -123,7 +203,7 @@ exports.updateAvailability = async (userId, availabilityStatus) => {
     entityId: donor._id,
     newValues: { availabilityStatus }
   });
-  
+
   return donor;
 };
 
@@ -155,13 +235,13 @@ exports.updateEmergencyAvailability = async (userId, emergencyAvailability) => {
 
 exports.searchDonors = async (queryData) => {
   const { bloodGroup, city, state, availabilityStatus, emergencyAvailability, latitude, longitude, maxDistanceKm, sortBy, page = 1, limit = 20 } = queryData;
-  
-  const filter = { 
+
+  const filter = {
     deletedAt: { $exists: false },
     donorStatus: DONOR_STATUS.ACTIVE,
     availabilityStatus: { $ne: DONOR_AVAILABILITY.DO_NOT_CONTACT }
   };
-  
+
   if (bloodGroup) filter.bloodGroup = bloodGroup;
   if (city) filter.city = new RegExp(city, 'i');
   if (state) filter.state = new RegExp(state, 'i');
@@ -234,7 +314,7 @@ exports.listDonors = async (filters, page = 1, limit = 20) => {
   const safePage = Math.max(Number(page) || 1, 1);
   const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
   const skip = (safePage - 1) * safeLimit;
-  
+
   const query = { deletedAt: { $exists: false } };
   if (filters.bloodGroup) query.bloodGroup = filters.bloodGroup;
   if (filters.donorStatus) query.donorStatus = filters.donorStatus;
@@ -419,7 +499,7 @@ exports.getDonorById = async (id, requestingUser = null) => {
   }
 
   // 4. BLOOD_BANK_ADMIN: verify complete server-side ownership chain:
-  // Authenticated user → assigned blood bank → authorized branches → operational appointment/donation → donor.
+  // Authenticated user -> assigned blood bank -> authorized branches -> operational appointment/donation -> donor.
   // Never trust client-supplied branchId or bloodBankId.
   if (requestingUser && requestingUser.role === USER_ROLES.BLOOD_BANK_ADMIN) {
     const authorizerId = requestingUser.sub || requestingUser._id;
@@ -670,10 +750,14 @@ exports.getRequestHistory = async (userId) => {
 exports.getDonorStats = async (userId) => {
   const donor = await Donor.findOne({ userId });
   if (!donor) throw Object.assign(new Error('Donor not found'), { statusCode: 404 });
-  
-  const achievementsCount = await DonorAchievement.countDocuments({ donorId: donor._id });
-  const certificatesCount = await Certificate.countDocuments({ donorId: donor._id });
-  const eligibility = await eligibilityService.evaluateDonorEligibility(donor);
+
+  const [achievementsCount, certificatesCount, eligibility] = await Promise.all([
+    DonorAchievement.countDocuments({ donorId: donor._id }),
+    Certificate.countDocuments({ donorId: donor._id }),
+    eligibilityService.evaluateDonorEligibility(donor),
+  ]);
+
+  const activeEmergencyDispatch = await findActiveEmergencyDispatchForDonor(donor, eligibility);
 
   return {
     totalDonations: donor.totalDonations,
@@ -682,8 +766,10 @@ exports.getDonorStats = async (userId) => {
     nextEligibleDate: eligibility.nextEligibleDate,
     currentAvailability: donor.availabilityStatus,
     emergencyAvailability: donor.emergencyAvailability,
+    isLiveSharing: Boolean(donor.isLiveSharing),
     achievementsCount,
-    certificatesCount
+    certificatesCount,
+    activeEmergencyDispatch,
   };
 };
 
@@ -691,7 +777,7 @@ exports.getDonorHistoryTimeline = async (donorId) => {
   const deferrals = await Deferral.find({ donorId }).lean();
   const donations = await Donation.find({ donorId }).lean();
   const achievements = await DonorAchievement.find({ donorId }).populate('achievementId').lean();
-  
+
   // Merging and sorting events
   const timeline = [];
   deferrals.forEach(d => timeline.push({ type: 'DEFERRAL', date: d.createdAt, data: d }));

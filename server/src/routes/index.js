@@ -12,6 +12,7 @@ const bloodRequestRoutes = require('./bloodRequest.routes');
 const patientRoutes = require('./patient.routes');
 
 const hospitalRoutes = require('./hospital.routes');
+const aiRoutes = require('./ai.routes');
 const router = express.Router();
 
 router.use('/health', healthRoutes);
@@ -25,6 +26,7 @@ router.use('/inventory', inventoryRoutes);
 router.use('/blood-requests', bloodRequestRoutes);
 router.use('/patients', patientRoutes);
 router.use('/hospitals', hospitalRoutes);
+router.use('/ai', aiRoutes);
 router.use('/donation-camps', require('./donationCamp.routes'));
 router.use('/emergency-requests', require('./emergencyRequest.routes'));
 router.use('/notifications', require('./notification.routes'));

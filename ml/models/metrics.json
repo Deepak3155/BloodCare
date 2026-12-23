@@ -1,0 +1,21 @@
+{
+  "demand_forecasting": {
+    "model": "GradientBoostingRegressor",
+    "train_records": 640,
+    "test_records": 160,
+    "MAE": 2.008,
+    "RMSE": 3.1496,
+    "sMAPE": 15.1502,
+    "R2": 0.8711
+  },
+  "donor_availability": {
+    "model": "LogisticRegression (balanced)",
+    "train_records": 598,
+    "test_records": 150,
+    "Accuracy": 0.7733,
+    "Precision": 0.5606,
+    "Recall": 0.881,
+    "F1": 0.6852,
+    "ROC_AUC": 0.8455
+  }
+}

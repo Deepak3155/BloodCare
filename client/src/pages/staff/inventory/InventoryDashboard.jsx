@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { getInventoryAvailability, getInventoryList } from '../../../features/inventory/services/inventoryApi';
+import api from '../../../services/api';
+import MlInsightsCard from '../../../components/MlInsightsCard';
 import { Card, CardContent } from '../../../components/ui/Card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../components/ui/Table';
 import { EmptyState } from '../../../components/ui/EmptyState';
@@ -12,6 +14,14 @@ import { Button } from '../../../components/ui/Button';
 
 const BLOOD_GROUPS = ['ALL', 'A_POSITIVE', 'A_NEGATIVE', 'B_POSITIVE', 'B_NEGATIVE', 'AB_POSITIVE', 'AB_NEGATIVE', 'O_POSITIVE', 'O_NEGATIVE'];
 const COMPONENT_TYPES = ['ALL', 'WHOLE_BLOOD', 'RED_BLOOD_CELLS', 'PLASMA', 'PLATELETS'];
+
+const ML_COMPONENT_MAP = {
+  ALL: 'PRBC',
+  RED_BLOOD_CELLS: 'PRBC',
+  PLASMA: 'FFP',
+  PLATELETS: 'Platelets',
+  WHOLE_BLOOD: 'Whole Blood',
+};
 
 const formatBloodGroup = (bg, rh) => {
   if (!bg) return 'Unknown';
@@ -130,6 +140,47 @@ const InventoryDashboard = () => {
   const totalAvailableUnits =
     (availability.units || []).reduce((acc, u) => acc + (u.count || 0), 0) +
     (availability.components || []).reduce((acc, c) => acc + (c.count || 0), 0);
+
+  // Derive real-time ML demand forecast context from active filters & live stock
+  const mlContext = useMemo(() => {
+    const targetGroupKey = bloodGroupFilter !== 'ALL' ? bloodGroupFilter : 'O_POSITIVE';
+    const matchesTargetGroup = (entry) => {
+      const bg = entry?._id?.bloodGroup;
+      const rh = entry?._id?.rhFactor;
+      return bg === targetGroupKey || `${bg}_${rh}` === targetGroupKey;
+    };
+
+    const wholeBloodCount =
+      componentTypeFilter === 'ALL' || componentTypeFilter === 'WHOLE_BLOOD'
+        ? (availability.units || [])
+            .filter(matchesTargetGroup)
+            .reduce((acc, u) => acc + (u.count || 0), 0)
+        : 0;
+
+    const componentCount = (availability.components || [])
+      .filter((c) => {
+        if (!matchesTargetGroup(c)) return false;
+        if (componentTypeFilter === 'ALL') return true;
+        return c._id?.componentType === componentTypeFilter;
+      })
+      .reduce((acc, c) => acc + (c.count || 0), 0);
+
+    const now = new Date();
+    return {
+      blood_group: formatBloodGroup(targetGroupKey),
+      blood_component: ML_COMPONENT_MAP[componentTypeFilter] || 'PRBC',
+      available_units: wholeBloodCount + componentCount,
+      expiry_units: statusBreakdown.EXPIRED || 0,
+      month: now.toLocaleString('en-US', { month: 'long' }),
+      dayofweek: (now.getDay() + 6) % 7,
+    };
+  }, [
+    availability.units,
+    availability.components,
+    bloodGroupFilter,
+    componentTypeFilter,
+    statusBreakdown.EXPIRED,
+  ]);
 
   return (
     <div className="space-y-6">
@@ -461,6 +512,16 @@ const InventoryDashboard = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* Additive Real-Time ML Demand Forecast (Synced with Stock & Filters) */}
+      <div data-testid="inventory-ml-insights">
+        <MlInsightsCard
+          apiClient={api}
+          title="Inventory Demand Forecast"
+          showModelTelemetry={false}
+          context={mlContext}
+        />
+      </div>
     </div>
   );
 };
