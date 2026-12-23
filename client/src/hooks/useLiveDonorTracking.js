@@ -25,6 +25,8 @@ export function useLiveDonorTracking({
   const watchIdRef = useRef(null);
   const abortRef = useRef(null);
   const lastSentAtRef = useRef(0);
+  const isSharingRef = useRef(false);
+  const socketCleanupRef = useRef(null);
   const baseUrl = resolveApiBaseUrl(apiBaseUrl);
 
   const sendPing = useCallback(
@@ -74,6 +76,13 @@ export function useLiveDonorTracking({
     [baseUrl, emergencyId, getAuthHeaders, onTelemetryUpdate]
   );
 
+  const teardownSocketListeners = useCallback(() => {
+    if (socketCleanupRef.current) {
+      socketCleanupRef.current();
+      socketCleanupRef.current = null;
+    }
+  }, []);
+
   const stopSharing = useCallback(
     async (reason = 'MANUAL_STOP') => {
       if (watchIdRef.current !== null && navigator.geolocation) {
@@ -81,27 +90,42 @@ export function useLiveDonorTracking({
         watchIdRef.current = null;
       }
       abortRef.current?.abort();
+      teardownSocketListeners();
+
+      if (emergencyId) {
+        try {
+          const socket = getTrackingSocket();
+          socket.emit('tracking:leave', { emergencyId });
+        } catch (_err) {
+          // Ignore socket leave errors during teardown
+        }
+      }
+
+      lastSentAtRef.current = 0;
+      isSharingRef.current = false;
       setIsSharing(false);
       setStatus('STOPPED');
 
-      try {
-        const headers = {
-          'Content-Type': 'application/json',
-          ...(getAuthHeaders ? getAuthHeaders() : {}),
-        };
-        await fetch(`${baseUrl}/geolocation/live/stop`, {
-          method: 'POST',
-          credentials: 'include',
-          headers,
-          body: JSON.stringify({ emergencyId, reason }),
-        });
-      } catch (_err) {
-        // Ignore teardown network errors
+      if (emergencyId) {
+        try {
+          const headers = {
+            'Content-Type': 'application/json',
+            ...(getAuthHeaders ? getAuthHeaders() : {}),
+          };
+          await fetch(`${baseUrl}/geolocation/live/stop`, {
+            method: 'POST',
+            credentials: 'include',
+            headers,
+            body: JSON.stringify({ emergencyId, reason }),
+          });
+        } catch (_err) {
+          // Ignore teardown network errors
+        }
       }
 
       onTelemetryStopped?.({ emergencyId, reason });
     },
-    [baseUrl, emergencyId, getAuthHeaders, onTelemetryStopped]
+    [baseUrl, emergencyId, getAuthHeaders, onTelemetryStopped, teardownSocketListeners]
   );
 
   const startSharing = useCallback(() => {
@@ -116,23 +140,54 @@ export function useLiveDonorTracking({
       return;
     }
 
+    // Prevent duplicate watchers if called repeatedly
+    if (watchIdRef.current !== null) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+    teardownSocketListeners();
+
     setError(null);
     setStatus('STARTING');
+    lastSentAtRef.current = 0;
 
     const socket = getTrackingSocket();
-    socket.emit('tracking:join', { emergencyId });
+    const joinRoom = () => {
+      socket.emit('tracking:join', { emergencyId });
+    };
+    const handleSocketError = (payload) => {
+      if (payload?.message) {
+        setError(payload.message);
+      }
+    };
+
+    if (socket.connected) {
+      joinRoom();
+    }
+    socket.on('connect', joinRoom);
+    socket.on('tracking:error', handleSocketError);
+
+    socketCleanupRef.current = () => {
+      socket.off('connect', joinRoom);
+      socket.off('tracking:error', handleSocketError);
+    };
 
     watchIdRef.current = navigator.geolocation.watchPosition(
       async (pos) => {
         const now = Date.now();
-        if (now - lastSentAtRef.current < PING_INTERVAL_MS) return;
+        if (lastSentAtRef.current !== 0 && now - lastSentAtRef.current < PING_INTERVAL_MS) {
+          return;
+        }
         lastSentAtRef.current = now;
 
         try {
           await sendPing(pos.coords);
+          isSharingRef.current = true;
           setIsSharing(true);
           setStatus('ACTIVE');
+          setError(null);
         } catch (err) {
+          if (err?.name === 'AbortError') return;
           setError(err.message);
           setStatus('ERROR');
         }
@@ -140,20 +195,44 @@ export function useLiveDonorTracking({
       (geoErr) => {
         setError(geoErr.message || 'Location permission denied or unavailable.');
         setStatus('ERROR');
+        isSharingRef.current = false;
         setIsSharing(false);
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
     );
-  }, [emergencyId, sendPing]);
+  }, [emergencyId, sendPing, teardownSocketListeners]);
 
   useEffect(() => {
     return () => {
       if (watchIdRef.current !== null && navigator.geolocation) {
         navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
       }
       abortRef.current?.abort();
+      teardownSocketListeners();
+
+      if (isSharingRef.current && emergencyId) {
+        isSharingRef.current = false;
+        try {
+          const socket = getTrackingSocket();
+          socket.emit('tracking:leave', { emergencyId });
+        } catch (_err) {
+          // Ignore teardown errors
+        }
+        const headers = {
+          'Content-Type': 'application/json',
+          ...(getAuthHeaders ? getAuthHeaders() : {}),
+        };
+        fetch(`${baseUrl}/geolocation/live/stop`, {
+          method: 'POST',
+          credentials: 'include',
+          keepalive: true,
+          headers,
+          body: JSON.stringify({ emergencyId, reason: 'UNMOUNT' }),
+        }).catch(() => {});
+      }
     };
-  }, []);
+  }, [baseUrl, emergencyId, getAuthHeaders, teardownSocketListeners]);
 
   return { isSharing, status, error, lastPing, startSharing, stopSharing };
 }

@@ -1,24 +1,38 @@
 import { create } from 'zustand';
 import api from '../services/api';
 
+let initPromise = null;
+
+function teardownSocketSafely() {
+  import('../services/socket')
+    .then(({ disconnectTrackingSocket }) => {
+      disconnectTrackingSocket?.();
+    })
+    .catch(() => {});
+}
+
 const useAuthStore = create((set, get) => ({
   user: null,
   accessToken: null,
   isAuthenticated: false,
   isLoading: false,
   isInitialized: false,
-  
-  setAuth: (user, accessToken) => set({ 
-    user, 
-    accessToken, 
-    isAuthenticated: !!user 
-  }),
-  
-  clearAuth: () => set({ 
-    user: null, 
-    accessToken: null, 
-    isAuthenticated: false 
-  }),
+
+  setAuth: (user, accessToken) =>
+    set({
+      user,
+      accessToken,
+      isAuthenticated: !!user,
+    }),
+
+  clearAuth: () => {
+    teardownSocketSafely();
+    set({
+      user: null,
+      accessToken: null,
+      isAuthenticated: false,
+    });
+  },
 
   login: async (credentials) => {
     set({ isLoading: true });
@@ -60,10 +74,9 @@ const useAuthStore = create((set, get) => ({
     try {
       const { data } = await api.post('/auth/refresh');
       const { accessToken } = data.data;
-      
-      // We must fetch the user if we just got a new token on initialization
+
       const meRes = await api.get('/auth/me', {
-        headers: { Authorization: `Bearer ${accessToken}` }
+        headers: { Authorization: `Bearer ${accessToken}` },
       });
       get().setAuth(meRes.data.data.user, accessToken);
       return true;
@@ -81,12 +94,20 @@ const useAuthStore = create((set, get) => ({
       console.error('Failed to fetch user', error);
     }
   },
-  
+
   initialize: async () => {
+    if (initPromise) return initPromise;
     set({ isInitialized: false });
-    await get().refreshSession();
-    set({ isInitialized: true });
-  }
+    initPromise = (async () => {
+      try {
+        await get().refreshSession();
+      } finally {
+        set({ isInitialized: true });
+        initPromise = null;
+      }
+    })();
+    return initPromise;
+  },
 }));
 
 export default useAuthStore;

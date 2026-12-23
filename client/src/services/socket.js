@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import useAuthStore from '../store/authStore';
 
 let socketInstance = null;
 
@@ -6,12 +7,18 @@ function resolveSocketUrl() {
   if (import.meta.env.VITE_SOCKET_URL) {
     return import.meta.env.VITE_SOCKET_URL;
   }
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
-  return apiUrl.replace(/\/api\/v1\/?$/, '');
+  const apiUrl = import.meta.env.VITE_API_URL;
+  if (apiUrl && /^https?:\/\//i.test(apiUrl)) {
+    return apiUrl.replace(/\/api\/v1\/?$/, '');
+  }
+  // undefined => same-origin (uses Vite /socket.io proxy in local dev)
+  return undefined;
 }
 
 function getAuthToken() {
   try {
+    const storeToken = useAuthStore.getState().accessToken;
+    if (storeToken) return storeToken;
     return (
       localStorage.getItem('accessToken') ||
       localStorage.getItem('token') ||
@@ -34,8 +41,12 @@ export function getTrackingSocket(tokenOverride = null) {
       autoConnect: false,
       auth: token ? { token } : undefined,
     });
-  } else if (token) {
+  } else if (token && socketInstance.auth?.token !== token) {
     socketInstance.auth = { token };
+    if (socketInstance.connected) {
+      socketInstance.disconnect().connect();
+      return socketInstance;
+    }
   }
 
   if (!socketInstance.connected) {

@@ -11,13 +11,29 @@ function pruneExpired(now) {
       seenKeys.delete(k);
     }
   }
+  while (seenKeys.size >= MAX_KEYS) {
+    const oldestKey = seenKeys.keys().next().value;
+    if (!oldestKey) break;
+    seenKeys.delete(oldestKey);
+  }
+}
+
+function canonicalize(value) {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(canonicalize);
+  return Object.keys(value)
+    .sort()
+    .reduce((acc, key) => {
+      acc[key] = canonicalize(value[key]);
+      return acc;
+    }, {});
 }
 
 function buildPayloadDigest(body) {
   if (!body || typeof body !== 'object') return '';
   return crypto
     .createHash('sha256')
-    .update(JSON.stringify(body))
+    .update(JSON.stringify(canonicalize(body)))
     .digest('hex')
     .slice(0, 12);
 }
@@ -66,6 +82,15 @@ function requireIdempotencyKey(req, res, next) {
         ...current,
         status: res.statusCode,
       });
+    }
+  });
+
+  res.on('close', () => {
+    if (!res.writableEnded) {
+      const current = seenKeys.get(scopeKey);
+      if (current?.status === 'IN_FLIGHT') {
+        seenKeys.delete(scopeKey);
+      }
     }
   });
 

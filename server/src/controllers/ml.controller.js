@@ -1,30 +1,37 @@
 const mlService = require('../services/ml.service');
 
 exports.health = async (req, res) => {
-  const result = await mlService.getHealth();
-  if (!result.available) {
-    return res.status(503).json({ success: false, message: result.error });
+  try {
+    const result = await mlService.getHealth();
+    if (!result.available) {
+      return res.status(503).json({ success: false, message: result.error });
+    }
+    return res.status(200).json({ success: true, data: result.data });
+  } catch (err) {
+    return res.status(503).json({ success: false, message: err.message || 'ML service unavailable' });
   }
-  return res.status(200).json({ success: true, data: result.data });
 };
 
 exports.metrics = async (req, res) => {
-  const result = await mlService.getMetrics();
-  if (!result.available) {
-    return res.status(503).json({ success: false, message: result.error });
+  try {
+    const result = await mlService.getMetrics();
+    if (!result.available) {
+      return res.status(503).json({ success: false, message: result.error });
+    }
+    return res.status(200).json({ success: true, data: result.data });
+  } catch (err) {
+    return res.status(503).json({ success: false, message: err.message || 'ML metrics unavailable' });
   }
-  return res.status(200).json({ success: true, data: result.data });
 };
 
 exports.demandForecast = async (req, res) => {
-  const result = await mlService.predictDemand(req.body);
-  if (!result.available) {
+  const buildFallback = (warning) => {
     const availableUnits = Number(req.body?.available_units ?? 0);
     const fallbackPred = Number(req.body?.previous_day_prediction ?? 0);
     return res.status(200).json({
       success: true,
       fallback: true,
-      warning: result.error,
+      warning,
       data: {
         predicted_units_required: fallbackPred,
         available_units: availableUnits,
@@ -32,22 +39,47 @@ exports.demandForecast = async (req, res) => {
         status: fallbackPred > availableUnits ? 'SHORTAGE_RISK' : 'SUFFICIENT',
       },
     });
+  };
+
+  try {
+    const result = await mlService.predictDemand(req.body);
+    if (!result.available) {
+      return buildFallback(result.error);
+    }
+    return res.status(200).json({ success: true, fallback: false, data: result.data });
+  } catch (err) {
+    return buildFallback(err.message || 'ML demand forecast unavailable');
   }
-  return res.status(200).json({ success: true, fallback: false, data: result.data });
 };
 
 exports.donorAvailability = async (req, res) => {
-  const result = await mlService.predictDonorAvailability(req.body);
-  if (!result.available) {
-    return res.status(503).json({ success: false, fallback: true, message: result.error });
+  try {
+    const result = await mlService.predictDonorAvailability(req.body);
+    if (!result.available) {
+      return res.status(503).json({ success: false, fallback: true, message: result.error });
+    }
+    return res.status(200).json({ success: true, fallback: false, data: result.data });
+  } catch (err) {
+    return res.status(503).json({
+      success: false,
+      fallback: true,
+      message: err.message || 'Donor availability model unavailable',
+    });
   }
-  return res.status(200).json({ success: true, fallback: false, data: result.data });
 };
 
 exports.rankDonors = async (req, res) => {
-  const result = await mlService.rankDonors(req.body);
-  if (!result.available) {
-    return res.status(503).json({ success: false, fallback: true, message: result.error });
+  try {
+    const result = await mlService.rankDonors(req.body);
+    if (!result.available) {
+      return res.status(503).json({ success: false, fallback: true, message: result.error });
+    }
+    return res.status(200).json({ success: true, fallback: false, data: result.data });
+  } catch (err) {
+    return res.status(503).json({
+      success: false,
+      fallback: true,
+      message: err.message || 'Donor ranking model unavailable',
+    });
   }
-  return res.status(200).json({ success: true, fallback: false, data: result.data });
 };

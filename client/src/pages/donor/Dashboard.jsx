@@ -9,48 +9,48 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { toast } from '../../components/ui/Toast';
-import { 
-  Droplet, 
-  Award, 
-  Calendar, 
-  AlertTriangle, 
-  ArrowRight, 
-  HeartPulse, 
-  ShieldCheck, 
-  CheckCircle2, 
-  MapPin, 
-  User, 
-  FileText, 
-  Activity, 
+import {
+  Droplet,
+  Award,
+  Calendar,
+  AlertTriangle,
+  ArrowRight,
+  HeartPulse,
+  ShieldCheck,
+  CheckCircle2,
+  MapPin,
+  User,
+  FileText,
+  Activity,
   ChevronRight,
   Heart,
-  CalendarCheck
+  CalendarCheck,
 } from 'lucide-react';
 
 const FORMAT_BLOOD_GROUP = {
-  'A_POSITIVE': 'A+',
-  'A_NEGATIVE': 'A-',
-  'B_POSITIVE': 'B+',
-  'B_NEGATIVE': 'B-',
-  'O_POSITIVE': 'O+',
-  'O_NEGATIVE': 'O-',
-  'AB_POSITIVE': 'AB+',
-  'AB_NEGATIVE': 'AB-',
+  A_POSITIVE: 'A+',
+  A_NEGATIVE: 'A-',
+  B_POSITIVE: 'B+',
+  B_NEGATIVE: 'B-',
+  O_POSITIVE: 'O+',
+  O_NEGATIVE: 'O-',
+  AB_POSITIVE: 'AB+',
+  AB_NEGATIVE: 'AB-',
 };
 
 const RBC_COMPATIBILITY = {
-  'O_NEGATIVE': { give: 'All Groups (Universal RBC Donor)', receive: 'O- only' },
-  'O_POSITIVE': { give: 'O+, A+, B+, AB+', receive: 'O+, O-' },
-  'A_NEGATIVE': { give: 'A-, A+, AB-, AB+', receive: 'A-, O-' },
-  'A_POSITIVE': { give: 'A+, AB+', receive: 'A+, A-, O+, O-' },
-  'B_NEGATIVE': { give: 'B-, B+, AB-, AB+', receive: 'B-, O-' },
-  'B_POSITIVE': { give: 'B+, AB+', receive: 'B+, B-, O+, O-' },
-  'AB_NEGATIVE': { give: 'AB-, AB+', receive: 'AB-, A-, B-, O-' },
-  'AB_POSITIVE': { give: 'AB+ only', receive: 'All Groups (Universal RBC Recipient)' },
+  O_NEGATIVE: { give: 'All Groups (Universal RBC Donor)', receive: 'O- only' },
+  O_POSITIVE: { give: 'O+, A+, B+, AB+', receive: 'O+, O-' },
+  A_NEGATIVE: { give: 'A-, A+, AB-, AB+', receive: 'A-, O-' },
+  A_POSITIVE: { give: 'A+, AB+', receive: 'A+, A-, O+, O-' },
+  B_NEGATIVE: { give: 'B-, B+, AB-, AB+', receive: 'B-, O-' },
+  B_POSITIVE: { give: 'B+, AB+', receive: 'B+, B-, O+, O-' },
+  AB_NEGATIVE: { give: 'AB-, AB+', receive: 'AB-, A-, B-, O-' },
+  AB_POSITIVE: { give: 'AB+ only', receive: 'All Groups (Universal RBC Recipient)' },
 };
 
 const Dashboard = () => {
-  const { user, token } = useAuthStore();
+  const { user, accessToken } = useAuthStore();
   const [stats, setStats] = useState(null);
   const [profile, setProfile] = useState(null);
   const [recentDonations, setRecentDonations] = useState([]);
@@ -81,7 +81,7 @@ const Dashboard = () => {
       const [pRes, aRes, dRes] = await Promise.allSettled([
         safeInvoke('getMyProfile'),
         safeInvoke('getMyAppointments'),
-        safeInvoke('getMyDonations')
+        safeInvoke('getMyDonations'),
       ]);
 
       if (pRes.status === 'fulfilled' && pRes.value?.data?.data?.profile) {
@@ -93,8 +93,8 @@ const Dashboard = () => {
       if (dRes.status === 'fulfilled' && dRes.value?.data?.data?.donations) {
         setRecentDonations(dRes.value.data.data.donations);
       }
-    } catch (err) { 
-      console.error('Error loading donor dashboard:', err); 
+    } catch (err) {
+      console.error('Error loading donor dashboard:', err);
       toast.error(err.response?.data?.message || 'Failed to load dashboard statistics');
     } finally {
       setLoading(false);
@@ -113,15 +113,15 @@ const Dashboard = () => {
       await donorApi.updateEmergencyAvailability(newState);
       setEmergencyOn(newState);
       toast.success(newState ? 'Emergency alerts enabled' : 'Emergency alerts disabled');
-    } catch (err) { 
-      console.error(err); 
+    } catch (err) {
+      console.error(err);
       toast.error(err.response?.data?.message || 'Failed to update emergency status');
     } finally {
       setToggling(false);
     }
   };
 
-  const [now] = useState(() => Date.now());
+  const now = useMemo(() => Date.now(), [stats, profile]);
 
   const isEligible = useMemo(() => {
     if (profile?.eligibility) {
@@ -148,28 +148,39 @@ const Dashboard = () => {
 
   const displayBloodGroup = useMemo(() => {
     if (!effectiveBloodGroup) return 'Not Recorded';
-    return FORMAT_BLOOD_GROUP[effectiveBloodGroup] || effectiveBloodGroup?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') || effectiveBloodGroup;
+    return (
+      FORMAT_BLOOD_GROUP[effectiveBloodGroup] ||
+      effectiveBloodGroup?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') ||
+      effectiveBloodGroup
+    );
   }, [effectiveBloodGroup]);
 
   const compatibility = useMemo(() => {
     if (!effectiveBloodGroup) {
       return { give: 'Pending Lab Screening', receive: 'Pending Lab Screening' };
     }
-    return RBC_COMPATIBILITY[effectiveBloodGroup] || { give: 'Compatible Recipients', receive: 'Compatible Donors' };
+    return RBC_COMPATIBILITY[effectiveBloodGroup] || {
+      give: 'Compatible Recipients',
+      receive: 'Compatible Donors',
+    };
   }, [effectiveBloodGroup]);
 
   const nextAppointment = useMemo(() => {
     if (!upcomingAppointments || !upcomingAppointments.length) return null;
-    const current = new Date();
-    const startOfToday = new Date(current.getFullYear(), current.getMonth(), current.getDate()).getTime();
-    const active = upcomingAppointments.filter(apt => {
+    const current = new Date(now);
+    const startOfToday = new Date(
+      current.getFullYear(),
+      current.getMonth(),
+      current.getDate()
+    ).getTime();
+    const active = upcomingAppointments.filter((apt) => {
       const isStatusActive = ['BOOKED', 'CONFIRMED', 'CHECKED_IN'].includes(apt.status);
       const aptTime = new Date(apt.appointmentDate).getTime();
       return isStatusActive && aptTime >= startOfToday;
     });
     if (!active.length) return null;
     return active.sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate))[0];
-  }, [upcomingAppointments]);
+  }, [upcomingAppointments, now]);
 
   const initials = useMemo(() => {
     const first = user?.firstName?.charAt(0)?.toUpperCase() || 'D';
@@ -190,9 +201,13 @@ const Dashboard = () => {
   }, []);
 
   const getAuthHeaders = useCallback(() => {
-    const activeToken = token || localStorage.getItem('accessToken') || localStorage.getItem('token');
+    const activeToken =
+      useAuthStore.getState().accessToken ||
+      accessToken ||
+      localStorage.getItem('accessToken') ||
+      localStorage.getItem('token');
     return activeToken ? { Authorization: `Bearer ${activeToken}` } : {};
-  }, [token]);
+  }, [accessToken]);
 
   const activeLiveEmergency = useMemo(() => {
     return stats?.activeEmergencyDispatch || profile?.activeEmergencyDispatch || null;
@@ -225,7 +240,7 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-5 pb-12">
-      {/* SECTION 1: Google Stitch Donor Profile Overview Card */}
+      {/* SECTION 1: Donor Profile Overview Card */}
       <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-xs">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-4 min-w-0">
@@ -234,8 +249,8 @@ const Dashboard = () => {
                 {initials}
               </div>
               {profile?.bloodGroupVerified && (
-                <span 
-                  className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0D9488] text-white flex items-center justify-center shadow-xs" 
+                <span
+                  className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0D9488] text-white flex items-center justify-center shadow-xs"
                   title="Verified Donor Record"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -263,12 +278,21 @@ const Dashboard = () => {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-[#64748B] font-medium">
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-[#0D9488]" />
-                  <span>{profile?.city ? `${profile.city}${profile.state ? `, ${profile.state}` : ''}` : 'Location on file'}</span>
+                  <span>
+                    {profile?.city
+                      ? `${profile.city}${profile.state ? `, ${profile.state}` : ''}`
+                      : 'Location on file'}
+                  </span>
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
                   <Activity className="w-3.5 h-3.5 text-[#0D9488]" />
-                  <span>Status: <strong className="text-[#172B4D]">{stats.currentAvailability || profile?.availabilityStatus || 'Active'}</strong></span>
+                  <span>
+                    Status:{' '}
+                    <strong className="text-[#172B4D]">
+                      {stats.currentAvailability || profile?.availabilityStatus || 'Active'}
+                    </strong>
+                  </span>
                 </span>
               </div>
             </div>
@@ -316,7 +340,9 @@ const Dashboard = () => {
           </div>
           <div className="pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
             <span>Activity Record</span>
-            <strong className="text-[#142B4A] font-bold">{stats.totalDonations ? 'Active Donor' : 'Ready to Start'}</strong>
+            <strong className="text-[#142B4A] font-bold">
+              {stats.totalDonations ? 'Active Donor' : 'Ready to Start'}
+            </strong>
           </div>
         </div>
 
@@ -363,11 +389,12 @@ const Dashboard = () => {
               </span>
             </div>
             <p className="text-xs text-[#64748B] mt-1 truncate">
-              {nextAppointment ? (
-                `${new Date(nextAppointment.appointmentDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} • ${nextAppointment.bloodBankId?.name || 'Blood Centre'}`
-              ) : (
-                'No upcoming appointment'
-              )}
+              {nextAppointment
+                ? `${new Date(nextAppointment.appointmentDate).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })} • ${nextAppointment.bloodBankId?.name || 'Blood Centre'}`
+                : 'No upcoming appointment'}
             </p>
           </div>
           <div className="pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
@@ -388,19 +415,35 @@ const Dashboard = () => {
           <div className="my-3">
             <div className="flex items-center gap-2">
               <Badge variant={isEligible ? 'success' : 'warning'} className="text-xs py-1 px-2.5">
-                {isEligible ? 'Eligible to Schedule' : (recoveryDaysRemaining > 0 ? `${recoveryDaysRemaining}d Recovery` : 'Resting Period')}
+                {isEligible
+                  ? 'Eligible to Schedule'
+                  : recoveryDaysRemaining > 0
+                  ? `${recoveryDaysRemaining}d Recovery`
+                  : 'Resting Period'}
               </Badge>
             </div>
             <p className="text-xs text-[#64748B] mt-1">
-              {isEligible 
-                ? (!stats.lastDonationDate ? 'Initial donor registration' : 'Physiological interval elapsed') 
-                : (recoveryDaysRemaining > 0 ? `${recoveryDaysRemaining} days remaining in interval` : 'Medical resting period active')}
+              {isEligible
+                ? !stats.lastDonationDate
+                  ? 'Initial donor registration'
+                  : 'Physiological interval elapsed'
+                : recoveryDaysRemaining > 0
+                ? `${recoveryDaysRemaining} days remaining in interval`
+                : 'Medical resting period active'}
             </p>
           </div>
           <div className="pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
             <span>Next Eligible Date</span>
             <strong className="text-[#142B4A] font-bold">
-              {stats.nextEligibleDate ? new Date(stats.nextEligibleDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : (isEligible ? 'Eligible Today' : 'Consult Blood Centre')}
+              {stats.nextEligibleDate
+                ? new Date(stats.nextEligibleDate).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })
+                : isEligible
+                ? 'Eligible Today'
+                : 'Consult Blood Centre'}
             </strong>
           </div>
         </div>
@@ -413,21 +456,25 @@ const Dashboard = () => {
           <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-3">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isEligible ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                    isEligible ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
+                  }`}
+                >
                   <HeartPulse className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#172B4D]">
-                    Donation Eligibility Status
-                  </h2>
-                  <p className="text-xs text-[#64748B]">
-                    Clinical recovery status based on official guidelines
-                  </p>
+                  <h2 className="text-base font-bold text-[#172B4D]">Donation Eligibility Status</h2>
+                  <p className="text-xs text-[#64748B]">Clinical recovery status based on official guidelines</p>
                 </div>
               </div>
 
               <Badge variant={isEligible ? 'success' : 'warning'} className="text-xs py-1 px-3">
-                {isEligible ? 'Eligible to Schedule' : (recoveryDaysRemaining > 0 ? `${recoveryDaysRemaining}d Recovery` : 'Resting Period')}
+                {isEligible
+                  ? 'Eligible to Schedule'
+                  : recoveryDaysRemaining > 0
+                  ? `${recoveryDaysRemaining}d Recovery`
+                  : 'Resting Period'}
               </Badge>
             </div>
 
@@ -436,8 +483,12 @@ const Dashboard = () => {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Last Donation</span>
                 <div className="my-1">
                   <span className="text-sm font-bold text-[#172B4D] block">
-                    {stats.lastDonationDate 
-                      ? new Date(stats.lastDonationDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) 
+                    {stats.lastDonationDate
+                      ? new Date(stats.lastDonationDate).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })
                       : 'No prior records'}
                   </span>
                   <span className="text-xs text-[#64748B]">
@@ -453,8 +504,14 @@ const Dashboard = () => {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Cooldown Interval</span>
                 <div className="my-1">
                   <span className="text-sm font-bold text-[#0D9488] block">
-                    {stats.lastDonationDate && stats.nextEligibleDate 
-                      ? `${Math.max(1, Math.round((new Date(stats.nextEligibleDate) - new Date(stats.lastDonationDate)) / (1000 * 60 * 60 * 24)))} Days` 
+                    {stats.lastDonationDate && stats.nextEligibleDate
+                      ? `${Math.max(
+                          1,
+                          Math.round(
+                            (new Date(stats.nextEligibleDate) - new Date(stats.lastDonationDate)) /
+                              (1000 * 60 * 60 * 24)
+                          )
+                        )} Days`
                       : 'None Required'}
                   </span>
                   <span className="text-xs text-[#64748B]">
@@ -470,14 +527,24 @@ const Dashboard = () => {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Next Eligible Date</span>
                 <div className="my-1">
                   <span className="text-sm font-bold text-[#172B4D] block">
-                    {stats.nextEligibleDate 
-                      ? new Date(stats.nextEligibleDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) 
-                      : (isEligible ? 'Eligible to Schedule' : 'Consult Blood Centre')}
+                    {stats.nextEligibleDate
+                      ? new Date(stats.nextEligibleDate).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })
+                      : isEligible
+                      ? 'Eligible to Schedule'
+                      : 'Consult Blood Centre'}
                   </span>
                   <span className="text-xs text-[#0D9488] font-semibold">
-                    {isEligible 
-                      ? (!stats.lastDonationDate ? 'First-Time Donor' : 'Interval Elapsed') 
-                      : (recoveryDaysRemaining > 0 ? `${recoveryDaysRemaining} Days Remaining` : 'Recovery in Progress')}
+                    {isEligible
+                      ? !stats.lastDonationDate
+                        ? 'First-Time Donor'
+                        : 'Interval Elapsed'
+                      : recoveryDaysRemaining > 0
+                      ? `${recoveryDaysRemaining} Days Remaining`
+                      : 'Recovery in Progress'}
                   </span>
                 </div>
                 <span className="text-[11px] text-[#64748B] font-medium">
@@ -487,13 +554,13 @@ const Dashboard = () => {
             </div>
 
             <p className="text-xs text-[#64748B] leading-relaxed">
-              {isEligible 
-                ? (!stats.lastDonationDate || stats.totalDonations === 0 
-                    ? 'As a first-time donor, no prior physiological recovery period is required. You are eligible to schedule your initial donation appointment.' 
-                    : 'Your physiological recovery interval has elapsed. You are eligible to schedule your next whole blood or platelet donation appointment.')
-                : (recoveryDaysRemaining > 0 
-                    ? `Your body is currently replenishing red blood cells after your recent contribution. ${recoveryDaysRemaining} days remaining in your recommended rest interval.` 
-                    : 'Your profile has an active resting or deferral period on file. Please contact your local blood centre medical officer for guidance.')}
+              {isEligible
+                ? !stats.lastDonationDate || stats.totalDonations === 0
+                  ? 'As a first-time donor, no prior physiological recovery period is required. You are eligible to schedule your initial donation appointment.'
+                  : 'Your physiological recovery interval has elapsed. You are eligible to schedule your next whole blood or platelet donation appointment.'
+                : recoveryDaysRemaining > 0
+                ? `Your body is currently replenishing red blood cells after your recent contribution. ${recoveryDaysRemaining} days remaining in your recommended rest interval.`
+                : 'Your profile has an active resting or deferral period on file. Please contact your local blood centre medical officer for guidance.'}
             </p>
             <p className="text-[11px] text-[#64748B] mt-2 italic">
               Medical Officer Screening Notice: Transfusion intervals represent physiological guidelines. You are not declared medically cleared until on-site screening (hemoglobin test, vitals, and medical questionnaire) is conducted by the blood centre medical officer.
@@ -523,16 +590,18 @@ const Dashboard = () => {
                   <CalendarCheck className="w-5 h-5 text-[#142B4A]" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#172B4D]">
-                    Upcoming Donation Appointment
-                  </h2>
+                  <h2 className="text-base font-bold text-[#172B4D]">Upcoming Donation Appointment</h2>
                   <p className="text-xs text-[#64748B]">Scheduled session details</p>
                 </div>
               </div>
 
               {nextAppointment && (
                 <Badge variant="teal" className="text-xs py-0.5">
-                  {nextAppointment.status === 'CONFIRMED' ? 'Confirmed' : nextAppointment.status === 'CHECKED_IN' ? 'Checked In' : 'Booked'}
+                  {nextAppointment.status === 'CONFIRMED'
+                    ? 'Confirmed'
+                    : nextAppointment.status === 'CHECKED_IN'
+                    ? 'Checked In'
+                    : 'Booked'}
                 </Badge>
               )}
             </div>
@@ -546,14 +615,26 @@ const Dashboard = () => {
                       <span>{nextAppointment.bloodBankId?.name || 'Blood Centre Partner'}</span>
                     </div>
                     <div className="text-base font-bold text-[#172B4D]">
-                      {new Date(nextAppointment.appointmentDate).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
+                      {new Date(nextAppointment.appointmentDate).toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
                       {nextAppointment.startTime ? ` • ${nextAppointment.startTime}` : ''}
                     </div>
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] mt-1.5 font-medium">
-                      <span>Procedure: <strong>{nextAppointment.appointmentType || 'Whole Blood'}</strong></span>
+                      <span>
+                        Procedure: <strong>{nextAppointment.appointmentType || 'Whole Blood'}</strong>
+                      </span>
                       <span>•</span>
                       {nextAppointment.appointmentCode && (
-                        <span>Code: <code className="px-1.5 py-0.5 rounded bg-slate-200 text-[#142B4A] font-mono text-[11px]">#{nextAppointment.appointmentCode}</code></span>
+                        <span>
+                          Code:{' '}
+                          <code className="px-1.5 py-0.5 rounded bg-slate-200 text-[#142B4A] font-mono text-[11px]">
+                            #{nextAppointment.appointmentCode}
+                          </code>
+                        </span>
                       )}
                     </div>
                   </div>
@@ -585,7 +666,10 @@ const Dashboard = () => {
                 <h2 className="text-base font-bold text-[#172B4D]">Recent Donation History</h2>
                 <p className="text-xs text-[#64748B]">Verified contributions recorded in your profile</p>
               </div>
-              <Link to="/donor/donations" className="text-xs font-bold text-[#0D9488] hover:underline flex items-center gap-1">
+              <Link
+                to="/donor/donations"
+                className="text-xs font-bold text-[#0D9488] hover:underline flex items-center gap-1"
+              >
                 View All <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -606,11 +690,15 @@ const Dashboard = () => {
                     {recentDonations.slice(0, 4).map((don) => (
                       <tr key={don._id || don.id} className="hover:bg-slate-50/70 transition-colors">
                         <td className="py-3 px-3 font-bold text-[#172B4D]">
-                          {don.donationDate ? new Date(don.donationDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
+                          {don.donationDate
+                            ? new Date(don.donationDate).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })
+                            : '—'}
                         </td>
-                        <td className="py-3 px-3 text-[#64748B]">
-                          {don.bloodBankId?.name || 'Blood Centre'}
-                        </td>
+                        <td className="py-3 px-3 text-[#64748B]">{don.bloodBankId?.name || 'Blood Centre'}</td>
                         <td className="py-3 px-3">
                           <Badge variant="navy" className="text-[10px] py-0.2">
                             {don.donationType?.replace('_', ' ') || 'Whole Blood'}
@@ -633,20 +721,18 @@ const Dashboard = () => {
               <div className="py-8 text-center">
                 <Droplet className="w-8 h-8 text-[#64748B]/40 mx-auto mb-2" />
                 <p className="text-xs text-[#64748B] font-medium">No completed donation records found.</p>
-                <p className="text-[11px] text-[#64748B] mt-0.5">Your donation records will appear here after your first completed session.</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
+                  Your donation records will appear here after your first completed session.
+                </p>
               </div>
             )}
           </div>
         </div>
 
-        {/* RIGHT COLUMN: 4 of 12 columns (~33%) */}
+        {/* RIGHT COLUMN */}
         <div className="lg:col-span-4 space-y-5">
-          {/* Additive Opt-In Live Tracking Card (shown only when an active emergency dispatch exists) */}
           {activeLiveEmergency && (
-            <DonorLiveTrackingCard
-              emergency={activeLiveEmergency}
-              getAuthHeaders={getAuthHeaders}
-            />
+            <DonorLiveTrackingCard emergency={activeLiveEmergency} getAuthHeaders={getAuthHeaders} />
           )}
 
           {/* Widget 1: Quick Actions */}
@@ -734,17 +820,21 @@ const Dashboard = () => {
                 <HeartPulse className="w-4.5 h-4.5" />
               </div>
 
-              <button 
+              <button
                 type="button"
                 onClick={handleEmergencyToggle}
                 disabled={toggling}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:ring-offset-2 disabled:opacity-50 ${emergencyOn ? 'bg-[#F06464]' : 'bg-slate-300'}`}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:ring-offset-2 disabled:opacity-50 ${
+                  emergencyOn ? 'bg-[#F06464]' : 'bg-slate-300'
+                }`}
                 aria-label="Toggle emergency availability"
                 aria-pressed={emergencyOn}
               >
-                <span 
-                  aria-hidden="true" 
-                  className={`pointer-events-none inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out ${emergencyOn ? 'translate-x-5.5' : 'translate-x-1'}`} 
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out ${
+                    emergencyOn ? 'translate-x-5.5' : 'translate-x-1'
+                  }`}
                 />
               </button>
             </div>
@@ -757,7 +847,7 @@ const Dashboard = () => {
             </div>
 
             <p className="text-xs text-[#64748B] leading-relaxed">
-              {emergencyOn 
+              {emergencyOn
                 ? 'Your preference is active. Verified blood centres may notify you during urgent blood shortages matching your type.'
                 : 'Enable this preference to receive voluntary notifications during critical regional blood shortages matching your type.'}
             </p>
@@ -774,16 +864,16 @@ const Dashboard = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 mb-3">
-              <Link 
-                to="/donor/achievements" 
+              <Link
+                to="/donor/achievements"
                 className="p-3 rounded-lg bg-slate-50/70 border border-[#E2E8F0] hover:bg-slate-100 transition-colors text-center"
               >
                 <span className="text-xl font-bold text-[#172B4D] block">{stats.achievementsCount || 0}</span>
                 <span className="text-[11px] font-semibold text-[#64748B]">Achievements</span>
               </Link>
 
-              <Link 
-                to="/donor/certificates" 
+              <Link
+                to="/donor/certificates"
                 className="p-3 rounded-lg bg-slate-50/70 border border-[#E2E8F0] hover:bg-slate-100 transition-colors text-center"
               >
                 <span className="text-xl font-bold text-[#172B4D] block">{stats.certificatesCount || 0}</span>
@@ -791,7 +881,7 @@ const Dashboard = () => {
               </Link>
             </div>
 
-            <Link 
+            <Link
               to="/donor/fund-donation"
               className="flex items-center justify-between p-2.5 rounded-lg bg-teal-50/70 border border-teal-200/60 text-xs font-bold text-[#0D9488] hover:bg-teal-100/70 transition-colors"
             >
@@ -805,7 +895,7 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* SECTION 4: Additive ML Insights Card (Legacy sections untouched) */}
+      {/* SECTION 4: Additive ML Insights Card */}
       <div data-testid="ml-insights-card">
         <MlInsightsCard apiClient={mlApiClient} />
       </div>

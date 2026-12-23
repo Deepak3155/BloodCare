@@ -24,28 +24,21 @@ const server = http.createServer(app);
 const allowedOrigins = [
   process.env.CLIENT_URL,
   'http://localhost:5173',
+  'http://127.0.0.1:5173',
 ].filter(Boolean);
 
 // Initialize Socket.io + BloodCare emergency tracking rooms
 const io = initTrackingSocket(server, allowedOrigins);
 
-io.on('connection', (socket) => {
-  console.log(`Socket connected: ${socket.id} (user=${socket.user?.id || 'unknown'})`);
-
-  socket.on('disconnect', () => {
-    console.log(`Socket disconnected: ${socket.id}`);
-  });
-});
-
 // Start Server
 const serverInstance = server.listen(PORT, () => {
-  console.log(`Server is running in ${process.env.NODE_ENV} mode on port ${PORT}`);
+  console.log(`Server is running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
 });
 
 // Graceful Shutdown Logic
 let isShuttingDown = false;
 
-const gracefulShutdown = (signal) => {
+const gracefulShutdown = (signal, exitCode = 0) => {
   if (isShuttingDown) return;
   isShuttingDown = true;
   console.log(`${signal} received. Shutting down gracefully...`);
@@ -59,41 +52,31 @@ const gracefulShutdown = (signal) => {
     try {
       await mongoose.connection.close(false);
       console.log('MongoDB connection closed.');
-      process.exit(0);
+      process.exit(exitCode);
     } catch (err) {
       console.error('Error during MongoDB disconnection:', err);
       process.exit(1);
     }
   });
 
-  // Force exit if taking too long (e.g. 10s)
+  // Force exit if keep-alive connections hang
   setTimeout(() => {
     console.error('Could not close connections in time, forcefully shutting down');
-    process.exit(1);
-  }, 10000).unref();
+    process.exit(exitCode || 1);
+  }, 5000).unref();
 };
 
-process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
-process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM', 0));
+process.on('SIGINT', () => gracefulShutdown('SIGINT', 0));
 
-// Handle uncaught exceptions
 process.on('uncaughtException', (err) => {
   console.error('UNCAUGHT EXCEPTION! Shutting down...');
   console.error(err.name, err.message, err.stack);
-  if (!isShuttingDown) {
-    serverInstance.close(() => {
-      process.exit(1);
-    });
-  }
+  gracefulShutdown('UNCAUGHT_EXCEPTION', 1);
 });
 
-// Handle unhandled promise rejections
 process.on('unhandledRejection', (err) => {
   console.error('UNHANDLED REJECTION! Shutting down...');
-  console.error(err.name, err.message);
-  if (!isShuttingDown) {
-    serverInstance.close(() => {
-      process.exit(1);
-    });
-  }
+  console.error(err?.name || 'Error', err?.message || err);
+  gracefulShutdown('UNHANDLED_REJECTION', 1);
 });

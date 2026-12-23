@@ -6,6 +6,8 @@ const { successResponse, errorResponse } = require('../utils/response');
 const {
   pingLiveLocation,
   stopLiveTracking,
+  getLiveTelemetryForEmergency,
+  queueDonorAlertsForEmergency,
 } = require('../controllers/geolocation.controller');
 
 const router = express.Router();
@@ -34,9 +36,36 @@ const requireDonorRole = (req, res, next) => {
   return next();
 };
 
+const TELEMETRY_VIEWER_ROLES = new Set([
+  'ADMIN',
+  'SUPER_ADMIN',
+  'HOSPITAL',
+  'HOSPITAL_ADMIN',
+  'BLOOD_BANK',
+  'BLOOD_BANK_ADMIN',
+  'STAFF',
+  'DISPATCHER',
+  'COORDINATOR',
+]);
+
+const requireTelemetryViewerRole = (req, res, next) => {
+  if (!req.user) {
+    return errorResponse(res, 401, 'Authentication required to view emergency telemetry');
+  }
+  const role = String(req.user.role || '').toUpperCase();
+  if (!TELEMETRY_VIEWER_ROLES.has(role)) {
+    return errorResponse(res, 403, 'Not authorized to view emergency live telemetry');
+  }
+  return next();
+};
+
 const liveTrackingGuards = authMiddleware
   ? [authMiddleware, requireDonorRole]
   : [requireDonorRole];
+
+const telemetryViewerGuards = authMiddleware
+  ? [authMiddleware, requireTelemetryViewerRole]
+  : [requireTelemetryViewerRole];
 
 const geolocationLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -76,6 +105,8 @@ const distanceSchema = z.object({
 
 router.post('/live/ping', livePingLimiter, ...liveTrackingGuards, pingLiveLocation);
 router.post('/live/stop', ...liveTrackingGuards, stopLiveTracking);
+router.get('/live/:emergencyId', ...telemetryViewerGuards, getLiveTelemetryForEmergency);
+router.post('/live/:emergencyId/queue', ...telemetryViewerGuards, queueDonorAlertsForEmergency);
 
 router.post('/reverse-geocode', async (req, res, next) => {
   try {
